@@ -275,8 +275,6 @@ h1,h2,h3{text-wrap:balance}
 @media (max-width:820px){.insights li.shot{grid-template-columns:minmax(0,1fr) 96px;gap:16px}.protos{grid-template-columns:none}}
 .gallery figure.narrow{flex:0 1 620px!important;margin:0 auto}
 .gallery figure.mid{flex:0 1 820px!important;margin:0 auto}
-.gallery figure.small{flex:0 1 420px!important;margin:0 0 0 calc((100% - 11*var(--gap))/12*4 + 4*var(--gap))}
-@media (max-width:820px){.gallery figure.small{margin:0}}
 .icons{list-style:none;margin:clamp(32px,4vw,48px) 0 0;padding:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:var(--gap) 16px;text-align:center}
 .icons img{display:block;width:min(72px,100%);height:auto;margin:0 auto 12px}
 .icons span{font-size:var(--fs-s);color:var(--muted);display:block}
@@ -570,13 +568,12 @@ function render(p){
   vids(C);
 }
 const PLAY=[
-  {k:"gallery",label:"Icon series",title:"The Israeli Carpenter",text:"A custom icon series designed for an Israeli carpenter, translating everyday workshop tools into a cohesive visual language.",images:[["carpenter.jpg","Icons for an Israeli carpenter",0.707,"small"]]},
-  {k:"gallery",label:"Visual series",title:"Garden tools",text:"A visual series inspired by vintage Israeli poster design, exploring geometric abstraction and form through everyday gardening tools.",images:[["garden.jpg","Gardening tools as geometric forms",1.625,""]]}
+  {img:"img/playground/carpenter-tile.jpg",bg:"#234271",pad:"0",title:"The Israeli Carpenter",text:"A custom icon series designed for an Israeli carpenter, translating everyday workshop tools into a cohesive visual language."},
+  {img:"img/playground/garden.jpg",bg:"#f3efe6",pad:"7%",blend:1,title:"Garden tools",text:"A visual series inspired by vintage Israeli poster design, exploring geometric abstraction and form through everyday gardening tools."}
 ];
 function renderPlay(){
-  const p={id:"playground",title:"Playground"};
   const C=document.getElementById("case");
-  C.innerHTML=`<a class="back" href="#work">All work</a><div class="case-head"><h1>My playground</h1></div>`+PLAY.map(s=>sec(p,s)).join("")+`<div style="height:clamp(88px,12vw,140px)"></div>`;
+  C.innerHTML=`<a class="back" href="#work">All work</a><div class="case-head"><h1>My playground</h1></div><div class="grid play">${PLAY.map(x=>`<div class="card"><div class="tile" style="background:${x.bg}"><img src="${SRC(x.img)}" alt="${esc(x.title)}" style="object-fit:contain;padding:${x.pad}${x.blend?";mix-blend-mode:multiply":""}" loading="lazy"></div><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></div>`).join("")}</div>`;
 }
 function route(){
   const id=location.hash.slice(1), p=P.find(x=>x.id===id);
