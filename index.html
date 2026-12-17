@@ -574,7 +574,7 @@ const PLAY=[
 function renderPlay(){
   const p={id:"playground",title:"Playground"};
   const C=document.getElementById("case");
-  C.innerHTML=`<a class="back" href="#work">All work</a><div class="case-head"><h1>Playground</h1><p>Extra things I designed outside UX/UI: icons, illustration and visual series.</p></div>`+PLAY.map(s=>sec(p,s)).join("")+`<div style="height:clamp(88px,12vw,140px)"></div>`;
+  C.innerHTML=`<a class="back" href="#work">All work</a><div class="case-head"><h1>My playground</h1></div>`+PLAY.map(s=>sec(p,s)).join("")+`<div style="height:clamp(88px,12vw,140px)"></div>`;
 }
 function route(){
   const id=location.hash.slice(1), p=P.find(x=>x.id===id);
