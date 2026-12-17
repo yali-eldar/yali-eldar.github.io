@@ -327,10 +327,6 @@ h1,h2,h3{text-wrap:balance}
 .hero{min-height:calc(100svh - 68px);position:relative;padding-bottom:96px}
 .scroll-cue{position:absolute;bottom:32px;left:var(--lead);display:flex;align-items:center;gap:14px;font-size:var(--fs-s);color:var(--muted);text-decoration:none}
 .scroll-cue:hover{color:var(--ink)}
-.cue-line{position:relative;width:1.5px;height:40px;background:var(--line);overflow:hidden}
-.cue-line::after{content:"";position:absolute;left:0;top:-40%;width:100%;height:40%;background:var(--ink);animation:cue 1.8s cubic-bezier(.6,0,.3,1) infinite}
-@keyframes cue{to{top:100%}}
-@media (prefers-reduced-motion:reduce){.cue-line::after{animation:none;top:30%}}
 @media (max-width:820px){.scroll-cue{left:0;bottom:24px}.hero{padding-bottom:88px}}
 /* mobile refinements */
 @media (max-width:820px){
@@ -377,7 +373,7 @@ h1,h2,h3{text-wrap:balance}
     <h2 class="hero-hi">Hi, I’m Yali</h2>
     <h1>A product <br class="m">designer <br class="d">with a <br class="m">storyteller’s mind.</h1>
     <p>I’m a Visual Communication student at Shenkar specializing in UX/UI and digital product design. My journey began in a print shop, where I learned to turn ideas into tangible experiences. Today, I bring that same attention to detail, curiosity, and craftsmanship into the digital world, with a love for storytelling through design and creating experiences that resonate with people.</p>
-    <a class="scroll-cue" href="#work"><span class="cue-line" aria-hidden="true"></span>Scroll to see my work</a>
+    <a class="scroll-cue" href="#work">Scroll to see my work</a>
   </section>
 
   <section id="work" aria-labelledby="work-h">
