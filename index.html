@@ -40,7 +40,7 @@ body>header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;backgroun
 .bar{display:flex;align-items:center;justify-content:space-between;height:68px}
 .logo{font-weight:600;text-decoration:none;letter-spacing:-.01em}
 nav{display:flex;gap:28px}
-nav a{text-decoration:none;color:var(--muted);font-size:var(--fs-s)}@media (max-width:480px){nav{gap:14px!important;padding-left:14px}.logo{white-space:nowrap}}@media (max-width:370px){nav a[href="#work"]{display:none}}
+nav a{text-decoration:none;color:var(--muted);font-size:var(--fs-s)}@media (max-width:480px){nav{gap:14px!important;padding-left:14px}.logo{white-space:nowrap}}@media (max-width:480px){nav a[href="#work"],nav a[href="#contact"]{display:none}}
 nav a:hover,nav a[aria-current="true"]{color:var(--ink)}
 
 /* hero */
@@ -331,6 +331,7 @@ h1,h2,h3{text-wrap:balance}
   <a class="logo" href="#work">Yali Eldar</a>
   <nav aria-label="Main">
     <a href="#work">Work</a>
+    <a href="#playground">Playground</a>
     <a href="#about">About</a>
     <a href="#contact">Contact</a>
     <a href="resume.pdf" target="_blank" rel="noopener">Resume</a>
@@ -565,10 +566,23 @@ function render(p){
   }
   vids(C);
 }
+const PLAY=[
+  {k:"gallery",label:"Icon series",title:"The Israeli Carpenter",text:"A custom icon series designed for an Israeli carpenter, translating everyday workshop tools into a cohesive visual language.",images:[["carpenter.jpg","Icons for an Israeli carpenter",1.837,""]]},
+  {k:"gallery",label:"Visual series",title:"Garden tools",text:"A visual series inspired by vintage Israeli poster design, exploring geometric abstraction and form through everyday gardening tools.",images:[["garden.jpg","Gardening tools as geometric forms",1.625,""]]}
+];
+function renderPlay(){
+  const p={id:"playground",title:"Playground"};
+  const C=document.getElementById("case");
+  C.innerHTML=`<a class="back" href="#work">All work</a><div class="case-head"><h1>Playground</h1><p>Extra things I designed outside UX/UI: icons, illustration and visual series.</p></div>`+PLAY.map(s=>sec(p,s)).join("")+`<div style="height:clamp(88px,12vw,140px)"></div>`;
+}
 function route(){
   const id=location.hash.slice(1), p=P.find(x=>x.id===id);
   document.querySelectorAll("nav a").forEach(a=>a.removeAttribute("aria-current"));
-  if(p){
+  if(id==="playground"){
+    document.body.classList.add("in-case"); renderPlay();
+    document.title="Playground · Yali Eldar"; window.scrollTo(0,0);
+    document.querySelector('nav a[href="#playground"]').setAttribute("aria-current","true");
+  }else if(p){
     document.body.classList.add("in-case"); render(p);
     document.title=p.title+" · Yali Eldar"; window.scrollTo(0,0);
   }else{
