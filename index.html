@@ -275,6 +275,7 @@ h1,h2,h3{text-wrap:balance}
 @media (max-width:820px){.insights li.shot{grid-template-columns:minmax(0,1fr) 96px;gap:16px}.protos{grid-template-columns:none}}
 .gallery figure.narrow{flex:0 1 620px!important;margin:0 auto}
 .gallery figure.mid{flex:0 1 820px!important;margin:0 auto}
+.gallery figure.s85{flex:0 1 85%!important;margin:0 auto}
 .icons{list-style:none;margin:clamp(32px,4vw,48px) 0 0;padding:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:var(--gap) 16px;text-align:center}
 .icons img{display:block;width:min(72px,100%);height:auto;margin:0 auto 12px}
 .icons span{font-size:var(--fs-s);color:var(--muted);display:block}
@@ -472,7 +473,7 @@ const P = [
    {k:"points",label:"Decisions",title:"Built to change without breaking",items:[["One property per change","A card’s color is a single property, so restyling a lineup doesn’t mean editing cards one by one."],["Dark mode built in","Every color has a brighter version for dark mode, so the same lineup works on light and dark backgrounds."],["Backgrounds kept separate","The background is its own variable collection, so it changes without touching a single card."]]},
    {k:"gallery",label:"Theme",title:"Drag it from day to night",text:"Each frame carries its own mode. Drag the lineup from the day frame into the night frame and it switches to dark, cards included. Drag it back and it’s day again.",images:[["theme.mp4","Dragging the lineup between the day and night frames",2.051]]},
    {k:"gallery",label:"Cards",title:"Artist cards that recolor themselves",text:"The artist card is a component with three layouts and five brand colors. Changing a card’s color is a single property, and every color has its own brighter version for dark mode.",rows:[[["cards.mp4","One card, five colors, light and dark",1.576]],[["colors","Brand colors and their dark-mode versions",1.179,"narrow"]]]},
-   {k:"gallery",label:"Backgrounds",title:"Five backgrounds, one lineup",text:"The whole schedule can switch between the five brand colors without touching a single card.",images:[["backgrounds.mp4","Background color modes",1.576]]},
+   {k:"gallery",label:"Backgrounds",title:"Five backgrounds, one lineup",text:"The whole schedule can switch between the five brand colors without touching a single card.",images:[["backgrounds.mp4","Background color modes",1.576,"s85"]]},
    {k:"gallery",label:"In use",title:"From Figma to the festival",text:"The same components carry the lineup onto a T-shirt, a social post and a festival website.",images:[["tshirt","T-shirt",0.751],["social","Social post",1],["website","Festival website",1.249]]},
    {k:"gallery",label:"Landing page",title:"A landing page to launch it",text:"The kit has its own landing page: it introduces the asset, walks through its features and the day-to-night switch, and sends visitors straight to the file on Figma.",images:[["landing.mp4","Landing page, desktop",1.497,"laptop"],["landing-mobile.mp4","Landing page, mobile",0.474,"phone"]]}
   ],
