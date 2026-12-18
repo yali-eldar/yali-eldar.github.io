@@ -412,7 +412,7 @@ body.tl .hero-hi::before,body.tl #work-h::before{visibility:hidden}
       <a href="resume.pdf" target="_blank" rel="noopener">Resume</a>
     </div>
   </section>
-  <footer><span>© 2026 Yali Eldar</span><a href="#work">Back to top</a></footer>
+  <footer><span>© 2026 Yali Eldar</span><a href="#" onclick="event.preventDefault();history.replaceState(null,'',location.pathname);window.scrollTo({top:0,behavior:'smooth'})">Back to top</a></footer>
 </div>
 </main>
 
@@ -621,7 +621,12 @@ function route(){
   }
 }
 function noWidows(root){root.querySelectorAll("p,li,dd,figcaption,h1,h2,h3,em,b").forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let last=null,n;while(n=w.nextNode())if(n.textContent.trim())last=n;if(last&&/\S\s+\S+\s*$/.test(last.textContent))last.textContent=last.textContent.replace(/\s+(\S+)\s*$/,"\u00a0$1")})}
+/* a fresh visit always opens at the top: drop a leftover #work / #about / #contact and don't restore an old scroll position */
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+const freshHome=["work","about","contact"].includes(location.hash.slice(1));
+if(freshHome)history.replaceState(null,"",location.pathname+location.search);
 addEventListener("hashchange",()=>{route();noWidows(document.body)}); route(); noWidows(document.body);
+if(!location.hash){scrollTo(0,0);if(freshHome){requestAnimationFrame(()=>scrollTo(0,0));addEventListener("load",()=>scrollTo(0,0),{once:true})}}
 (function(){
   const root=document.documentElement, btn=document.getElementById("themeBtn"), mq=matchMedia("(prefers-color-scheme: dark)");
   const isDark=()=>root.dataset.theme?root.dataset.theme==="dark":mq.matches;
