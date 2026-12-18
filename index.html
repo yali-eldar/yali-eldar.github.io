@@ -311,13 +311,13 @@ h1,h2,h3{text-wrap:balance}
 .ptxt h2::before{content:"";position:absolute;top:50%;width:100vw;height:1.5px;background:var(--ink)}
 .ptxt h3{font-size:var(--fs-statement);font-weight:500;letter-spacing:-.02em;line-height:1.2;margin:0 0 12px}
 .ptxt p{margin:0;color:var(--muted);max-width:44ch}
-.pitem:nth-child(odd) .ptxt,.pitem:nth-child(odd) img{grid-column:5/span 4}
+.pitem:nth-child(odd) img{grid-column:5/span 4}.pitem.pwide:nth-child(odd) img{grid-column:5/-1}
 .pitem:nth-child(odd) .ptxt{grid-column:5/-1}
 .pitem:nth-child(odd) .ptxt h2::before{right:calc(100% + 18px)}
 .pitem:nth-child(even) .ptxt{grid-column:1/span 8;text-align:right}
 .pitem:nth-child(even) .ptxt p{margin-left:auto}
 .pitem:nth-child(even) .ptxt h2::before{left:calc(100% + 18px)}
-.pitem:nth-child(even) img{grid-column:1/span 8}
+.pitem:nth-child(even) img{grid-column:5/span 4}.pitem.pwide:nth-child(even) img{grid-column:1/span 8}
 @media (max-width:820px){.pitem .ptxt,.pitem img,.pitem:nth-child(n) .ptxt,.pitem:nth-child(n) img{grid-column:1/-1}.pitem:nth-child(odd) .ptxt{padding-left:56px}.pitem:nth-child(odd) .ptxt h2::before{right:calc(100% + 18px)}.pitem:nth-child(even) .ptxt{padding-right:56px}}
 .hero{--lead:calc((100% - 11*var(--gap))/12*4 + 4*var(--gap))}
 .hero-hi{font-size:var(--fs-s);font-weight:500;margin:0 0 clamp(20px,2.5vw,32px);padding-left:var(--lead);position:relative}
@@ -593,12 +593,12 @@ function render(p){
   vids(C);
 }
 const PLAY=[
-  {img:"img/playground/carpenter.jpg",label:"Icon series",title:"The Carpenter’s Tools",text:"A custom icon series designed for a carpenter, translating everyday workshop tools into a cohesive visual language."},
-  {img:"img/playground/garden.jpg",label:"Visual series",title:"Garden tools",text:"A visual series inspired by vintage Israeli poster design, exploring geometric abstraction and form through everyday gardening tools."}
+  {img:"img/playground/garden.jpg",wide:1,label:"Visual series",title:"Garden tools",text:"A visual series inspired by vintage Israeli poster design, exploring geometric abstraction and form through everyday gardening tools."},
+  {img:"img/playground/carpenter.jpg",label:"Icon series",title:"The Carpenter’s Tools",text:"A custom icon series designed for a carpenter, translating everyday workshop tools into a cohesive visual language."}
 ];
 function renderPlay(){
   const C=document.getElementById("case");
-  C.innerHTML=`<a class="back" href="#work">All work</a><div class="case-head"><h1>My playground</h1></div><div class="play">${PLAY.map(x=>`<section class="pitem"><div class="ptxt"><h2>${esc(x.label)}</h2><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></div><img src="${SRC(x.img)}" alt="${esc(x.title)}" loading="lazy"></section>`).join("")}</div>`;
+  C.innerHTML=`<a class="back" href="#work">All work</a><div class="case-head"><h1>My playground</h1></div><div class="play">${PLAY.map(x=>`<section class="pitem${x.wide?" pwide":""}"><div class="ptxt"><h2>${esc(x.label)}</h2><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></div><img src="${SRC(x.img)}" alt="${esc(x.title)}" loading="lazy"></section>`).join("")}</div>`;
 }
 function route(){
   const id=location.hash.slice(1), p=P.find(x=>x.id===id);
