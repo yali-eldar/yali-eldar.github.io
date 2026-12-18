@@ -331,6 +331,8 @@ h1,h2,h3{text-wrap:balance}
 .hero p{text-wrap:wrap}
 @media (min-width:821px){.hero p{max-width:29.5em!important}}
 .scroll-cue{transition:opacity .35s ease}.scroll-cue.gone{opacity:0;pointer-events:none}
+.hand-smile{display:inline-block;width:1.25em;height:1.45em;vertical-align:-.42em;margin-left:.3em;transform:rotate(-8deg)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* mobile refinements */
 @media (max-width:820px){
  .hero h1 br.d{display:none}
@@ -373,7 +375,7 @@ h1,h2,h3{text-wrap:balance}
 <main>
 <div class="home wrap">
   <section class="hero">
-    <h2 class="hero-hi">Hi, I’m Yali</h2>
+    <h2 class="hero-hi">Hi, I’m Yali<svg class="hand-smile" viewBox="0 0 26 30" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.8 2.9C7.6 5.1 5.3 8.6 4.8 12.7c-.5 4.4.7 8.3 3.6 11.6.9 1 1.9 1.8 3 2.6"/><path d="M16.3 9.6c.8-.7 2-.3 1.8.8-.2.9-1.4 1-1.9.3"/><path d="M16.8 18.9c.9-.5 2 0 1.7.9-.3.9-1.5.9-1.8.2"/></g></svg><span class="sr-only"> (:</span></h2>
     <h1>A product <br class="m">designer <br class="d">with a <br class="m">storyteller’s mind.</h1>
     <p>I’m a Visual Communication student at Shenkar specializing in UX/UI and digital product design. My journey began in a print shop, where I&nbsp;learned to turn ideas into tangible experiences. Today, I&nbsp;bring that same curiosity, craftsmanship, and attention to detail to digital design, combining storytelling with meaningful human experiences.</p>
     <a class="scroll-cue" href="#work">Scroll to see my work</a>
