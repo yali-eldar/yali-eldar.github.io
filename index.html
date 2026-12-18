@@ -329,7 +329,7 @@ h1,h2,h3{text-wrap:balance}
 @media (min-width:821px){.hero p{max-width:29.5em!important}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tline{position:fixed;left:0;top:0;height:1.5px;margin-top:-.75px;background:var(--ink);z-index:4;pointer-events:none;will-change:transform,width}
-body.tl .hero-hi::before,body.tl .section-head h2::before,body.tl .block>h2::before,body.tl .pitem:nth-child(odd) .ptxt h2::before{visibility:hidden}
+body.tl .hero-hi::before,body.tl #work-h::before{visibility:hidden}
 /* mobile refinements */
 @media (max-width:820px){
  .hero h1 br.d{display:none}
@@ -649,13 +649,13 @@ addEventListener("scroll",()=>{if(g.classList.contains("on")){clearTimeout(t);of
 </script>
 <script>
 /* travelling line: as you scroll, the line of one label slides and stretches into the line of the next */
-(()=>{const SEL=".hero-hi,.section-head h2,.block>h2,.pitem:nth-child(odd) .ptxt h2";
+(()=>{const SEL=".hero-hi,#work-h";
 const L=document.createElement("div");L.className="tline";L.setAttribute("aria-hidden","true");document.body.appendChild(L);
 document.body.classList.add("tl");let q=false;
 const ease=t=>t*t*(3-2*t);
 function draw(){q=false;const vh=innerHeight,sy=scrollY;
  const A=[...document.querySelectorAll(SEL)].map(el=>{const r=el.getBoundingClientRect();if(!r.height)return null;const cs=getComputedStyle(el,"::before");const right=parseFloat(cs.right);if(isNaN(right))return null;return{y:r.top+sy+r.height/2,x:r.right-right}}).filter(Boolean).sort((a,b)=>a.y-b.y);
- if(!A.length){L.style.opacity=0;return}L.style.opacity=1;
+ if(A.length<2){L.style.opacity=0;return}L.style.opacity=1;
  const R=vh*.35,T=A.map(p=>{const v=p.y-sy;return Math.min(1,Math.max(0,(vh-v)/(vh-R)))});
  let j=0;T.forEach((t,k)=>{if(t>=1)j=k});const n=j+1;
  let y=A[j].y,x=A[j].x;
