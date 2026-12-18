@@ -322,15 +322,11 @@ h1,h2,h3{text-wrap:balance}
 .hero{--lead:calc((100% - 11*var(--gap))/12*4 + 4*var(--gap))}
 .hero-hi{font-size:var(--fs-s);font-weight:500;margin:0 0 clamp(20px,2.5vw,32px);padding-left:var(--lead);position:relative}
 .hero-hi::before{content:"";position:absolute;top:50%;right:calc(100% - var(--lead) + 18px);width:100vw;height:1.5px;background:var(--ink)}
-@media (min-width:821px){.hero{--lead:var(--cue-x,calc(50% - 68px))}.hero h1,.hero p{margin-left:var(--lead)}.hero h1{font-size:clamp(38px,4vw,58px)}.hero h1 br.d{display:none}.hero h1 br.m{display:inline}.hero p{max-width:none}}
+@media (min-width:821px){.hero{--lead:calc(50% - 67px)}.hero h1,.hero p{margin-left:var(--lead)}.hero h1{font-size:clamp(38px,4vw,58px)}.hero h1 br.d{display:none}.hero h1 br.m{display:inline}.hero p{max-width:none}}
 @media (max-width:820px){.hero{--lead:56px}}
-.hero{min-height:calc(100svh - 68px);position:relative;padding-bottom:96px}
-.scroll-cue{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:14px;font-size:var(--fs-s);color:var(--muted);text-decoration:none}
-.scroll-cue:hover{color:var(--ink)}
-@media (max-width:820px){.scroll-cue{bottom:24px}.hero{padding-bottom:88px}}
+.hero{min-height:calc(100svh - 68px);position:relative}
 .hero p{text-wrap:wrap}
 @media (min-width:821px){.hero p{max-width:29.5em!important}}
-.scroll-cue{transition:opacity .35s ease}.scroll-cue.gone{opacity:0;pointer-events:none}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* mobile refinements */
 @media (max-width:820px){
@@ -377,7 +373,6 @@ h1,h2,h3{text-wrap:balance}
     <h2 class="hero-hi">Hi, I’m Yali</h2>
     <h1>A product <br class="m">designer <br class="d">with a <br class="m">storyteller’s mind.</h1>
     <p>I’m a Visual Communication student at Shenkar specializing in UX/UI and digital product design. My journey began in a print shop, where I&nbsp;learned to turn ideas into tangible experiences. Today, I&nbsp;bring that same curiosity, craftsmanship, and attention to detail to digital design, combining storytelling with meaningful human experiences.</p>
-    <a class="scroll-cue" href="#work">Scroll to see my work</a>
   </section>
 
   <section id="work" aria-labelledby="work-h">
@@ -651,14 +646,24 @@ addEventListener("touchend",off,{passive:true});addEventListener("touchcancel",o
 addEventListener("scroll",()=>{if(g.classList.contains("on")){clearTimeout(t);off()}},{passive:true});})();
 </script>
 <script>
-/* desktop: hero text starts exactly where the centred "Scroll" hint starts */
-(()=>{const h=document.querySelector(".hero"),c=h&&h.querySelector(".scroll-cue");if(!c)return;
-const set=()=>h.style.setProperty("--cue-x",(c.offsetLeft-c.offsetWidth/2)+"px");
-set();addEventListener("resize",set);document.fonts&&document.fonts.ready.then(set);})();
-</script>
-<script>
-/* hide the scroll hint as soon as the visitor scrolls */
-(()=>{const c=document.querySelector(".scroll-cue");if(!c)return;const f=()=>c.classList.toggle("gone",scrollY>24);addEventListener("scroll",f,{passive:true});f();})();
+/* one-time scroll jack: the visitor's first scroll down from the top of the home page
+   glides straight to the work section; after that, scrolling is completely normal */
+(()=>{let used=false,lock=false,ty=null;
+const onHome=()=>!document.body.classList.contains("in-case")&&scrollY<innerHeight*.5;
+const go=e=>{if(used||!onHome())return false;used=true;lock=true;e&&e.cancelable&&e.preventDefault();
+ const w=document.getElementById("work");const top=w.getBoundingClientRect().top+scrollY-68;
+ scrollTo({top,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+ setTimeout(()=>{lock=false;done()},900);return true};
+const wheel=e=>{if(lock){e.preventDefault();return}if(e.deltaY>4)go(e)};
+const key=e=>{if(lock){e.preventDefault();return}if(["ArrowDown","PageDown"," ","Spacebar"].includes(e.key)&&!/input|textarea|select/i.test(e.target.tagName))go(e)};
+const ts=e=>{ty=e.touches[0].clientY};
+const tm=e=>{if(lock){e.preventDefault();return}if(ty!==null&&ty-e.touches[0].clientY>12)go(e)};
+const done=()=>{removeEventListener("wheel",wheel);removeEventListener("keydown",key);removeEventListener("touchstart",ts);removeEventListener("touchmove",tm)};
+addEventListener("wheel",wheel,{passive:false});addEventListener("keydown",key);
+addEventListener("touchstart",ts,{passive:true});addEventListener("touchmove",tm,{passive:false});
+/* if they scroll some other way first (scrollbar, link), don't jack at all */
+addEventListener("scroll",function s(){if(!lock&&scrollY>innerHeight*.5){used=true;done();removeEventListener("scroll",s)}},{passive:true});
+})();
 </script>
 </body>
 </html>
