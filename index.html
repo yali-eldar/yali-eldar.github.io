@@ -280,6 +280,7 @@ h1,h2,h3{text-wrap:balance}
 .icons span{font-size:var(--fs-s);color:var(--muted);display:block}
 @media (max-width:1100px){.icons{grid-template-columns:repeat(5,minmax(0,1fr))}}@media (max-width:600px){.icons{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .gallery figure.ph{align-self:flex-start}
+@media (min-width:821px){.gallery:has(.ph) .lap{margin-right:6%}}
 .gallery figure.ph figcaption{text-align:center}
 @media (max-width:820px){.gallery:has(.ph){flex-wrap:wrap;row-gap:28px}.gallery:has(.ph) .lap{flex:1 1 100%!important}.gallery figure.ph{flex:0 0 56%!important;margin:0 auto}}
 @media (max-width:1100px){.steps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:40px}.frames{grid-template-columns:repeat(3,minmax(0,1fr))}}
