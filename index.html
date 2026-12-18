@@ -268,6 +268,7 @@ h1,h2,h3{text-wrap:balance}
 .phone .vbtn{right:9%;bottom:4.5%}
 .btn{border-radius:0}
 .insights li.shot{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:var(--gap);align-items:center}
+@media (min-width:821px){.insights li.shot{grid-template-columns:190px minmax(0,1fr);column-gap:calc(var(--gap)*2)}.insights li.shot>.phone{order:-1}}
 .insights li.shot>div:first-child>*{display:block}
 .protos{grid-template-columns:repeat(4,minmax(0,1fr))}
 .protos .phone{margin-bottom:18px}
