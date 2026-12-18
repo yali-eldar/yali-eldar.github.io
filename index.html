@@ -277,6 +277,7 @@ h1,h2,h3{text-wrap:balance}
 .gallery figure.narrow{flex:0 1 620px!important;margin:0 auto}
 .gallery figure.mid{flex:0 1 820px!important;margin:0 auto}
 .gallery figure.s85{flex:0 1 85%!important;margin:0 auto}
+.gallery figure.m85{flex:0 1 697px!important;margin:0 auto}
 .gallery:has(.h85){justify-content:center}.gallery figure.h85{flex:0 1 calc(42.5% - var(--gap)/2)!important}
 @media (max-width:820px){.gallery figure.h85{flex-basis:calc(42.5% - var(--gap)/2)!important}}
 .icons{list-style:none;margin:clamp(32px,4vw,48px) 0 0;padding:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:var(--gap) 16px;text-align:center}
@@ -443,8 +444,8 @@ const P = [
     to:["Final direction","Structured learning journey",["Levels that build on each other","Lessons split into short, practical steps","A community inside the lessons"]]},
    {k:"chain",label:"Structure",title:"Levels, lessons, steps",text:"Three layers break “being an adult” into something you can finish today.",
     cols:[["Level","A stage of adult life",["Only the current level is open","Progress as a percentage"]],["Lesson","One practical skill",["Finance or Bureaucracy","Steps and minutes shown up front"]],["Step","One real-world action",["A short video","One thing to mark as done"]],["Reward","Progress you can see",["Points, badges, streak","Share the win for bonus points"]]]},
-   {k:"gallery",label:"Illustrations",title:"Making adulthood feel approachable",text:"Using AI as a creative tool, I developed a consistent illustration style featuring hand-drawn black lines, subtle blue accents, and a recurring character. The visual language was designed to make complex everyday responsibilities feel more approachable, relatable, and less intimidating.",rows:[[["characters.jpg","Characters",3.636]],[["drawings.jpg","Lesson drawings",5.222]]]},
-   {k:"gallery",label:"Badges",title:"3D badges to collect",text:"Finishing lessons earns badges, collected on the profile. They are soft 3D objects in the brand blue, a contrast to the flat line drawings.",images:[["badges.jpg","Saver, Account and Insured badges",2.769,"mid"]]},
+   {k:"gallery",label:"Illustrations",title:"Making adulthood feel approachable",text:"Using AI as a creative tool, I developed a consistent illustration style featuring hand-drawn black lines, subtle blue accents, and a recurring character. The visual language was designed to make complex everyday responsibilities feel more approachable, relatable, and less intimidating.",rows:[[["characters.jpg","Characters",3.636,"s85"]],[["drawings.jpg","Lesson drawings",5.222,"s85"]]]},
+   {k:"gallery",label:"3D visuals",title:"A soft 3D layer",text:"Next to the line drawings, soft 3D objects in warm neutrals illustrate the lessons, and blue 3D badges are earned by finishing them and collected on the profile.",rows:[[["objects3d.jpg","Lesson objects",4.444,"s85"]],[["badges.jpg","Saver, Account and Insured badges",2.769,"m85"]]]},
    {k:"protos",label:"Prototype",title:"The prototype in motion",items:[["home","Home","One lesson that matters now, plus a smart nudge with small plans to try (sample data)."],["journey","Journey","Levels, locked ahead, with each lesson’s effort shown up front."],["lesson","Lesson","A short video, one real action, then a celebration."],["community","Community","Questions, tips and wins, plus a profile that shows progress."]]}
   ],
   links:[["View full prototype","https://drive.google.com/file/d/1JeGEVEt7PYxCTwlHO51A69vbWLSA8LUN/view?usp=drive_link"]]},
