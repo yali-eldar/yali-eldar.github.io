@@ -1126,7 +1126,7 @@ class Component extends DCLogic {
       bigBlur: C ? 40 : selIn ? 0 : 9, bigOp: C ? 0 : selIn ? 1 : 0.45,
       capA: found(s.sel) ? "Counted in your room: " + FOUND[s.sel].join(", ") + "." : "Not explored yet.",
       capB: s.filter === "all" ? NUMS.length + " numbers in the guide" : s.filter === "found" ? cnt + " of " + NUMS.length + " in your room" : (NUMS.length - cnt) + " of " + NUMS.length + " not explored yet",
-      tabs: [["all", "Numbers"], ["found", "In your room"]].map(([id, label]) => ({
+      tabs: [["all", "Numbers"], ["found", "Scan"]].map(([id, label]) => ({
         label: label, on: s.filter === id ? "true" : "false",
         line: s.filter === id ? "#2E2E2E" : "transparent", fg: s.filter === id ? "#2E2E2E" : "#777777", blur: 0, fw: s.filter === id ? 400 : 200,
         pick: () => {
@@ -1291,7 +1291,7 @@ class Component extends DCLogic {
       chaosOn: () => { clearTimeout(this.cxT); clearInterval(this.fast); this.fast = setInterval(() => this.setState({ now: Date.now() }), 60); this.setState({ chaos: true, cx: true, seed: Math.random() * 1000, hov: null, ct: Date.now() }); },
       chaosOff: () => { clearInterval(this.fast); this.setState({ chaos: false }); clearTimeout(this.cxT); this.cxT = setTimeout(() => this.setState({ cx: false }), 4300); },
       H: Math.round(TOP + ROW * NUMS.length + 200 * K),
-      tabs: [["all", "Numbers"], ["found", "In your room"]].map(([id, label]) => ({
+      tabs: [["all", "Numbers"], ["found", "Scan"]].map(([id, label]) => ({
         label: label, on: s.filter === id ? "true" : "false",
         line: s.filter === id ? "#2E2E2E" : "transparent", fg: s.filter === id ? "#2E2E2E" : "#777777", blur: 0, fw: s.filter === id ? 400 : 200,
         pick: () => this.setState({ filter: id })
@@ -1830,7 +1830,7 @@ return Component;
     setTimeout(() => { if (camState) return; document.body.classList.remove("cam"); camBg.style.display = "none";
       if (stream && intro.style.display !== "block") stream.getVideoTracks().forEach((t) => (t.enabled = false)); }, 700);
   };
-  const KEYS = { "Numbers": "all", "In your room": "found" };
+  const KEYS = { "Numbers": "all", "Scan": "found", "In your room": "found" };
   let camState = false;
   setInterval(() => {
     const onBoards = boards.style.display === "block" && shown !== "number" && shown !== "about";
