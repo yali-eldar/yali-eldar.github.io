@@ -1398,7 +1398,8 @@ return Component;
   /* a click on empty space closes it; a click on anything you can press (a link, a button, a number) leaves it open, and so does a click on the readings themselves */
   addEventListener("pointerdown", (e) => {
     if (!ctxOpen || tab.contains(e.target)) return;
-    const r = ctx.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+    const r = ctx.getBoundingClientRect(), onText = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (onText) { setCtx(false); return; }   // a click on the readings closes them too
     let el = e.target; for (let i = 0; el && el !== document.body && i < 8; i++, el = el.parentElement) {
       if (el.matches && el.matches("a,button,input,select,label,[role=button],[onclick]")) return;
       if (getComputedStyle(el).cursor === "pointer") return; }
