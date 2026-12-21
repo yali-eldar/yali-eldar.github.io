@@ -85,10 +85,10 @@ body.camInk .mk{border-color:#fff}
 #ctx.drag{transition:none}
 #ctx{pointer-events:none}   /* see-through to clicks as well: the page under the readings stays usable; the handle opens, closes and drags it */
 /* the pull: a handle on the edge, no words; drag it (or click it) to open the panel */
-#ctxTab{position:fixed;left:0;top:50%;z-index:40;width:34px;height:120px;transform:translateY(-50%);background:none;border:0;padding:0;cursor:grab;
+#ctxTab{position:fixed;left:0;top:50%;z-index:40;width:calc(var(--hdr,15px) * 62 / 15 + 22px);height:120px;transform:translateY(-50%);background:none;border:0;padding:0;cursor:grab;
   opacity:0;pointer-events:none;transition:opacity .4s ease .2s;display:none}
 /* the handle: one of the Scale's lines, 4 px wide, square-ended, dark */
-#ctxTab::before{content:"";position:absolute;left:12px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#2E2E2E;transition:transform .3s var(--ez),opacity .3s}
+#ctxTab::before{content:"";position:absolute;left:calc(var(--hdr,15px) * 62 / 15 + 0.5px);top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#2E2E2E;transition:transform .3s var(--ez),opacity .3s}
 #ctxTab:hover::before{transform:scale(1.4)}
 
 body.ctxClosed #ctxTab{opacity:1;pointer-events:auto}
