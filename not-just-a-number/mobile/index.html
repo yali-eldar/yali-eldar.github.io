@@ -197,7 +197,6 @@
   <section class="screen" id="archive">
     <div id="aHead"><h1>My Collection</h1><span id="aCount"></span></div>
     <div id="aList"></div>
-    <p id="aLeft"></p>
     <a id="aAgain">Shake again</a>
     <div id="aNote"><p></p><small></small></div>
   </section>
@@ -540,7 +539,6 @@ function renderArchive() {
   $('aList').innerHTML = GUIDE.map((n) => { const e = got.get(n);
     return `<div class="cell${e ? ' got' : ''}${e && fresh && list[0].n === n ? ' new' : ''}" data-n="${n}"><div class="w"><span class="bignum">${n}</span>${e ? `<small>${shortDate(e.date)}</small>` : ''}</div></div>`; }).join('');
   const left = GUIDE.length - found;
-  $('aLeft').textContent = left ? `${left} numbers still to find. Shake your phone for the next one.` : 'You found every number in the guide.';
   $('aNote').classList.remove('on');
   if (fresh) showNote(list[0]);
   fresh = false; $('archive').scrollTop = 0;
