@@ -129,7 +129,6 @@ a{color:#2E2E2E}.bstage[data-board=collection] a:hover{color:#000}
 #nav a:hover,#nav a:focus-visible{filter:none;opacity:1}
 #nav a.off{visibility:hidden}
 #nav span{font-size:18px;color:var(--grey);font-variant-numeric:tabular-nums;min-width:5.5em;text-align:center}
-.m2 #nav{left:calc(960px + var(--ex) / 2);top:930px}
 #railIn{position:absolute;left:0;top:0;width:120px;transition:transform .8s var(--ease)}
 .ri{position:absolute;left:0;width:78px;height:120px;display:flex;align-items:center;justify-content:center}
 .ri span{display:block;transform:rotate(90deg);font-size:32px;white-space:nowrap;transition:filter .6s,opacity .6s}
@@ -138,7 +137,6 @@ a{color:#2E2E2E}.bstage[data-board=collection] a:hover{color:#000}
 #bar{position:absolute;left:84px;top:510px;width:4px;height:60px;background:var(--ink)}
 /* mode toggle */
 #modes{position:absolute;left:calc(570px + var(--ex) / 2);top:946px;transform:translateX(-50%);display:flex;gap:26px;z-index:3;transition:left .6s var(--ease),top .6s var(--ease)}
-.m2 #modes{left:calc(960px + var(--ex) / 2);top:1008px}
 #modes button{font-size:18px;padding:6px 0;white-space:nowrap;transition:filter .5s,opacity .5s}
 #modes button[aria-selected="false"]{filter:blur(1.8px);opacity:.45}
 #modes button[aria-selected="false"]:hover{filter:none;opacity:1}
@@ -208,16 +206,20 @@ a{color:#2E2E2E}.bstage[data-board=collection] a:hover{color:#000}
 
 <!-- 02 — one number, different worlds -->
 <style>
-#v2 .col{position:absolute;top:222px;width:calc(780px + var(--ex) / 2);height:808px}
+/* the first number stays exactly where it is in "The number"; the second one joins it on the right, where the meanings were */
+#v2 .col{position:absolute;top:0;height:1080px}
+#v2 .picks{position:absolute;top:46px;left:0;right:0}
+#colA .picks{left:max(0px, 250px - (270px + var(--ex) / 2))}   /* keeps clear of "Back to home" on narrower screens */
+#v2 .cTitle{margin-top:138px}
 #v2 .picks{justify-content:center}
-#colA{left:170px}#colB{left:calc(1050px + var(--ex) / 2)}
+#colA{left:calc(270px + var(--ex) / 2);width:600px}#colB{left:calc(1146px + var(--ex));width:700px}
 .picks{display:flex;flex-wrap:wrap;gap:10px 30px;min-height:40px}
 .picks button{font-size:20px;padding:4px 0;white-space:nowrap;transition:filter .5s,opacity .5s}
 .picks button:not(.on){filter:blur(1.8px);opacity:.45}
 .picks button:not(.on):hover{filter:none;opacity:1}
 .picks button.on{text-decoration:none}
 .picks button.taken{opacity:.18;filter:blur(2.5px);cursor:default}
-.stage{position:relative;height:430px;margin-top:20px}
+.stage{position:absolute;left:0;right:0;top:540px;height:0}
 .cTitle{font-size:28px;font-weight:700;margin-top:26px}
 .cMeta{font-size:20px;font-style:italic;margin-top:8px}
 .cDesc{font-size:20px;line-height:1.35;margin-top:18px;max-width:34em;min-height:110px}
@@ -571,7 +573,7 @@ function render2(instant) {
   picks($("pickA"), A, B, "A"); picks($("pickB"), B, A, "B");
   const fill = (s, m) => { $("t" + s).textContent = m[1]; $("m" + s).textContent = metaOf(m); $("d" + s).textContent = m[5]; };
   fill("A", L[A]); fill("B", L[B]);
-  const kA = kindOf(L[A]), kB = kindOf(L[B]), fs = fsFor(n, 400, 560);
+  const kA = kindOf(L[A]), kB = kindOf(L[B]), fs = fsFor(n, 540, 600);
   if (n + "|" + kA !== lastA) { morph($("boxA"), n, kA, fs, instant); lastA = n + "|" + kA; }
   if (n + "|" + kB !== lastB) { morph($("boxB"), n, kB, fs, instant); lastB = n + "|" + kB; }
   const opposite = OPP.some(([x, y]) => (kA === x && kB === y) || (kA === y && kB === x)) || ((kA === "sink") !== (kB === "sink"));
