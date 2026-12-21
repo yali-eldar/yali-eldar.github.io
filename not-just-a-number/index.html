@@ -897,7 +897,7 @@ try { document.fonts.ready.then(() => { for (const k in INK) delete INK[k]; last
       </sc-for>
       <sc-for list="{{rows}}" as="r" hint-placeholder-count="26">
         <div style="position: sticky; top: {{r.st}}px; z-index: {{r.z}}; height: 30px; background: {{r.bg}}">
-          <div aria-hidden="true" style="position: absolute; left: 45px; width: calc(var(--W, 1440px) - 90px); top: 0; height: {{r.lw}}px; background: {{r.lc}}; opacity: {{r.lo}}; transform-origin: {{r.ox}}% 50%; transform: translate({{r.dx}}px, {{r.dy}}px) rotate({{r.rot}}deg) scaleX({{r.sx}}); transition: {{r.tr}}"></div>
+          <div aria-hidden="true" style="position: absolute; left: 62px; width: calc(var(--W, 1440px) - 124px); top: 0; height: {{r.lw}}px; background: {{r.lc}}; opacity: {{r.lo}}; transform-origin: {{r.ox}}% 50%; transform: translate({{r.dx}}px, {{r.dy}}px) rotate({{r.rot}}deg) scaleX({{r.sx}}); transition: {{r.tr}}"></div>
           <a href="{{r.href}}" onMouseEnter="{{r.on}}" onMouseLeave="{{r.off}}" onFocus="{{r.on}}" onBlur="{{r.off}}" aria-label="Open the page for {{r.n}}" style="position: absolute; display: block; left: {{r.x}}px; top: {{r.y}}px; text-decoration: none; cursor: pointer; font-family: 'Roboto Mono', monospace; font-size: {{r.size}}px; line-height: 1; color: {{r.col}}; white-space: nowrap; filter: blur({{r.blur}}px); font-weight: {{r.fw}}; opacity: {{r.op}}; transform: translate({{r.ndx}}px, {{r.ndy}}px); pointer-events: {{r.pe}}; transition: {{r.ntr}}">{{r.n}}</a>
           <div style="position: absolute; left: calc(var(--W, 1440px) - 108px); top: 7px; font-size: 12px; white-space: nowrap; opacity: {{r.iop}}; color: {{r.ic}}; filter: blur({{r.ib}}px); transition: {{r.tr}}">{{r.idx}}</div>
         </div>
