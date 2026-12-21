@@ -919,7 +919,7 @@ try { document.fonts.ready.then(() => { for (const k in INK) delete INK[k]; last
         <!-- five equal columns between the margins, however wide the screen -->
         <div style="position: absolute; left: calc(62px + (var(--W, 1440px) - 124px) * {{c.f}}); top: {{c.y}}px; width: calc((var(--W, 1440px) - 124px) / 5); height: 220px">
           <div style="position: absolute; left: 50%; top: 0; transform: translateX(-50%)">
-            <a href="{{c.href}}" aria-label="{{c.label}}" style="display: block; font-family: 'Roboto Mono', monospace; font-weight: {{c.w}}; font-size: 96px; line-height: 0.8; color: {{c.col}}; filter: blur({{c.b}}px); text-decoration: none">{{c.n}}</a>
+            <a href="{{c.href}}" aria-label="{{c.label}}" tabindex="{{c.tab}}" aria-disabled="{{c.dis}}" style="display: block; pointer-events: {{c.pe}}; cursor: {{c.cur}}; font-family: 'Roboto Mono', monospace; font-weight: {{c.w}}; font-size: 96px; line-height: 0.8; color: {{c.col}}; filter: blur({{c.b}}px); text-decoration: none">{{c.n}}</a>
             <span style="position: absolute; left: calc(100% + 8px); top: 104px; font-size: 11px; letter-spacing: 0.04em; color: #1A1A1A; white-space: nowrap">{{c.d}}</span>
           </div>
         </div>
@@ -1350,7 +1350,7 @@ const short = (s) => { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/.exec(String
 class Component extends DCLogic {
   renderVals() {
     const cells = NUMS.map((n, i) => { const e = ENTRIES.find((x) => x[0] === n);
-      return { n: String(n), href: "#number-" + n, label: n + (e ? ", collected " + short(e[2]) : "") + ": open its page",
+      return { n: String(n), href: e ? "#number-" + n : "#collection", pe: e ? "auto" : "none", cur: e ? "pointer" : "default", tab: e ? "0" : "-1", dis: e ? "false" : "true",   /* only what you collected opens */ label: e ? n + ", collected " + short(e[2]) + ": open its page" : n + ", not collected yet",
         f: (i % 5) / 5, y: 170 + Math.floor(i / 5) * 220,
         col: e ? "#1A1A1A" : "#B4B4B2", b: 0, w: e ? 400 : 100, d: e ? short(e[2]) : "" }; });
     const found = new Set(ENTRIES.map((e) => e[0])).size, py = 170 + Math.ceil(NUMS.length / 5) * 220 + 20;
