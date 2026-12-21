@@ -195,7 +195,7 @@
 
   <!-- M05 My archive -->
   <section class="screen" id="archive">
-    <div id="aHead"><h1>My Collection</h1><span id="aCount"></span></div>
+    <div id="aHead"><h1>My Collection</h1></div>
     <div id="aList"></div>
     <a id="aAgain">Shake again</a>
     <div id="aNote"><p></p><small></small></div>
@@ -535,7 +535,6 @@ function renderArchive() {
   const list = load(), esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   const got = new Map(); list.slice().reverse().forEach((e) => got.set(e.n, e));      // the latest line for each number
   const found = GUIDE.filter((n) => got.has(n)).length;
-  $('aCount').innerHTML = `Collected <span>/ ${found} of ${GUIDE.length}</span>`;
   $('aList').innerHTML = GUIDE.map((n) => { const e = got.get(n);
     return `<div class="cell${e ? ' got' : ''}${e && fresh && list[0].n === n ? ' new' : ''}" data-n="${n}"><div class="w"><span class="bignum">${n}</span>${e ? `<small>${shortDate(e.date)}</small>` : ''}</div></div>`; }).join('');
   const left = GUIDE.length - found;
