@@ -135,7 +135,8 @@ a{color:#2E2E2E}.bstage[data-board=collection] a:hover{color:#000}
 .picks button.taken{filter:none!important;font-weight:200}
 #modes button:hover,#nav a:hover,#nav a:focus-visible,#cult button:hover,.picks button:not(.taken):hover{font-weight:400}
 .m:not(.on):hover h3{font-weight:700}.m:not(.on):hover .meta,.m:not(.on):hover p{font-weight:400}
-#modes button,#nav a,#cult button,.picks button,.m h3,.m .meta,.m p{transition:font-weight .35s,opacity .45s,color .35s}
+#modes button,#nav a,#cult button,.picks button{transition:font-weight .35s,opacity .45s,color .35s}
+.m,.m h3,.m .meta,.m p{transition:none!important}   /* a meaning turns black the moment the pointer is on it */
 #home{color:#8C8C8C!important;font-weight:200;transition:font-weight .35s,color .35s,opacity 1s ease}   /* Home is a way out, not the page you're on: light, like the other links */
 #home:hover,#home:focus-visible{color:#2E2E2E!important;font-weight:400}
 /* one grey: what isn't chosen is the grey itself, never ink made faint */
