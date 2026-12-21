@@ -239,7 +239,7 @@ const setN = (n) => { N = n; document.querySelectorAll('.tn').forEach((e) => (e.
   const blob = $('blob'), num = $('shakeNum'), hint = $('hint'), sub = $('sub'), cap = $('caption'), res = $('result');
   const hasMotion = 'DeviceMotionEvent' in window && matchMedia('(pointer:coarse)').matches;
   const needsPerm = hasMotion && typeof DeviceMotionEvent.requestPermission === 'function';
-  sub.textContent = !hasMotion ? 'Or press and hold anywhere.' : needsPerm ? 'Tap once to let the phone feel it.' : '';
+  sub.textContent = hasMotion && needsPerm ? 'Tap once to let the phone feel it.' : '';   // on a computer: no hint, pressing and holding still works
 
   let state = 'idle', energy = 0, lastShake = 0, holding = false, t0 = 0, bx = 0, by = 0;
   function impulse(s) {
