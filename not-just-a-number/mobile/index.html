@@ -92,16 +92,16 @@
 
   /* ── M04 Number meaning ── */
   #meaning .top { position:absolute; left:24px; top:calc(36px + var(--sat, env(safe-area-inset-top))); font-size:13px; }
-  #mNum { position:absolute; left:56px; top:calc(122px + var(--sat, env(safe-area-inset-top))); font-size:84px; }
-  #mBody { position:absolute; left:57px; right:30px; top:calc(222px + var(--sat, env(safe-area-inset-top))); transition:opacity .35s var(--ease); }
+  #mNum { position:absolute; left:60px; top:calc(122px + var(--sat, env(safe-area-inset-top))); font-size:84px; }
+  #mBody { position:absolute; left:60px; right:30px; top:calc(222px + var(--sat, env(safe-area-inset-top))); transition:opacity .35s var(--ease); }
   #mTitle { font-size:27px; line-height:1.15; }
   #mCtx { font-size:13px; color:var(--grey); margin-top:10px; }
-  #mDesc { font-size:13.5px; line-height:1.6; color:var(--mid); margin-top:22px; }
+  #mDesc { font-size:13.5px; line-height:1.6; color:var(--mid); margin-top:22px; text-wrap:pretty; }
   #mFound { font-size:11px; color:var(--grey); margin-top:22px; }
   #mList { position:absolute; left:24px; right:24px; bottom:calc(120px + var(--sab, env(safe-area-inset-bottom))); border-top:1px solid var(--line); }
   .row { display:flex; align-items:baseline; gap:24px; height:57px; padding-top:20px; border-bottom:1px solid var(--line); cursor:pointer; }
   .row:last-child { border-bottom:0; }
-  .row span { font-size:12px; color:var(--grey); width:12px; }
+  .row span { font-size:12px; color:var(--grey); width:12px; flex:none; }   /* the titles in the list start at 60px, the same edge as the number and its meaning above */
   .row em { font-style:normal; font-size:16px; font-weight:200; color:#8a8a88; transition:font-weight .4s var(--ease), color .4s var(--ease); }   /* not chosen: thinner, not blurred */
   .row.sel em, .row:hover em { font-weight:400; color:var(--ink); }
   #mAdd { position:absolute; left:0; right:0; bottom:calc(52px + var(--sab, env(safe-area-inset-bottom))); text-align:center; font-size:14px; }
