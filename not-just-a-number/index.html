@@ -178,7 +178,7 @@ a{color:#2E2E2E}.bstage[data-board=collection] a:hover{color:#000}
 #eraName{font-size:24px}
 #eraYears{font-size:22px;color:var(--pale);margin-top:4px}
 #tl{position:absolute;top:372px;left:0;width:700px;height:96px}
-.tk{position:absolute;bottom:0;width:4px;height:60px;background:var(--pale);filter:blur(1.6px);transition:height .5s var(--ease),background .4s,filter .4s;cursor:pointer}
+.tk{position:absolute;bottom:0;width:4px;height:60px;background:var(--pale);filter:blur(1.6px);transition:height .5s var(--ease),background .4s,filter .4s}
 .tk.major{height:94px}
 .tk.on{background:var(--ink);filter:none}
 #tlTip{display:none;position:absolute;top:-30px;font-size:14px;color:var(--grey);transform:translateX(-50%);white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -499,7 +499,7 @@ tl.addEventListener("mousemove", (e) => {
 });
 const restoreEra = () => { tlHover = false; const m = D[NUMS[ni]][ci]; $("eraName").textContent = m[6]; $("eraYears").textContent = span(m[2], m[3], m[7]); };
 tl.addEventListener("mouseleave", restoreEra);
-tl.addEventListener("click", (e) => { const r = tl.getBoundingClientRect(); ci = nearest(yAt((e.clientX - r.left) / r.width))[0]; render1(); });
+/* the timeline only reads time on hover: it is not clickable */
 /* the scale follows the number: it zooms to span its oldest meaning, from a few centuries to the age of the universe */
 let scaleKey = null;
 function setScale(n, cosmic) {
