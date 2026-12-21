@@ -102,20 +102,39 @@ body.cam #ctx .cx{text-shadow:0 1px 3px rgba(0,0,0,.55)}   /* no box over the ca
 body{margin:0}
 @keyframes metaDriftA{0%{transform:translate(0,0)}50%{transform:translate(12px,-9px)}100%{transform:translate(-7px,10px)}}
 @keyframes metaDriftB{0%{transform:translate(0,0)}50%{transform:translate(-11px,8px)}100%{transform:translate(8px,-11px)}}
-.bstage[data-board=scale] a:hover,.bstage[data-board=scale] [role=radiogroup] button:hover{filter:none!important;color:#2E2E2E!important}
+.bstage[data-board=scale] a:hover,.bstage[data-board=scale] [role=radiogroup] button:hover{filter:none!important;font-weight:400!important;color:#2E2E2E!important}
 .grain{background-image:url(/_blob/29d9658fb3c497aa018c22c0d5f59c6b);background-size:256px 256px}
 
 
 body{margin:0}
 @keyframes metaDriftA{0%{transform:translate(0,0)}50%{transform:translate(12px,-9px)}100%{transform:translate(-7px,10px)}}
 @keyframes metaDriftB{0%{transform:translate(0,0)}50%{transform:translate(-11px,8px)}100%{transform:translate(8px,-11px)}}
-.bstage[data-board=archive] a:hover,.bstage[data-board=archive] [role=radiogroup] button:hover{filter:none!important;color:#2E2E2E!important}
+.bstage[data-board=archive] a:hover,.bstage[data-board=archive] [role=radiogroup] button:hover{filter:none!important;font-weight:400!important;color:#2E2E2E!important}
 .grain{background-image:url(/_blob/29d9658fb3c497aa018c22c0d5f59c6b);background-size:256px 256px}
 
 
 body{margin:0}
 a{color:#2E2E2E}.bstage[data-board=collection] a:hover{color:#000}
 
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400&family=Roboto+Mono:ital,wght@0,200;0,400;0,500;0,700;1,200;1,400&display=swap" rel="stylesheet">
+<style>
+/* THIN: what isn't chosen is lighter and finer instead of blurred; the chosen or hovered one is regular */
+#aboutNav a{filter:none!important;font-weight:200;transition:font-weight .35s,color .35s}
+#aboutNav a:hover{font-weight:400}
+#aboutIn .al.off{filter:none!important;font-weight:200}
+#modes button[aria-selected="false"]{filter:none!important;font-weight:200}
+#nav a{filter:none!important;font-weight:200}
+#cult button:not(.c){filter:none!important;font-weight:200}
+.m:not(.on){filter:none!important}
+.m:not(.on) h3,.m:not(.on) .meta,.m:not(.on) p{font-weight:200}
+.picks button:not(.on){filter:none!important;font-weight:200}
+.picks button.taken{filter:none!important;font-weight:200}
+#modes button:hover,#nav a:hover,#nav a:focus-visible,#cult button:hover,.picks button:not(.taken):hover{font-weight:400}
+.m:not(.on):hover h3{font-weight:700}.m:not(.on):hover .meta,.m:not(.on):hover p{font-weight:400}
+#modes button,#nav a,#cult button,.picks button,.m h3,.m .meta,.m p{transition:font-weight .35s,opacity .45s,color .35s}
+.tk{filter:none!important;width:1.5px;margin-left:1.25px}
+.tk.on{width:4px;margin-left:0}
 </style>
 </head>
 <body>
@@ -808,14 +827,14 @@ try { document.fonts.ready.then(() => { for (const k in INK) delete INK[k]; last
 
   <nav aria-label="Display" style="position: absolute; left: 62px; top: 40px; z-index: 1; display: flex; gap: 22px; align-items: center; font-family: 'Roboto Mono', monospace; font-size: 15px; opacity: {{navOp}}; filter: blur({{navBlur}}px); transition: opacity 2.4s ease, filter 2.4s ease">
     <span aria-current="page" style="padding: 10px 0 6px; border-bottom: 2px solid transparent; color: #2E2E2E">Scale</span>
-    <a href="#archive" style="padding: 10px 0 6px; color: #777777; text-decoration: none; filter: blur(1.8px)">Archive</a>
-    <a href="#collection" style="padding: 10px 0 6px; color: #777777; text-decoration: none; filter: blur(1.8px)">My Collection</a>
-    <a href="#about" style="padding: 10px 0 6px; color: #777777; text-decoration: none; filter: blur(1.8px)">About</a>
+    <a href="#archive" style="padding: 10px 0 6px; color: #777777; text-decoration: none; font-weight: 200; transition: font-weight .35s, color .35s">Archive</a>
+    <a href="#collection" style="padding: 10px 0 6px; color: #777777; text-decoration: none; font-weight: 200; transition: font-weight .35s, color .35s">My Collection</a>
+    <a href="#about" style="padding: 10px 0 6px; color: #777777; text-decoration: none; font-weight: 200; transition: font-weight .35s, color .35s">About</a>
   </nav>
 
   <div role="radiogroup" aria-label="Show" style="position: absolute; right: 62px; top: 40px; display: flex; gap: 40px; z-index: 1; opacity: {{navOp}}; filter: blur({{navBlur}}px); transition: opacity 2.4s ease 0.4s, filter 2.4s ease 0.4s">
     <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
-      <button role="radio" aria-checked="{{t.on}}" onClick="{{t.pick}}" style="padding: 10px 0 6px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; font-family: 'Roboto Mono', monospace; font-size: 15px; color: {{t.fg}}; filter: blur({{t.blur}}px); transition: filter 0.35s, color 0.35s">{{t.label}}</button>
+      <button role="radio" aria-checked="{{t.on}}" onClick="{{t.pick}}" style="padding: 10px 0 6px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; font-family: 'Roboto Mono', monospace; font-size: 15px; color: {{t.fg}}; font-weight: {{t.fw}}; transition: filter 0.35s, color 0.35s">{{t.label}}</button>
     </sc-for>
   </div>
 
@@ -825,7 +844,7 @@ try { document.fonts.ready.then(() => { for (const k in INK) delete INK[k]; last
 
   <div aria-label="All numbers measured from 0 to 666; the height of each line is the number of meanings recorded for it" style="position: absolute; left: 86px; width: calc(var(--W, 1440px) - 172px); top: 728px; height: 172px">
     <sc-for list="{{ticks}}" as="k" hint-placeholder-count="26">
-      <div aria-hidden="true" style="position: absolute; left: {{k.x}}px; bottom: 0; width: 4px; margin-left: -2px; height: {{k.h}}px; background: {{k.c}}; filter: blur({{k.b}}px); opacity: {{k.o}}; transform: translateX({{k.dx}}px) rotate({{k.r}}deg); transform-origin: 50% 100%; transition: {{k.tr}}"></div>
+      <div aria-hidden="true" style="position: absolute; left: {{k.x}}px; bottom: 0; width: {{k.w}}px; margin-left: {{k.ml}}px; height: {{k.h}}px; background: {{k.c}}; filter: blur({{k.b}}px); opacity: {{k.o}}; transform: translateX({{k.dx}}px) rotate({{k.r}}deg); transform-origin: 50% 100%; transition: {{k.tr}}"></div>
       <div aria-hidden="true" style="position: absolute; left: {{k.x}}px; top: {{k.ly}}px; transform: translate(-50%, {{k.ldy}}px); font-size: 14px; font-weight: {{k.fw}}; opacity: {{k.lo}}; filter: blur({{k.lb}}px); transition: {{k.tr}}">{{k.n}}</div>
       <a href="{{k.href}}" onMouseEnter="{{k.pick}}" onMouseLeave="{{k.leave}}" onFocus="{{k.pick}}" onBlur="{{k.leave}}" aria-label="Open the page for {{k.n}}" style="position: absolute; display: block; left: {{k.x}}px; bottom: 0; width: 16px; margin-left: -8px; height: 190px; cursor: pointer; pointer-events: {{k.pe}}"></a>
     </sc-for>
@@ -840,15 +859,15 @@ try { document.fonts.ready.then(() => { for (const k in INK) delete INK[k]; last
 <div style="width: var(--W, 1440px); height: 900px; position: relative; overflow: hidden; font-family: 'Roboto Mono', monospace; color: #2E2E2E; background: #FFFFFF">
 
   <nav aria-label="Display" style="position: absolute; left: 62px; top: 40px; z-index: 2; display: flex; gap: 22px; align-items: center; font-family: 'Roboto Mono', monospace; font-size: 15px; opacity: {{navOp}}; filter: blur({{navBlur}}px); transition: opacity 2.4s ease, filter 2.4s ease">
-    <a href="#scale" style="padding: 10px 0 6px; color: #777777; text-decoration: none; filter: blur(1.8px)">Scale</a>
+    <a href="#scale" style="padding: 10px 0 6px; color: #777777; text-decoration: none; font-weight: 200; transition: font-weight .35s, color .35s">Scale</a>
     <span aria-current="page" style="padding: 10px 0 6px; border-bottom: 2px solid transparent; color: #2E2E2E">Archive</span>
-    <a href="#collection" style="padding: 10px 0 6px; color: #777777; text-decoration: none; filter: blur(1.8px)">My Collection</a>
-    <a href="#about" style="padding: 10px 0 6px; color: #777777; text-decoration: none; filter: blur(1.8px)">About</a>
+    <a href="#collection" style="padding: 10px 0 6px; color: #777777; text-decoration: none; font-weight: 200; transition: font-weight .35s, color .35s">My Collection</a>
+    <a href="#about" style="padding: 10px 0 6px; color: #777777; text-decoration: none; font-weight: 200; transition: font-weight .35s, color .35s">About</a>
   </nav>
 
   <div role="radiogroup" aria-label="Show" style="position: absolute; right: 62px; top: 40px; display: flex; gap: 40px; z-index: 2; opacity: {{navOp}}; filter: blur({{navBlur}}px); transition: opacity 2.4s ease 0.4s, filter 2.4s ease 0.4s">
     <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
-      <button role="radio" aria-checked="{{t.on}}" onClick="{{t.pick}}" style="padding: 10px 0 6px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; font-family: 'Roboto Mono', monospace; font-size: 15px; color: {{t.fg}}; filter: blur({{t.blur}}px); transition: filter 0.35s, color 0.35s">{{t.label}}</button>
+      <button role="radio" aria-checked="{{t.on}}" onClick="{{t.pick}}" style="padding: 10px 0 6px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; font-family: 'Roboto Mono', monospace; font-size: 15px; color: {{t.fg}}; font-weight: {{t.fw}}; transition: filter 0.35s, color 0.35s">{{t.label}}</button>
     </sc-for>
   </div>
 
@@ -865,7 +884,7 @@ try { document.fonts.ready.then(() => { for (const k in INK) delete INK[k]; last
       <sc-for list="{{rows}}" as="r" hint-placeholder-count="26">
         <div style="position: sticky; top: {{r.st}}px; z-index: {{r.z}}; height: 30px; background: {{r.bg}}">
           <div aria-hidden="true" style="position: absolute; left: 45px; width: calc(var(--W, 1440px) - 90px); top: 0; height: {{r.lw}}px; background: #2E2E2E; opacity: {{r.lo}}; transform-origin: {{r.ox}}% 50%; transform: translate({{r.dx}}px, {{r.dy}}px) rotate({{r.rot}}deg) scaleX({{r.sx}}); transition: {{r.tr}}"></div>
-          <a href="{{r.href}}" onMouseEnter="{{r.on}}" onMouseLeave="{{r.off}}" onFocus="{{r.on}}" onBlur="{{r.off}}" aria-label="Open the page for {{r.n}}" style="position: absolute; display: block; left: {{r.x}}px; top: {{r.y}}px; text-decoration: none; cursor: pointer; font-family: 'Roboto Mono', monospace; font-size: {{r.size}}px; line-height: 1; color: #2E2E2E; white-space: nowrap; filter: blur({{r.blur}}px); opacity: {{r.op}}; transform: translate({{r.ndx}}px, {{r.ndy}}px); pointer-events: {{r.pe}}; transition: {{r.ntr}}">{{r.n}}</a>
+          <a href="{{r.href}}" onMouseEnter="{{r.on}}" onMouseLeave="{{r.off}}" onFocus="{{r.on}}" onBlur="{{r.off}}" aria-label="Open the page for {{r.n}}" style="position: absolute; display: block; left: {{r.x}}px; top: {{r.y}}px; text-decoration: none; cursor: pointer; font-family: 'Roboto Mono', monospace; font-size: {{r.size}}px; line-height: 1; color: #2E2E2E; white-space: nowrap; filter: blur({{r.blur}}px); font-weight: {{r.fw}}; opacity: {{r.op}}; transform: translate({{r.ndx}}px, {{r.ndy}}px); pointer-events: {{r.pe}}; transition: {{r.ntr}}">{{r.n}}</a>
           <div style="position: absolute; left: calc(var(--W, 1440px) - 108px); top: 7px; font-size: 12px; white-space: nowrap; opacity: {{r.iop}}; filter: blur({{r.ib}}px); transition: {{r.tr}}">{{r.idx}}</div>
         </div>
         <div aria-hidden="true" style="height: {{ROWGAP}}px"></div>
@@ -880,10 +899,10 @@ try { document.fonts.ready.then(() => { for (const k in INK) delete INK[k]; last
 <div style="width: var(--W, 1440px); height: 900px; position: relative; overflow: hidden; background: #FFFFFF; color: #2E2E2E; font-family: 'Roboto Mono', monospace">
 
   <nav aria-label="Display" style="position: absolute; left: 62px; top: 40px; z-index: 3; display: flex; gap: 22px; align-items: center; font-family: 'Roboto Mono', monospace; font-size: 15px">
-    <a href="#scale" style="padding: 10px 0 6px; color: #777777; text-decoration: none; filter: blur(1.8px)">Scale</a>
-    <a href="#archive" style="padding: 10px 0 6px; color: #777777; text-decoration: none; filter: blur(1.8px)">Archive</a>
+    <a href="#scale" style="padding: 10px 0 6px; color: #777777; text-decoration: none; font-weight: 200; transition: font-weight .35s, color .35s">Scale</a>
+    <a href="#archive" style="padding: 10px 0 6px; color: #777777; text-decoration: none; font-weight: 200; transition: font-weight .35s, color .35s">Archive</a>
     <span aria-current="page" style="padding: 10px 0 6px; border-bottom: 2px solid transparent; color: #2E2E2E">My Collection</span>
-    <a href="#about" style="padding: 10px 0 6px; color: #777777; text-decoration: none; filter: blur(1.8px)">About</a>
+    <a href="#about" style="padding: 10px 0 6px; color: #777777; text-decoration: none; font-weight: 200; transition: font-weight .35s, color .35s">About</a>
   </nav>
   <p style="position: absolute; right: 62px; top: 50px; z-index: 3; margin: 0; font-size: 15px">Collected on your phone <span style="color: #8A8A88">/ {{count}} of {{total}}</span></p>
   <h1 style="position: absolute; left: 1px; top: 1px; width: 1px; height: 1px; overflow: hidden; margin: 0">My Collection</h1>
@@ -895,7 +914,7 @@ try { document.fonts.ready.then(() => { for (const k in INK) delete INK[k]; last
         <!-- five equal columns between the margins, however wide the screen -->
         <div style="position: absolute; left: calc(62px + (var(--W, 1440px) - 124px) * {{c.f}}); top: {{c.y}}px; width: calc((var(--W, 1440px) - 124px) / 5); height: 220px">
           <div style="position: absolute; left: 50%; top: 0; transform: translateX(-50%)">
-            <a href="{{c.href}}" aria-label="{{c.label}}" style="display: block; font-family: Roboto, sans-serif; font-weight: 400; font-size: 96px; line-height: 0.8; color: {{c.col}}; filter: blur({{c.b}}px); text-decoration: none">{{c.n}}</a>
+            <a href="{{c.href}}" aria-label="{{c.label}}" style="display: block; font-family: Roboto, sans-serif; font-weight: {{c.w}}; font-size: 96px; line-height: 0.8; color: {{c.col}}; filter: blur({{c.b}}px); text-decoration: none">{{c.n}}</a>
             <span style="position: absolute; left: calc(100% + 8px); top: 104px; font-size: 11px; letter-spacing: 0.04em; color: #1A1A1A; white-space: nowrap">{{c.d}}</span>
           </div>
         </div>
@@ -1102,7 +1121,7 @@ class Component extends DCLogic {
       capB: s.filter === "all" ? NUMS.length + " numbers in the guide" : s.filter === "found" ? cnt + " of " + NUMS.length + " in your room" : (NUMS.length - cnt) + " of " + NUMS.length + " not explored yet",
       tabs: [["all", "Numbers"], ["found", "In your room"]].map(([id, label]) => ({
         label: label, on: s.filter === id ? "true" : "false",
-        line: s.filter === id ? "#2E2E2E" : "transparent", fg: s.filter === id ? "#2E2E2E" : "#777777", blur: s.filter === id ? 0 : 1.8,
+        line: s.filter === id ? "#2E2E2E" : "transparent", fg: s.filter === id ? "#2E2E2E" : "#777777", blur: 0, fw: s.filter === id ? 400 : 200,
         pick: () => {
           const f = id;
           const focus = (n) => f === "all" || (f === "found" ? found(n) : !found(n));
@@ -1123,14 +1142,14 @@ class Component extends DCLogic {
         if (C) {
           const ch = 8 + Math.round(rnd(i, 4) * (LMAX - 8)), gone = rnd(i, 6) < 0.45, wild = rnd(i, 9) < 0.45;
           return {
-            n: wild ? crazy(String(n), rnd(i, 10), s.ct + (0.2 + rnd(i, 1) * 2.2) * 1000) : String(n), href: PAGE + n, x: x, h: ch, c: "#2E2E2E", b: gone ? 3 : 0.4, o: gone ? 0 : (0.2 + rnd(i, 7) * 0.45).toFixed(2),
+            n: wild ? crazy(String(n), rnd(i, 10), s.ct + (0.2 + rnd(i, 1) * 2.2) * 1000) : String(n), href: PAGE + n, x: x, h: ch, c: "#2E2E2E", b: gone ? 3 : 0.4, w: 4, ml: -2, o: gone ? 0 : (0.2 + rnd(i, 7) * 0.45).toFixed(2),
             dx: Math.round(rnd(i, 3) * (NW() - 172) - x), r: Math.round((rnd(i, 5) - 0.5) * 56), tr: tr(i),
             ly: BOX - h - 22, fw: 400, lo: wild ? 1 : 0, cnt: "", cy: 0, co: 0, leave: () => {}, lb: wild ? 0 : 8, ldy: Math.round((rnd(i, 8) - 0.5) * 120), pe: "none",
             pick: () => {}
           };
         }
         return {
-          n: String(n), href: PAGE + n, x: x, h: h, c: on ? "#2E2E2E" : "#BDBDBD", b: on ? 0 : 1.5, o: 1, dx: 0, r: 0, tr: tr(i), lb: 0, ldy: 0, pe: "auto",
+          n: String(n), href: PAGE + n, x: x, h: h, c: on ? "#2E2E2E" : "#BDBDBD", b: 0, w: on ? 4 : 1.5, ml: on ? -2 : -0.75, o: 1, dx: 0, r: 0, tr: tr(i), lb: 0, ldy: 0, pe: "auto",
           ly: BOX - h - 22, ldy: (() => {
             const w = String(n).length * 9 + 6, x0 = x - w / 2, x1 = x + w / 2;
             for (let lv = 0; lv < 6; lv++) {
@@ -1267,7 +1286,7 @@ class Component extends DCLogic {
       H: Math.round(TOP + ROW * NUMS.length + 200 * K),
       tabs: [["all", "Numbers"], ["found", "In your room"]].map(([id, label]) => ({
         label: label, on: s.filter === id ? "true" : "false",
-        line: s.filter === id ? "#2E2E2E" : "transparent", fg: s.filter === id ? "#2E2E2E" : "#777777", blur: s.filter === id ? 0 : 1.8,
+        line: s.filter === id ? "#2E2E2E" : "transparent", fg: s.filter === id ? "#2E2E2E" : "#777777", blur: 0, fw: s.filter === id ? 400 : 200,
         pick: () => this.setState({ filter: id })
       })),
       guides: [0, 1, 10, 100, 666].map((v, i) => ({
@@ -1292,7 +1311,7 @@ class Component extends DCLogic {
           th: i % 5 === 4 ? 20 : 10,
           st: HEAD + i * STACK, z: i + 1, bg: C ? "transparent" : "#FFFFFF",
           x: Math.round(sx(n)), y: 4, size: size,
-          blur: lit ? 0 : 4, op: lit ? 1 : 0.4,
+          blur: 0, fw: lit ? 400 : 200, op: lit ? 1 : 0.6,
           iy: base - 20, iop: focus ? 1 : 0.35,
           hint: HINTS[n] || "", hx: Math.round(sx(n)) + String(n).length * (size * 0.6) + 26, ho: s.hov === n ? 1 : 0, hdx: s.hov === n ? 0 : -8,
           on: (e) => { if (!this.state.chaos) { hover(n, e && e.currentTarget, HINTS[n] || ""); this.setState({ hov: n }); } }, off: () => { hover(null); this.setState({ hov: null }); }
@@ -1328,7 +1347,7 @@ class Component extends DCLogic {
     const cells = NUMS.map((n, i) => { const e = ENTRIES.find((x) => x[0] === n);
       return { n: String(n), href: "#number-" + n, label: n + (e ? ", collected " + short(e[2]) : "") + ": open its page",
         f: (i % 5) / 5, y: 170 + Math.floor(i / 5) * 220,
-        col: e ? "#1A1A1A" : "#D2D2D0", b: e ? 0 : 7, d: e ? short(e[2]) : "" }; });
+        col: e ? "#1A1A1A" : "#B4B4B2", b: 0, w: e ? 400 : 100, d: e ? short(e[2]) : "" }; });
     const found = new Set(ENTRIES.map((e) => e[0])).size, py = 170 + Math.ceil(NUMS.length / 5) * 220 + 20;
     return { count: found, total: NUMS.length, left: NUMS.length - found, cells, py, H: py + 120 };
   }
