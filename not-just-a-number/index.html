@@ -129,7 +129,7 @@ a{color:#2E2E2E}.bstage[data-board=collection] a:hover{color:#000}
 #nav a:hover,#nav a:focus-visible{filter:none;opacity:1}
 #nav a.off{visibility:hidden}
 #nav span{font-size:14px;color:var(--grey);font-variant-numeric:tabular-nums;min-width:5.5em;text-align:center}
-.m2 #nav{left:calc(960px + var(--ex) / 2);top:1004px}
+.m2 #nav{left:calc(960px + var(--ex) / 2);top:930px}
 #railIn{position:absolute;left:0;top:0;width:120px;transition:transform .8s var(--ease)}
 .ri{position:absolute;left:0;width:78px;height:120px;display:flex;align-items:center;justify-content:center}
 .ri span{display:block;transform:rotate(90deg);font-size:32px;white-space:nowrap;transition:filter .6s,opacity .6s}
@@ -137,7 +137,8 @@ a{color:#2E2E2E}.bstage[data-board=collection] a:hover{color:#000}
 .ri:hover span{filter:none;opacity:1}
 #bar{position:absolute;left:84px;top:510px;width:4px;height:60px;background:var(--ink)}
 /* mode toggle */
-#modes{position:absolute;left:74px;top:54px;display:flex;gap:26px;z-index:3}
+#modes{position:absolute;left:calc(570px + var(--ex) / 2);top:946px;transform:translateX(-50%);display:flex;gap:26px;z-index:3;transition:left .6s var(--ease),top .6s var(--ease)}
+.m2 #modes{left:calc(960px + var(--ex) / 2);top:1008px}
 #modes button{font-size:18px;padding:6px 0;white-space:nowrap;transition:filter .5s,opacity .5s}
 #modes button[aria-selected="false"]{filter:blur(1.8px);opacity:.45}
 #modes button[aria-selected="false"]:hover{filter:none;opacity:1}
@@ -229,7 +230,7 @@ a{color:#2E2E2E}.bstage[data-board=collection] a:hover{color:#000}
 </div>
 
 <style>
-#home{position:absolute;left:74px;bottom:34px;font-size:20px;color:var(--ink);text-decoration:none;padding:8px 0;z-index:4;transition:opacity 1s ease}
+#home{position:absolute;left:74px;top:48px;font-size:20px;color:var(--ink);text-decoration:none;padding:8px 0;z-index:4;transition:opacity 1s ease}
 .chaos #home{opacity:0;pointer-events:none}
 #wwoGo{position:absolute;left:338px;bottom:34px;font-size:20px;color:var(--grey);text-decoration:none;padding:8px 0;z-index:4;transition:opacity 1s ease}
 #wwoGo:hover{color:var(--ink)}
