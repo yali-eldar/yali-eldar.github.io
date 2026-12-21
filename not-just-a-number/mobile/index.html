@@ -486,12 +486,13 @@ async function showBoxes(list, canvas) {
 let viewing = null, keptN = null;   // a number opened from My Collection: its meanings, your line, and a way back
 /* a digit carries empty space on its left (a "1" more than most); shift it so the ink itself sits on the text's edge */
 const inkCtx = document.createElement('canvas').getContext('2d');
-function inkAlign(el) {
+const inkLeft = (el, text) => { const cs = getComputedStyle(el); inkCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; return -inkCtx.measureText(text).actualBoundingBoxLeft; };
+function inkAlign(el, ref) {      // the digit's ink lands exactly where the first letter of the text under it begins
   if (!el || !el.textContent) return;
-  const cs = getComputedStyle(el); inkCtx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-  el.style.marginLeft = inkCtx.measureText(el.textContent).actualBoundingBoxLeft + 'px';
+  const target = ref && ref.textContent ? inkLeft(ref, ref.textContent.trim()[0]) : 0;
+  el.style.marginLeft = (target - inkLeft(el, el.textContent)) + 'px';
 }
-const alignNums = () => { inkAlign($('mNum')); inkAlign($('nNum')); };
+const alignNums = () => { inkAlign($('mNum'), $('mTitle')); inkAlign($('nNum'), $('nQ')); };
 document.fonts && document.fonts.ready.then(alignNums);
 function openMeaning() {
   $('retake').textContent = viewing ? 'Back' : 'Retake'; $('mAdd').style.display = viewing ? 'none' : '';
@@ -503,7 +504,7 @@ function openMeaning() {
 function showMeaning(i, now) {
   meaningIdx = i; const [title, ctx, desc] = M[N][i], body = $('mBody');
   const fill = () => {
-    $('mTitle').textContent = title; $('mCtx').textContent = ctx; $('mDesc').textContent = desc;
+    $('mTitle').textContent = title; requestAnimationFrame(alignNums); $('mCtx').textContent = ctx; $('mDesc').textContent = desc;
     $('mFound').textContent = viewing ? `Your meaning: ${viewing.text} · ${viewing.date}` : '';   // only a number from your collection shows the meaning you gave it
     $('mFound').style.display = viewing ? '' : 'none';
     body.style.opacity = 1;
