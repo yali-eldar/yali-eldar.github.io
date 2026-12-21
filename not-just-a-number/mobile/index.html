@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#ffffff">
+<title>Not Just a Number — mobile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@100;200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#1a1a1a; --grey:#8a8a8a; --mid:#555; --line:#dcdcdc; --cam:#2b2b29; --ease:cubic-bezier(.65,0,.35,1); }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; background:#fff; color:var(--ink); overflow:hidden; overscroll-behavior:none; }
+  body { font-family:'Roboto Mono', ui-monospace, monospace; display:flex; justify-content:center; user-select:none; -webkit-user-select:none; }
+  #app { position:relative; width:100%; max-width:430px; height:100%; overflow:hidden; }
+  /* on a computer the prototype sits inside a phone, at the real phone size, scaled to fit the window */
+  @media (hover:hover) and (pointer:fine) and (min-width:600px) {
+    html, body { background:#ecebe8; }
+    body { align-items:center; }
+    #app { flex:none; width:390px; max-width:none; height:844px; border-radius:56px; background:#fff;
+           box-shadow:0 0 0 12px #161616, 0 0 0 13.5px #4a4a48, 0 40px 90px rgba(0,0,0,.28), 0 12px 30px rgba(0,0,0,.18);
+           transform:scale(var(--fit,1)); transform-origin:50% 50%; --sat:40px; --sab:20px; }
+    #island { position:absolute; left:50%; top:11px; width:124px; height:36px; margin-left:-62px; border-radius:20px; background:#0b0b0b; z-index:50; pointer-events:none; }
+    #homebar { position:absolute; left:50%; bottom:8px; width:134px; height:5px; margin-left:-67px; border-radius:3px; background:#111; opacity:.85; z-index:50; pointer-events:none; }
+    #statusTime { position:absolute; left:46px; top:19px; font:500 15px/1 'Roboto Mono', ui-monospace, monospace; letter-spacing:-.01em; z-index:50; pointer-events:none; color:var(--ink); }
+    body.dark #statusTime { color:#fff; } body.dark #homebar { background:#fff; }
+  }
+  #island, #homebar, #statusTime { display:none; }
+  @media (hover:hover) and (pointer:fine) and (min-width:600px) { #island, #homebar, #statusTime { display:block; } }
+  a, .link { color:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; background:none; border:0; font:inherit; }
+  .quiet { color:var(--grey); }
+  .bignum { font-family:'Roboto Mono', ui-monospace, monospace; font-weight:300; line-height:1; font-variant-numeric:tabular-nums; }
+
+  .screen { position:absolute; inset:0; opacity:0; pointer-events:none; transition:opacity .55s var(--ease); }
+  .screen.on { opacity:1; pointer-events:auto; }
+
+  /* ── M01 Shake ── */
+  #shake { touch-action:none; }
+  #blob { position:absolute; left:50%; top:47.4%; width:240px; height:240px; margin:-120px 0 0 -120px; border-radius:50%;
+          background:radial-gradient(circle at 50% 50%, rgba(26,26,26,.16), rgba(26,26,26,.06) 45%, rgba(26,26,26,0) 70%);
+          filter:blur(10px); opacity:0; pointer-events:none; will-change:transform, opacity; }
+  #shakeNum { position:absolute; left:50%; top:47.4%; font-size:104px; opacity:0; pointer-events:none; will-change:transform, filter, opacity; }
+  /* the number rolls like a counter: one reel per digit, the digits next to it peek in above and below */
+  #shakeNum { display:flex; height:1.5em; transform:translate(-50%,-50%);
+              -webkit-mask-image:linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image:linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+  #shakeNum .reel { position:relative; height:100%; overflow:hidden; }
+  #shakeNum .reel span { position:absolute; left:0; top:50%; height:1.1em; line-height:1.1em; margin-top:-.55em; will-change:transform; }
+  #caption { position:absolute; left:0; right:0; top:calc(47.4% + 62px); text-align:center; font-size:13px; opacity:0;
+             transform:translateY(6px); transition:opacity .6s var(--ease), transform .6s var(--ease); }
+  #hint { position:absolute; left:0; right:0; bottom:calc(84px + var(--sab, env(safe-area-inset-bottom))); text-align:center; font-size:18px; transition:opacity .45s var(--ease); }
+  #hint.wiggle { animation:wiggle .9s var(--ease); }
+  @keyframes wiggle { 0%,100%{transform:none} 15%{transform:translateX(-5px) rotate(-1.2deg)} 30%{transform:translateX(5px) rotate(1.2deg)}
+    45%{transform:translateX(-4px) rotate(-.8deg)} 60%{transform:translateX(3px) rotate(.5deg)} 75%{transform:translateX(-1px)} }
+  #sub { display:block; margin-top:10px; font-size:11px; color:var(--grey); }
+  #result { position:absolute; left:0; right:0; bottom:calc(72px + var(--sab, env(safe-area-inset-bottom))); text-align:center; opacity:0; pointer-events:none;
+            transform:translateY(8px); transition:opacity .6s var(--ease), transform .6s var(--ease); }
+  #result.on { opacity:1; pointer-events:auto; transform:none; }
+  #find { font-size:18px; margin-bottom:34px; }
+  .links { display:flex; justify-content:center; gap:30px; font-size:16px; }
+  .hide { opacity:0 !important; }
+
+  /* ── M03 Capture ── */
+  #capture { background:var(--cam); color:#fff; }
+  #video, #still { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  #video, #still { filter:grayscale(1) contrast(1.2); }
+  #still { display:none; }
+  #camShade { position:absolute; inset:0; background:rgba(43,43,41,.25); pointer-events:none; }
+  #camFlip { position:absolute; right:48px; top:calc(44px + var(--sat, env(safe-area-inset-top))); font-size:13px; z-index:3; }
+  #video.mirror { transform:scaleX(-1); }
+  #camBack { position:absolute; left:48px; top:calc(44px + var(--sat, env(safe-area-inset-top))); font-size:13px; z-index:3; }
+  #frame { position:absolute; left:12%; right:12%; top:18.7%; bottom:26.4%; pointer-events:none; }
+  #frame i { position:absolute; width:26px; height:26px; border:0 solid #fff; }
+  #frame i:nth-child(1){left:0;top:0;border-width:1px 0 0 1px} #frame i:nth-child(2){right:0;top:0;border-width:1px 1px 0 0}
+  #frame i:nth-child(3){left:0;bottom:0;border-width:0 0 1px 1px} #frame i:nth-child(4){right:0;bottom:0;border-width:0 1px 1px 0}
+  #cross { position:absolute; left:50%; top:46.2%; width:15px; height:15px; margin:-7px 0 0 -7px; pointer-events:none; transition:opacity .3s; }
+  #cross:before, #cross:after { content:""; position:absolute; background:#fff; }
+  #cross:before { left:7px; top:0; width:1px; height:15px; } #cross:after { top:7px; left:0; height:1px; width:15px; }
+  #boxes { position:absolute; inset:0; pointer-events:none; }
+  .bx { position:absolute; border:1px solid #fff; opacity:0; transform:scale(1.04); transition:opacity .4s var(--ease), transform .4s var(--ease); }
+  .bx.on { opacity:1; transform:none; }
+  .bx b { position:absolute; left:-1px; top:-19px; font-weight:400; font-size:11px; background:#fff; color:var(--ink); padding:2px 5px; }
+  #camText { position:absolute; left:20px; right:20px; bottom:calc(158px + var(--sab, env(safe-area-inset-bottom))); text-align:center; font-size:18px; line-height:1.4; }
+  #camSub { display:block; font-size:12px; opacity:.7; margin-top:6px; min-height:1em; }
+  #shutter { position:absolute; left:50%; bottom:calc(34px + var(--sab, env(safe-area-inset-bottom))); width:68px; height:68px; margin-left:-34px; border-radius:50%;
+             border:2px solid #fff; background:transparent; cursor:pointer; transition:opacity .3s, transform .15s; }
+  #shutter:after { content:""; position:absolute; inset:4px; border-radius:50%; background:#4a4a48; }
+  #shutter:active { transform:scale(.94); }
+  #camLinks { position:absolute; left:0; right:0; bottom:calc(56px + var(--sab, env(safe-area-inset-bottom))); display:none; justify-content:center; gap:30px; font-size:16px; }
+  #camLinks .quiet { color:rgba(255,255,255,.6); }
+  #flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+
+  /* ── M04 Number meaning ── */
+  #meaning .top { position:absolute; left:24px; top:calc(36px + var(--sat, env(safe-area-inset-top))); font-size:13px; }
+  #mNum { position:absolute; left:56px; top:calc(122px + var(--sat, env(safe-area-inset-top))); font-size:84px; }
+  #mBody { position:absolute; left:57px; right:30px; top:calc(222px + var(--sat, env(safe-area-inset-top))); transition:opacity .35s var(--ease); }
+  #mTitle { font-size:27px; line-height:1.15; }
+  #mCtx { font-size:13px; color:var(--grey); margin-top:10px; }
+  #mDesc { font-size:13.5px; line-height:1.6; color:var(--mid); margin-top:22px; }
+  #mFound { font-size:11px; color:var(--grey); margin-top:22px; }
+  #mList { position:absolute; left:24px; right:24px; bottom:calc(120px + var(--sab, env(safe-area-inset-bottom))); border-top:1px solid var(--line); }
+  .row { display:flex; align-items:baseline; gap:24px; height:57px; padding-top:20px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .row:last-child { border-bottom:0; }
+  .row span { font-size:12px; color:var(--grey); width:12px; }
+  .row em { font-style:normal; font-size:16px; font-weight:200; color:#8a8a88; transition:font-weight .4s var(--ease), color .4s var(--ease); }   /* not chosen: thinner, not blurred */
+  .row.sel em, .row:hover em { font-weight:400; color:var(--ink); }
+  #mAdd { position:absolute; left:0; right:0; bottom:calc(52px + var(--sab, env(safe-area-inset-bottom))); text-align:center; font-size:14px; }
+
+  /* ── Note ── */
+  #note .top { position:absolute; left:24px; top:calc(36px + var(--sat, env(safe-area-inset-top))); font-size:13px; }
+  #nNum { position:absolute; left:24px; top:calc(122px + var(--sat, env(safe-area-inset-top))); font-size:64px; }
+  #nQ { position:absolute; left:24px; right:24px; top:calc(222px + var(--sat, env(safe-area-inset-top))); font-size:16px; }
+  #nText { position:absolute; left:24px; right:24px; top:calc(262px + var(--sat, env(safe-area-inset-top))); height:130px; border:0; border-bottom:1px solid var(--line);
+           font:14px/1.6 'Roboto Mono', monospace; color:var(--ink); resize:none; outline:none; background:transparent; user-select:text; -webkit-user-select:text; }
+  #nText::placeholder { color:#bbb; }
+  #nDate { position:absolute; left:24px; top:calc(408px + var(--sat, env(safe-area-inset-top))); font-size:11px; color:var(--grey); }
+  #nSave { position:absolute; left:0; right:0; bottom:calc(52px + var(--sab, env(safe-area-inset-bottom))); text-align:center; font-size:14px; }
+
+  /* ── M05 My Collection ── the desktop page, on the phone: every number in the guide, what you collected set dark with its day */
+  #archive { overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  #aHead { position:sticky; top:0; z-index:2; display:flex; justify-content:space-between; align-items:baseline;
+           padding:calc(34px + var(--sat, env(safe-area-inset-top))) 22px 26px; background:linear-gradient(#fff 75%, rgba(255,255,255,0)); }
+  #aHead h1 { font-weight:400; font-size:13px; }
+  #aCount { font-size:13px; } #aCount span { color:var(--grey); }
+  #aList { display:grid; grid-template-columns:repeat(3, 1fr); row-gap:52px; margin:34px 16px 0; }
+  .cell { display:flex; justify-content:center; }
+  .cell .w { position:relative; }
+  .cell .bignum { display:block; font-size:52px; line-height:.8; font-weight:100; color:#B4B4B2; }   /* not collected yet: thin and light, like the website */
+  .cell.got .bignum { color:var(--ink); font-weight:400; cursor:pointer; }
+  .cell small { position:absolute; left:50%; top:calc(100% + 9px); transform:translateX(-50%); font-size:9px; letter-spacing:.04em; white-space:nowrap; }
+  .cell.new .bignum { animation:arrive 1s var(--ease); }
+  #aLeft { margin:56px 22px 0; font-size:12px; line-height:1.5; color:#6B6B6B; }
+  #aNote { position:fixed; left:0; right:0; bottom:0; z-index:3; padding:22px 22px calc(26px + var(--sab, env(safe-area-inset-bottom))); background:#fff;
+           border-top:1px solid var(--line); transform:translateY(100%); transition:transform .45s var(--ease); }
+  #aNote.on { transform:none; }
+  #aNote p { font-size:13px; line-height:1.5; } #aNote small { display:block; margin-top:14px; font-size:11px; color:var(--grey); }
+  @keyframes arrive { from { opacity:0; transform:translateY(-10px); } }
+  #aAgain { display:block; text-align:center; font-size:16px; padding:80px 0 calc(54px + var(--sab, env(safe-area-inset-bottom))); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="island" aria-hidden="true"></div><div id="statusTime" aria-hidden="true"></div><div id="homebar" aria-hidden="true"></div>
+
+  <!-- M01 Shake -->
+  <section class="screen on" id="shake">
+    <div id="blob"></div>
+    <div id="shakeNum" class="bignum"></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <filter id="mb0" x="0" y="-50%" width="100%" height="200%"><feGaussianBlur stdDeviation="0 0"/></filter>
+      <filter id="mb1" x="0" y="-50%" width="100%" height="200%"><feGaussianBlur stdDeviation="0 0"/></filter>
+      <filter id="mb2" x="0" y="-50%" width="100%" height="200%"><feGaussianBlur stdDeviation="0 0"/></filter></defs></svg>
+    <div id="caption">Your number / <span class="today"></span></div>
+    <div id="hint">Shake your phone.<span id="sub"></span></div>
+    <div id="result">
+      <div id="find">Find your No.<span class="tn"></span></div>
+      <div class="links"><a id="startLook">Start looking</a><a id="again" class="quiet">Shake again</a></div>
+    </div>
+  </section>
+
+  <!-- M03 Capture -->
+  <section class="screen" id="capture">
+    <video id="video" playsinline muted autoplay></video>
+    <img id="still" alt="">
+    <div id="camShade"></div>
+    <div id="frame"><i></i><i></i><i></i><i></i></div>
+    <div id="cross"></div>
+    <div id="boxes"></div>
+    <a id="camBack">Back</a>
+    <a id="camFlip">Flip camera</a>
+    <div id="camText">Looking for No.<span class="tn"></span><span id="camSub"></span></div>
+    <button id="shutter" aria-label="Take picture"></button>
+    <div id="camLinks"><a id="retry">Try again</a><a id="override" class="quiet">It's a <span class="tn"></span></a></div>
+    <div id="flash"></div>
+  </section>
+
+  <!-- M04 Number meaning -->
+  <section class="screen" id="meaning">
+    <a class="top" id="retake">Retake</a>
+    <div id="mNum" class="bignum"></div>
+    <div id="mBody"><div id="mTitle"></div><div id="mCtx"></div><div id="mDesc"></div><div id="mFound"></div></div>
+    <div id="mList"></div>
+    <a id="mAdd">Add to my collection</a>
+  </section>
+
+  <!-- Note: a line for the archive -->
+  <section class="screen" id="note">
+    <a class="top" id="noteBack">Back</a>
+    <div id="nNum" class="bignum"></div>
+    <div id="nQ">Add a line about it.</div>
+    <textarea id="nText" maxlength="160"></textarea>
+    <div id="nDate" class="today"></div>
+    <a id="nSave">Save to my collection</a>
+  </section>
+
+  <!-- M05 My archive -->
+  <section class="screen" id="archive">
+    <div id="aHead"><h1>My Collection</h1><span id="aCount"></span></div>
+    <div id="aList"></div>
+    <p id="aLeft"></p>
+    <a id="aAgain">Shake again</a>
+    <div id="aNote"><p></p><small></small></div>
+  </section>
+</div>
+
+<script>
+/* Meanings for 1–9, from the guide's data */
+const M = {"1":[["The One","Judaism","“Hear, O Israel: the Lord is our God, the Lord is One.” The oneness of God is the central statement of Jewish faith."],["The monad","Greek philosophy","The Pythagoreans saw the One not as a number but as the source from which all numbers come."],["The One","Taoism","“The Tao gives birth to One, One gives birth to Two.” Unity is the first step from the nameless to all things."]],"2":[["Two by two","Judaism","In the flood story, the animals enter the ark in pairs so that life can continue."],["Yin and yang","Chinese philosophy","Two complementary forces, such as dark and light or rest and motion, whose interplay describes all change."],["Easy","Cantonese culture","In Cantonese, two (yi) sounds like the word for easy, so it is considered a lucky number."]],"3":[["The Three Jewels","Buddhism","Buddhists take refuge in three: the Buddha, the Dharma (teaching) and the Sangha (community)."],["The Trinity","Christianity","Father, Son and Holy Spirit: one God in three persons, defined as doctrine at the councils of 325 and 381."],["Trimurti","Hinduism","Brahma creates, Vishnu preserves and Shiva destroys: three aspects of one cosmic cycle."],["Three Sacred Treasures","Shinto","The mirror, the sword and the jewel, recorded in Japan's earliest chronicles, are the regalia of the emperor."],["Life","Cantonese culture","In Cantonese, three (saam) sounds close to life (saang), so it is seen as a lucky number."]],"4":[["The four elements","Greek philosophy","Empedocles proposed earth, water, air and fire as the four roots of all matter."],["The Four Questions","Judaism","At the Passover Seder, questions asked by the youngest at the table open the retelling of the Exodus."],["Death","East Asian cultures","Four sounds like death in Chinese, Japanese and Korean, so some buildings skip the fourth floor."]],"5":[["The five books","Judaism","Genesis to Deuteronomy. By tradition they were given to Moses; scholars date their final form to the Persian period."],["The five phases","Chinese philosophy","Wood, fire, earth, metal and water: five phases that generate and overcome one another in cycles."],["The Five Pillars","Islam","Declaration of faith, prayer, almsgiving, fasting in Ramadan and pilgrimage: the five core acts of Muslim practice."]],"6":[["Six days of creation","Judaism","In Genesis, God creates the world in six days and rests on the seventh."],["Going smoothly","Chinese culture","Six (liù) sounds like flowing smoothly; “66” wishes that everything goes well."]],"7":[["The Sabbath","Judaism","The seventh day is the Sabbath, a day of rest that gives the week its rhythm."],["Seven circuits","Islam","On the Hajj and Umrah, pilgrims walk around the Kaaba seven times, a rite performed since Muhammad's pilgrimage of 632."],["Seven Lucky Gods","Japanese folk religion","Seven gods of good fortune, often shown arriving on a treasure ship at New Year."]],"8":[["The Noble Eightfold Path","Buddhism","Eight practices that lead to the end of suffering, shown as the eight spokes of the Dharma wheel."],["The eighth day","Christianity","The Resurrection was called the eighth day, a new creation. Many baptisteries and fonts are octagonal for this reason."],["The infinity symbol","Mathematics","Wallis introduced ∞ for infinity in 1655. It resembles an eight on its side, though its origin is uncertain."],["Prosperity","Chinese culture","Eight sounds like the word for wealth. The Beijing Olympics opened at 8:08 pm on 8 August 2008."]],"9":[["Nine worlds","Norse religion","In Norse mythology, recorded in 13th-century Iceland, the world tree Yggdrasil connects nine worlds."],["Nine circles","Italian literature","In Dante's Inferno, Hell descends through nine circles, each deeper than the last."],["Long-lasting","Chinese culture","Nine (jiǔ) sounds like long-lasting and, as the highest single digit, was associated with the emperor."]]};
+const WORDS = ['zero','one','two','three','four','five','six','seven','eight','nine'];
+const PLURAL = { person:'people', mouse:'mice', knife:'knives', shelf:'shelves', glass:'glasses', 'wine glass':'wine glasses' };
+const plural = (l, n) => n === 1 ? l : (PLURAL[l] || (/(s|x|ch|sh)$/.test(l) ? l + 'es' : l + 's'));
+const $ = (id) => document.getElementById(id);
+const d0 = new Date(), pad = (n) => String(n).padStart(2, '0');
+const TODAY = `${pad(d0.getDate())}.${pad(d0.getMonth() + 1)}.${d0.getFullYear()}`;
+document.querySelectorAll('.today').forEach((e) => (e.textContent = TODAY));
+
+let N = 4;            // the number you got
+let found = null;     // what the camera counted, e.g. { n:4, label:'people' }
+let meaningIdx = 0;
+
+/* ── Screens ── */
+let cur = 'shake';
+function go(id) {
+  if (id === cur) return;
+  $(cur).classList.remove('on'); $(id).classList.add('on');
+  if (cur === 'capture') camPause();
+  cur = id; document.body.classList.toggle('dark', id === 'capture');
+  if (id === 'capture') camStart();
+  if (id === 'archive') renderArchive();
+}
+const setN = (n) => { N = n; document.querySelectorAll('.tn').forEach((e) => (e.textContent = n)); };
+
+/* ══════════ M01 · Shake → the number surfaces like an 8 ball ══════════ */
+(() => {
+  const blob = $('blob'), num = $('shakeNum'), hint = $('hint'), sub = $('sub'), cap = $('caption'), res = $('result');
+  const hasMotion = 'DeviceMotionEvent' in window && matchMedia('(pointer:coarse)').matches;
+  const needsPerm = hasMotion && typeof DeviceMotionEvent.requestPermission === 'function';
+  sub.textContent = !hasMotion ? 'Or press and hold anywhere.' : needsPerm ? 'Tap once to let the phone feel it.' : '';
+
+  let state = 'idle', energy = 0, lastShake = 0, holding = false, t0 = 0, bx = 0, by = 0;
+  function impulse(s) {
+    if (state !== 'idle' && state !== 'shaking') return;
+    energy = Math.min(1, energy + s); lastShake = performance.now();
+    if (state === 'idle') { state = 'shaking'; hint.classList.add('hide'); }
+  }
+  let prev = null, motionOn = false;
+  const onMotion = (e) => {
+    const a = e.accelerationIncludingGravity || e.acceleration; if (!a || a.x == null) return;
+    if (prev) { const dl = Math.abs(a.x - prev.x) + Math.abs(a.y - prev.y) + Math.abs(a.z - prev.z); if (dl > 14) impulse(Math.min(.5, (dl - 14) / 40 + .12)); }
+    prev = { x: a.x, y: a.y, z: a.z };
+  };
+  const startMotion = () => { if (!motionOn) { motionOn = true; addEventListener('devicemotion', onMotion); } };
+  if (hasMotion && !needsPerm) startMotion();
+
+  $('shake').addEventListener('pointerdown', async (e) => {
+    if (e.target.closest('a')) return;
+    if (needsPerm && !motionOn) {
+      try { if (await DeviceMotionEvent.requestPermission() === 'granted') { startMotion(); sub.textContent = ''; return; } } catch (_) {}
+    }
+    if (state === 'idle' || state === 'shaking') { holding = true; impulse(.35); }
+  });
+  addEventListener('pointerup', () => (holding = false)); addEventListener('pointercancel', () => (holding = false));
+  addEventListener('keydown', (e) => { if (e.code === 'Space' && cur === 'shake') impulse(.4); });
+
+  /* ── the reels ── each digit is a strip that runs downward (9 → 8 → 7 …), blurred by its own speed */
+  const CELL = 1.1;                                  // em, the distance between two digits on a strip
+  let reels = [], target = 0;
+  function build(cols) {
+    num.innerHTML = ''; reels = [];
+    for (let c = 0; c < cols; c++) {
+      const el = document.createElement('div'); el.className = 'reel';
+      el.style.filter = `url(#mb${c})`;
+      const spans = []; for (let k = 0; k < 5; k++) { const sp = document.createElement('span'); sp.textContent = '0'; el.appendChild(sp); spans.push(sp); }
+      num.appendChild(el);
+      el.style.width = spans[0].getBoundingClientRect().width + 'px';
+      reels.push({ el, spans, blur: document.querySelector(`#mb${c} feGaussianBlur`), p: Math.random() * 10, v: 0, from: 0, to: 0, D: 0 });
+    }
+  }
+  const px = () => parseFloat(getComputedStyle(num).fontSize) * CELL;
+  function draw(r) {
+    const h = px(), base = Math.floor(r.p);
+    r.spans.forEach((sp, i) => {
+      const k = base - 2 + i;
+      sp.textContent = ((k % 10) + 10) % 10;
+      sp.style.transform = `translateY(${((k - r.p) * h).toFixed(2)}px)`;   // a lower digit sits above, so it rolls in from the top
+    });
+    r.blur.setAttribute('stdDeviation', `0 ${Math.min(22, Math.abs(r.v) * .9).toFixed(2)}`);
+  }
+  // slows down evenly, passes the digit by a fifth of a step, and clicks back into place
+  const SLOPE = 3, ease = (u) => 1 - Math.pow(1 - u, 3);
+  const click = (u) => { const w = Math.min(1, Math.max(0, (u - .78) / .22)); return -.2 * Math.sin(Math.PI * w) * (1 - w * .35); };
+
+  function surface() {
+    state = 'surfacing'; t0 = performance.now();
+    let n; do n = 1 + Math.floor(Math.random() * 9); while (n === N && Math.random() < .7);
+    setN(n); target = n;
+    const digits = String(n).split('').map(Number);
+    if (reels.length !== digits.length) build(digits.length);
+    reels.forEach((r, c) => {
+      r.D = 1.5 + .55 * c;                                       // the reels stop one after another, left to right
+      const v0 = Math.max(9, r.v);                               // digits per second at the moment the shaking stops
+      const want = r.p - v0 * r.D / SLOPE;                       // the stop that keeps the same speed into the ease
+      let k = Math.floor(want); while (((k % 10) + 10) % 10 !== digits[c]) k--;
+      r.from = r.p; r.to = k;
+    });
+  }
+  function landed() {
+    state = 'done'; if (navigator.vibrate) navigator.vibrate(15);
+    cap.style.cssText = 'opacity:1;transform:none'; setTimeout(() => res.classList.add('on'), 350);
+  }
+  $('again').addEventListener('click', () => {
+    res.classList.remove('on'); cap.style.cssText = '';
+    num.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease', fill: 'forwards' })
+      .finished.then(() => { num.getAnimations().forEach((x) => x.cancel()); num.style.opacity = 0;
+        state = 'idle'; energy = 0; hint.classList.remove('hide', 'wiggle'); void hint.offsetWidth; hint.classList.add('wiggle'); });
+  });
+  $('startLook').addEventListener('click', () => go('capture'));
+
+  let last = performance.now();
+  function frame(t) {
+    const dt = Math.min(.05, (t - last) / 1000); last = t;
+    if (state === 'shaking') {
+      if (holding) { energy = Math.min(1, energy + .03); lastShake = t; }
+      energy *= .965;
+      if (!reels.length) build(1);
+      num.style.opacity = Math.min(1, .25 + energy * 2);
+      reels.forEach((r, c) => {                                  // every shake pushes the reels faster
+        const goal = 5 + 38 * energy * (1 - .12 * c);
+        r.v += (goal - r.v) * Math.min(1, dt * 6);
+        r.p -= r.v * dt; draw(r);
+      });
+      if (!holding && t - lastShake > 600) surface();
+    } else if (state === 'surfacing') {
+      const s = (t - t0) / 1000; let done = true;
+      num.style.opacity = 1;
+      reels.forEach((r) => {
+        const u = Math.min(1, s / r.D), prev = r.p;
+        r.p = r.from + (r.to - r.from) * ease(u) + click(u);
+        r.v = dt ? Math.abs(r.p - prev) / dt : 0;
+        if (u < 1) done = false; else { r.p = r.to; r.v = 0; }
+        draw(r);
+      });
+      if (done) landed();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  setInterval(() => { if (state === 'idle' && cur === 'shake') { hint.classList.remove('wiggle'); void hint.offsetWidth; hint.classList.add('wiggle'); } }, 3800);
+})();
+
+/* ══════════ M03 · Capture → count ══════════ */
+const video = $('video'), still = $('still'), boxes = $('boxes'), camSub = $('camSub'), camText = $('camText');
+let stream = null, human = null, humanP = null, busy = false, facing = 'environment';
+
+function loadHuman() {
+  if (humanP) return humanP;
+  const HV = '3.3.6';
+  humanP = import(`https://cdn.jsdelivr.net/npm/@vladmandic/human@${HV}/dist/human.esm.js`).then(async (mod) => {
+    const Human = mod.default || mod.Human;
+    human = new Human({
+      modelBasePath: `https://cdn.jsdelivr.net/npm/@vladmandic/human@${HV}/models/`, backend: 'webgl', debug: false, cacheSensitivity: 0,
+      filter: { enabled: false },
+      face: { enabled: true, detector: { maxDetected: 12, rotation: false, minConfidence: .3 }, mesh: { enabled: false }, iris: { enabled: false },
+        emotion: { enabled: false }, description: { enabled: false }, antispoof: { enabled: false }, liveness: { enabled: false }, attention: { enabled: false } },
+      hand: { enabled: true, maxDetected: 4, landmarks: true, minConfidence: .5 },
+      object: { enabled: true, modelPath: 'centernet.json', minConfidence: .3, maxDetected: 30 },
+      body: { enabled: false }, gesture: { enabled: false }, segmentation: { enabled: false },
+    });
+    await human.load(); await human.warmup(); return human;
+  }).catch((e) => { humanP = null; throw e; });
+  return humanP;
+}
+
+async function camStart() {
+  resetCapture();
+  loadHuman().catch(() => {});
+  try {
+    if (!stream) stream = await openCam();
+    stream.getVideoTracks().forEach((t) => (t.enabled = true));
+    if (video.srcObject !== stream) video.srcObject = stream;
+    await video.play().catch(() => {});
+    camSub.textContent = '';
+  } catch (e) { camSub.textContent = 'The camera is off. Allow it in the browser to take a picture.'; }
+}
+async function openCam() {
+  const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 1920 } }, audio: false });
+  const s = st.getVideoTracks()[0].getSettings();
+  video.classList.toggle('mirror', (s.facingMode || facing) === 'user');
+  return st;
+}
+$('camFlip').addEventListener('click', async () => {
+  if (busy) return;
+  facing = facing === 'environment' ? 'user' : 'environment';
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  stream = null;
+  try { stream = await openCam(); video.srcObject = stream; await video.play().catch(() => {}); camSub.textContent = ''; }
+  catch (e) { facing = facing === 'environment' ? 'user' : 'environment'; camSub.textContent = 'This device has only one camera.';
+    try { stream = await openCam(); video.srcObject = stream; await video.play().catch(() => {}); } catch (_) {} }
+});
+function camPause() { if (stream) stream.getVideoTracks().forEach((t) => (t.enabled = false)); }
+
+function resetCapture() {
+  busy = false; still.style.display = 'none'; video.style.display = ''; boxes.innerHTML = '';
+  $('cross').style.opacity = 1; $('shutter').style.cssText = ''; $('camLinks').style.display = 'none';
+  camText.firstChild.textContent = 'Looking for No.'; camText.querySelector('.tn').style.display = ''; camSub.textContent = '';
+}
+const say = (main, small = '') => { camText.firstChild.textContent = main; camText.querySelector('.tn').style.display = 'none'; camSub.textContent = small; };
+
+$('camBack').addEventListener('click', () => go('shake'));
+$('retry').addEventListener('click', resetCapture);
+$('override').addEventListener('click', () => { found = null; openMeaning(); });
+
+$('shutter').addEventListener('click', async () => {
+  if (busy) return;
+  if (!stream || !video.videoWidth) {   // prototype: with no camera, the shutter still moves on to the meaning
+    $('flash').animate([{ opacity: .8 }, { opacity: 0 }], { duration: 450, easing: 'ease-out' });
+    found = null; setTimeout(() => { if (cur === 'capture') openMeaning(); }, 350); return;
+  }
+  busy = true;
+  const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight;
+  const cx = c.getContext('2d');
+  if (video.classList.contains('mirror')) { cx.translate(c.width, 0); cx.scale(-1, 1); }
+  cx.drawImage(video, 0, 0);
+  still.src = c.toDataURL('image/jpeg', .85); still.style.display = 'block'; video.style.display = 'none';
+  $('flash').animate([{ opacity: .8 }, { opacity: 0 }], { duration: 450, easing: 'ease-out' });
+  $('cross').style.opacity = 0; $('shutter').style.cssText = 'opacity:0;pointer-events:none';
+  say('Counting…', human ? '' : 'Loading detection…');
+  let groups;
+  const slow = new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), 25000));
+  try { await Promise.race([loadHuman(), slow]); groups = await Promise.race([countAll(c), slow]); }
+  catch (e) { say('Could not count this one.', 'Check your connection and try again.'); $('camLinks').style.display = 'flex'; return; }
+  const hit = pickMatch(groups);
+  if (hit) {
+    found = { n: N, label: hit.label };
+    await showBoxes(hit.boxes, c);
+    say(`${cap1(WORDS[N])} ${hit.label}.`, `No.${N} found.`);
+    setTimeout(() => { if (cur === 'capture') openMeaning(); }, 1700);
+  } else {
+    const seen = Object.values(groups).filter((g) => g.boxes.length).sort((a, b) => b.boxes.length - a.boxes.length).slice(0, 3)
+      .map((g) => `${g.boxes.length} ${g.boxes.length === 1 ? g.one : g.label}`);
+    await showBoxes([], c);
+    say(`Not ${WORDS[N]} yet.`, seen.length ? `I counted ${listJoin(seen)}.` : 'I could not find anything to count.');
+    $('camLinks').style.display = 'flex';
+  }
+});
+const cap1 = (s) => s[0].toUpperCase() + s.slice(1);
+const listJoin = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+
+/* Everything the photo holds, grouped and counted */
+async function countAll(canvas) {
+  const r = await human.detect(canvas);
+  const g = {};
+  const add = (key, one, label, box) => { (g[key] = g[key] || { one, label, boxes: [] }).boxes.push(box); };
+  const faces = (r.face || []).filter((f) => f.score > .4);
+  const persons = (r.object || []).filter((o) => o.label === 'person');
+  // people: whichever sees more, the faces or the bodies
+  (faces.length >= persons.length ? faces.map((f) => f.box) : persons.map((o) => o.box)).forEach((b) => add('people', 'person', 'people', b));
+  faces.forEach((f) => {
+    const [x, y, w, h] = f.box;
+    add('eyes', 'eye', 'eyes', [x + w * .12, y + h * .25, w * .32, h * .2]); add('eyes', 'eye', 'eyes', [x + w * .56, y + h * .25, w * .32, h * .2]);
+  });
+  (r.hand || []).forEach((h) => { add('hands', 'hand', 'hands', h.box); if (h.keypoints && h.keypoints.length >= 21) [4, 8, 12, 16, 20].forEach((i) => { const p = h.keypoints[i]; add('fingers', 'finger', 'fingers', [p[0] - 14, p[1] - 14, 28, 28]); }); });
+  (r.object || []).forEach((o) => { if (o.label !== 'person') add(o.label, o.label, plural(o.label, 2), o.box); });
+  return g;
+}
+function pickMatch(groups) {
+  const order = ['people', 'hands', 'eyes', 'fingers'];
+  const hits = Object.entries(groups).filter(([, v]) => v.boxes.length === N);
+  hits.sort((a, b) => (order.indexOf(a[0]) + 1 || 99) - (order.indexOf(b[0]) + 1 || 99));
+  return hits.length ? hits[0][1] : null;
+}
+/* Boxes drawn over the photo, numbered one by one */
+async function showBoxes(list, canvas) {
+  const W = $('app').clientWidth, H = $('app').clientHeight;
+  const s = Math.max(W / canvas.width, H / canvas.height), ox = (W - canvas.width * s) / 2, oy = (H - canvas.height * s) / 2;
+  const els = list.map((b, i) => {
+    const e = document.createElement('div'); e.className = 'bx';
+    e.style.cssText = `left:${ox + b[0] * s}px;top:${oy + b[1] * s}px;width:${b[2] * s}px;height:${b[3] * s}px`;
+    e.innerHTML = `<b>${i + 1}</b>`; boxes.appendChild(e); return e;
+  });
+  for (const e of els) { e.classList.add('on'); await new Promise((r) => setTimeout(r, 260)); }
+}
+
+/* ══════════ M04 · Number meaning ══════════ */
+let viewing = null, keptN = null;   // a number opened from My Collection: its meanings, your line, and a way back
+function openMeaning() {
+  $('retake').textContent = viewing ? 'Back' : 'Retake'; $('mAdd').style.display = viewing ? 'none' : '';
+  meaningIdx = 0; $('mNum').textContent = N;
+  $('mList').innerHTML = M[N].map((m, i) => `<div class="row" data-i="${i}"><span>${pad(i + 1)}</span><em>${m[0]}</em></div>`).join('');
+  const saved = viewing && viewing.meaning ? M[N].findIndex((m) => m[0] === viewing.meaning) : -1;   // open on the meaning you chose when you saved it
+  showMeaning(saved > 0 ? saved : 0, true); go('meaning');
+}
+function showMeaning(i, now) {
+  meaningIdx = i; const [title, ctx, desc] = M[N][i], body = $('mBody');
+  const fill = () => {
+    $('mTitle').textContent = title; $('mCtx').textContent = ctx; $('mDesc').textContent = desc;
+    $('mFound').textContent = viewing ? `“${viewing.text}” · ${viewing.date}` : found ? `Found: ${WORDS[N]} ${found.label} · ${TODAY}` : `Found · ${TODAY}`;
+    body.style.opacity = 1;
+  };
+  document.querySelectorAll('#mList .row').forEach((r) => r.classList.toggle('sel', +r.dataset.i === i));
+  if (now) fill(); else { body.style.opacity = 0; setTimeout(fill, 300); }
+}
+$('mList').addEventListener('click', (e) => { const r = e.target.closest('.row'); if (r && +r.dataset.i !== meaningIdx) showMeaning(+r.dataset.i); });
+$('retake').addEventListener('click', () => { if (viewing) { viewing = null; if (keptN != null) setN(keptN); go('archive'); } else go('capture'); });
+$('mAdd').addEventListener('click', () => {
+  $('nNum').textContent = N; $('nText').value = '';
+  $('nText').placeholder = found ? `${cap1(WORDS[N])} ${found.label}…` : 'What did you find?';
+  go('note'); setTimeout(() => $('nText').focus(), 500);
+});
+
+/* ══════════ Note → archive ══════════ */
+const KEY = 'nn-mobile-archive';
+const SEED = [
+  { n: 4, text: 'The window in my grandmother’s kitchen. Four panes, one view I knew by heart.', date: '06.12.2026' },
+  { n: 7, text: 'Seven steps up to our first apartment. I counted them every night.', date: '05.12.2026' },
+  { n: 2, text: 'Two cups left on the table after a long conversation.', date: '03.12.2026' },
+  { n: 3, text: 'Three lamps outside the studio. One of them always flickers.', date: '01.12.2026' },
+];
+let memory = null;
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || SEED.slice(); } catch (e) { return memory || SEED.slice(); } };
+const save = (list) => { memory = list; try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} };
+let fresh = false;
+$('noteBack').addEventListener('click', () => go('meaning'));
+$('nSave').addEventListener('click', () => {
+  const text = $('nText').value.trim() || $('nText').placeholder.replace(/…$/, '.');
+  const list = load(); list.unshift({ n: N, text, date: TODAY, meaning: M[N][meaningIdx][0] }); save(list);
+  fresh = true; $('nText').blur(); go('archive');
+});
+/* the same 26 numbers as the website's My Collection */
+const GUIDE = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,17,18,21,24,40,42,67,99,101,108,365,666];
+const shortDate = (d) => { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/.exec(d || ''); return m ? `${+m[1]}/${+m[2]}/${m[3].slice(-2)}` : d; };
+function renderArchive() {
+  const list = load(), esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const got = new Map(); list.slice().reverse().forEach((e) => got.set(e.n, e));      // the latest line for each number
+  const found = GUIDE.filter((n) => got.has(n)).length;
+  $('aCount').innerHTML = `Collected <span>/ ${found} of ${GUIDE.length}</span>`;
+  $('aList').innerHTML = GUIDE.map((n) => { const e = got.get(n);
+    return `<div class="cell${e ? ' got' : ''}${e && fresh && list[0].n === n ? ' new' : ''}" data-n="${n}"><div class="w"><span class="bignum">${n}</span>${e ? `<small>${shortDate(e.date)}</small>` : ''}</div></div>`; }).join('');
+  const left = GUIDE.length - found;
+  $('aLeft').textContent = left ? `${left} numbers still to find. Shake your phone for the next one.` : 'You found every number in the guide.';
+  $('aNote').classList.remove('on');
+  if (fresh) showNote(list[0]);
+  fresh = false; $('archive').scrollTop = 0;
+  try { localStorage.setItem('nn-collection', JSON.stringify(list.map((e) => [e.n, e.text, e.date]))); } catch (e) {}   // what the website reads
+}
+function showNote(e) { if (!e) return; const box = $('aNote'); box.querySelector('p').textContent = e.text; box.querySelector('small').textContent = `No. ${e.n} / ${e.date}`; box.classList.add('on'); }
+$('aList').addEventListener('click', (ev) => { const c = ev.target.closest('.cell.got'); if (!c) return;
+  const n = +c.dataset.n, e = load().find((x) => x.n === n); if (!e) return; ev.stopPropagation();
+  if (!M[n]) { showNote(e); return; }                     // only 1–9 have their meanings in the prototype
+  keptN = N; viewing = e; found = null; setN(n); openMeaning(); });
+$('archive').addEventListener('click', (ev) => { if (!ev.target.closest('#aNote, .cell.got')) $('aNote').classList.remove('on'); });
+$('aAgain').addEventListener('click', () => { go('shake'); $('again').click(); });
+/* the phone frame on a computer: fit it to the window, and keep the status-bar clock */
+(() => {
+  const fit = () => document.documentElement.style.setProperty('--fit', Math.min(1, (innerHeight - 60) / 844, (innerWidth - 60) / 390).toFixed(3));
+  fit(); addEventListener('resize', fit);
+  const clock = () => { const d = new Date(); $('statusTime').textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  clock(); setInterval(clock, 10000);
+})();
+</script>
+</body>
+</html>
