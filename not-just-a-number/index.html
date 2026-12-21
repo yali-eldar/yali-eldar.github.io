@@ -46,6 +46,13 @@ body.ctxAnim .bstage,body.ctxAnim #page{transition:transform .6s var(--ez),filte
 #aboutNav{position:fixed;left:0;top:0;z-index:2;display:flex;gap:22px;font:400 15px 'Roboto Mono',monospace;transform-origin:0 0}
 #aboutNav a{padding:10px 0 6px;color:#777;text-decoration:none;filter:blur(1.8px);transition:filter .35s,color .35s}
 #aboutNav a:hover{filter:none;color:#2E2E2E}
+/* Scale only: the links you are not on are dots; the word comes back on hover, in the place it keeps */
+.bstage[data-board=scale] nav a,.bstage[data-board=scale] [role=radiogroup] button[aria-checked=false]{position:relative;color:transparent!important;filter:none!important;transition:color .35s ease}
+.bstage[data-board=scale] nav a::before,.bstage[data-board=scale] [role=radiogroup] button[aria-checked=false]::before{content:"";position:absolute;left:0;top:calc(50% + 2px);width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#777;transition:opacity .35s ease,transform .35s ease}
+.bstage[data-board=scale] nav a:hover,.bstage[data-board=scale] nav a:focus-visible,.bstage[data-board=scale] [role=radiogroup] button[aria-checked=false]:hover,.bstage[data-board=scale] [role=radiogroup] button[aria-checked=false]:focus-visible{color:#2E2E2E!important}
+.bstage[data-board=scale] nav a:hover::before,.bstage[data-board=scale] nav a:focus-visible::before,.bstage[data-board=scale] [role=radiogroup] button[aria-checked=false]:hover::before,.bstage[data-board=scale] [role=radiogroup] button[aria-checked=false]:focus-visible::before{opacity:0;transform:scale(.4)}
+body.cam .bstage[data-board=scale] nav a::before,body.cam .bstage[data-board=scale] [role=radiogroup] button[aria-checked=false]::before{background:rgba(255,255,255,.7)}
+body.cam .bstage[data-board=scale] nav a:hover,body.cam .bstage[data-board=scale] [role=radiogroup] button[aria-checked=false]:hover{color:#fff!important}
 #aboutNav span{padding:10px 0 6px;color:#2E2E2E}
 #aboutHint{position:fixed;left:0;right:0;bottom:34px;text-align:center;font:400 12px 'Roboto Mono',monospace;color:#8A8A88;transition:opacity .6s;pointer-events:none}
 #introWrap{position:fixed;inset:0;background:#fff;display:none;z-index:50}#introWrap iframe{width:100%;height:100%;border:0;display:block}
