@@ -851,7 +851,7 @@ try { document.fonts.ready.then(() => { for (const k in INK) delete INK[k]; last
   <div style="position: absolute; z-index: 0; left: 0; top: 0; width: var(--W, 1440px); height: 900px; overflow-x: hidden; overflow-y: {{scrollY}}; overscroll-behavior: contain">
     <div style="position: relative; width: var(--W, 1440px); padding-top: {{HEAD}}px">
       <sc-for list="{{guides}}" as="g" hint-placeholder-count="5">
-        <div aria-hidden="true" style="position: absolute; z-index: 60; pointer-events: none; left: {{g.x}}px; top: {{HEAD}}px; height: {{g.h}}px; border-left: 1px dashed rgba(46,46,46,0.16); transform-origin: 50% 0; transform: translateX({{g.dx}}px) rotate({{g.r}}deg); opacity: {{g.o}}; transition: {{g.tr}}"></div>
+        <div aria-hidden="true" style="position: absolute; z-index: 60; pointer-events: none; left: calc({{g.x}}px - 1.5px); top: {{HEAD}}px; height: {{g.h}}px; width: 3px; background: radial-gradient(circle at 1.5px 1.5px, rgba(46,46,46,0.26) 1px, transparent 1.4px) 0 0 / 3px 6px repeat-y; transform-origin: 50% 0; transform: translateX({{g.dx}}px) rotate({{g.r}}deg); opacity: {{g.o}}; transition: {{g.tr}}"></div>
       </sc-for>
       <sc-for list="{{rows}}" as="r" hint-placeholder-count="26">
         <div style="position: sticky; top: {{r.st}}px; z-index: {{r.z}}; height: 30px; background: {{r.bg}}">
