@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not Just a Number</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400&family=Roboto+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, archival, exact.
+   IDEA: a specimen sheet: one number, measured against cultures and time.
+   PICTURE: the number itself, large, changing shape with its meaning.
+   COLOUR and TYPE: white paper, ink #1E1E1E; Roboto for the number, Roboto Mono for everything else.
+   LAYOUT: index rail | number | cultures, timeline, meanings — or two worlds side by side. */
+:root{color-scheme:light;--ink:#1E1E1E;--grey:#6F6F6D;--pale:#BDBDBB;--ease:cubic-bezier(.65,0,.25,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#fff;overflow:hidden}
+body{font-family:'Roboto Mono',ui-monospace,monospace;color:var(--ink)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#fit{position:fixed;inset:0;overflow:hidden}
+#page{--ex:0px;position:absolute;left:50%;top:50%;width:calc(1920px + var(--ex));height:1080px;transform-origin:50% 50%;background:#fff;overflow:hidden}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400&amp;family=Roboto+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400&amp;family=Roboto+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{--ctx:0px;--ez:cubic-bezier(.65,0,.35,1)}
+#boards{position:fixed;top:0;bottom:0;left:var(--ctx);right:0;background:#fff;overflow:hidden;display:none}
+#fit{left:var(--ctx)!important}
+.bstage{position:absolute;left:50%;top:50%;width:1440px;height:900px;transform-origin:50% 50%;background:#fff}
+body.ctxAnim #boards,body.ctxAnim #fit{transition:left .6s var(--ez)}
+body.ctxAnim .bstage,body.ctxAnim #page{transition:transform .6s var(--ez),filter .7s ease}
+/* About: reached from the menu on every home screen */
+#about{position:fixed;inset:0;background:#fff;overflow-y:auto;overflow-x:hidden;display:none;font-family:'Roboto Mono',monospace;color:#2E2E2E}
+#aboutIn{position:absolute;left:0;top:0;transform-origin:0 0}
+#aboutIn .al{position:absolute;margin:0;white-space:pre-line;font-size:15px;line-height:1.3;transition:filter .35s ease-out,opacity .35s ease-out}
+#aboutIn .al.off{filter:blur(7px);opacity:.35}
+#aboutIn .al a{color:#2E2E2E}
+[data-diving]{visibility:hidden!important}
+#aboutIn .abInf{font-size:2.3em;line-height:0;vertical-align:-.12em;margin-right:.1em}
+#aboutIn .abRest{transition:opacity .7s ease-out}
+#about.abIntro .ab4{visibility:hidden}
+#about.abIntro .abRest{opacity:0}
+#aboutFade{position:fixed;left:0;right:0;top:0;height:clamp(96px,11.5vh,140px);z-index:1;pointer-events:none;background:linear-gradient(#fff 72%,rgba(255,255,255,0))}
+#aboutNav{position:fixed;left:0;top:0;z-index:2;display:flex;gap:22px;font:400 15px 'Roboto Mono',monospace;transform-origin:0 0}
+#aboutNav a{padding:10px 0 6px;color:#777;text-decoration:none;filter:blur(1.8px);transition:filter .35s,color .35s}
+#aboutNav a:hover{filter:none;color:#2E2E2E}
+#aboutNav span{padding:10px 0 6px;color:#2E2E2E}
+#aboutHint{position:fixed;left:0;right:0;bottom:34px;text-align:center;font:400 12px 'Roboto Mono',monospace;color:#8A8A88;transition:opacity .6s;pointer-events:none}
+#introWrap{position:fixed;inset:0;background:#fff;display:none;z-index:50}#introWrap iframe{width:100%;height:100%;border:0;display:block}
+/* page changes: the next page settles over the last one, which stays put underneath */
+.layerIn{animation:layerIn .55s cubic-bezier(.4,0,.2,1) both}
+@keyframes layerIn{from{opacity:0}to{opacity:1}}
+/* In your room: the photograph from the opening lies behind the boards, darkened; the boards turn to light on it */
+#camBg{position:fixed;inset:0;background:#1c1c1b;display:none}
+#camBg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.27)}
+#camBg video{transform:scaleX(-1)}
+#camBg i{position:absolute;inset:0;background:#000;opacity:.55}
+body.cam #boards{background:transparent;mix-blend-mode:screen}
+body.cam .bstage{background:#fff}
+.bstage{transition:filter .7s ease}
+body.camInk .bstage{filter:invert(1)}
+body.cam .bstage[data-board=scale] a[aria-label^="Open the page for"]{opacity:0;pointer-events:none}
+/* one hover box for every display, the box the camera opening draws around what it counts */
+#marks{position:fixed;inset:0;z-index:30;pointer-events:none}
+.mk{position:absolute;border:1px solid #2E2E2E;opacity:0;transition:opacity .35s ease}
+.mk.on{opacity:.9}
+.mk.live{transition:opacity .35s ease,left .18s linear,top .18s linear,width .18s linear,height .18s linear}
+.mk b{position:absolute;left:-1px;bottom:100%;font:400 clamp(11px,.73vw,14px)/1.45 'Roboto Mono',monospace;background:#EDEDEB;color:#111;padding:2px 7px;white-space:nowrap}
+body.camInk .mk{border-color:#fff}
+.mk.tag,body.camInk .mk.tag{border-color:transparent}
+/* context: where, when, how long — one panel, in the same place on every page */
+#ctx{position:fixed;left:0;top:0;bottom:0;width:max-content;min-width:var(--ctxw,240px);box-sizing:border-box;z-index:40;background:transparent;font-family:'Roboto Mono',monospace;color:#2E2E2E;
+  transform:translateX(-100%);transition:transform .6s var(--ez),background .7s ease,border-color .7s ease,color .7s ease;display:none}
+#ctx.open{transform:none}
+#ctxIn{padding:clamp(84px,11vh,150px) clamp(22px,2.1vw,40px) 0}
+.cx{margin-bottom:clamp(14px,2.6vh,34px)}
+.cx span{display:block;font-size:clamp(10px,.62vw,12px);letter-spacing:.06em;color:#8A8A88}
+.cx b{display:block;margin-top:6px;font-weight:400;font-size:var(--hdr,15px);font-variant-numeric:tabular-nums;white-space:nowrap}
+#ctx.drag{transition:none}
+#ctx{pointer-events:none}   /* see-through to clicks as well: the page under the readings stays usable; the handle opens, closes and drags it */
+/* the pull: a handle on the edge, no words; drag it (or click it) to open the panel */
+#ctxTab{position:fixed;left:0;top:50%;z-index:40;width:34px;height:120px;transform:translateY(-50%);background:none;border:0;padding:0;cursor:grab;
+  opacity:0;pointer-events:none;transition:opacity .4s ease .2s;display:none}
+/* the handle: one of the Scale's lines, 4 px wide, square-ended, dark */
+#ctxTab::before{content:"";position:absolute;left:12px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#2E2E2E;transition:transform .3s var(--ez),opacity .3s}
+#ctxTab:hover::before{transform:scale(1.4)}
+
+body.ctxClosed #ctxTab{opacity:1;pointer-events:auto}
+body.ctxIsOpen #ctxTab{opacity:1;pointer-events:auto;left:var(--ctxw,240px);cursor:pointer}
+/* while the panel is open the line is not drawn: its place at the panel edge still closes it */
+body.ctxIsOpen #ctxTab::before{opacity:0}
+#ctxTab{transition:left .55s var(--ez),opacity .3s}
+#ctxTab{cursor:grab;touch-action:none}
+body.cam #ctx{background:transparent;border-color:rgba(255,255,255,.14);color:#fff}
+body.cam .cx span{color:rgba(255,255,255,.6)}
+body.cam #ctxTab::before{background:#fff}
+body.cam #ctx.open{background:rgba(12,12,12,.72)}
+
+body{margin:0}
+@keyframes metaDriftA{0%{transform:translate(0,0)}50%{transform:translate(12px,-9px)}100%{transform:translate(-7px,10px)}}
+@keyframes metaDriftB{0%{transform:translate(0,0)}50%{transform:translate(-11px,8px)}100%{transform:translate(8px,-11px)}}
+.bstage[data-board=scale] a:hover,.bstage[data-board=scale] [role=radiogroup] button:hover{filter:none!important;color:#2E2E2E!important}
+.grain{background-image:url(/_blob/29d9658fb3c497aa018c22c0d5f59c6b);background-size:256px 256px}
+
+
+body{margin:0}
+@keyframes metaDriftA{0%{transform:translate(0,0)}50%{transform:translate(12px,-9px)}100%{transform:translate(-7px,10px)}}
+@keyframes metaDriftB{0%{transform:translate(0,0)}50%{transform:translate(-11px,8px)}100%{transform:translate(8px,-11px)}}
+.bstage[data-board=archive] a:hover,.bstage[data-board=archive] [role=radiogroup] button:hover{filter:none!important;color:#2E2E2E!important}
+.grain{background-image:url(/_blob/29d9658fb3c497aa018c22c0d5f59c6b);background-size:256px 256px}
+
+
+body{margin:0}
+a{color:#2E2E2E}.bstage[data-board=collection] a:hover{color:#000}
+
+</style>
+</head>
+<body>
+<div id="fit"><div id="page">
+
+<style>
+/* index rail */
+#rail{display:none}
+/* between numbers: right under the number, quiet until you point at it */
+#nav{position:absolute;left:calc(570px + var(--ex) / 2);top:868px;transform:translateX(-50%);display:flex;align-items:baseline;gap:44px;z-index:3;transition:left .6s var(--ease),top .6s var(--ease),opacity .4s ease}
+#nav a{font-size:20px;color:var(--ink);text-decoration:none;padding:6px 0;filter:blur(1.8px);opacity:.45;transition:filter .45s,opacity .45s;white-space:nowrap}
+#nav a:hover,#nav a:focus-visible{filter:none;opacity:1}
+#nav a.off{visibility:hidden}
+#nav span{font-size:14px;color:var(--grey);font-variant-numeric:tabular-nums;min-width:5.5em;text-align:center}
+.m2 #nav{left:calc(960px + var(--ex) / 2);top:1004px}
+#railIn{position:absolute;left:0;top:0;width:120px;transition:transform .8s var(--ease)}
+.ri{position:absolute;left:0;width:78px;height:120px;display:flex;align-items:center;justify-content:center}
+.ri span{display:block;transform:rotate(90deg);font-size:32px;white-space:nowrap;transition:filter .6s,opacity .6s}
+.ri:not(.on) span{filter:blur(2.5px);opacity:.5}
+.ri:hover span{filter:none;opacity:1}
+#bar{position:absolute;left:84px;top:510px;width:4px;height:60px;background:var(--ink)}
+/* mode toggle */
+#modes{position:absolute;left:74px;top:54px;display:flex;gap:26px;z-index:3}
+#modes button{font-size:18px;padding:6px 0;white-space:nowrap;transition:filter .5s,opacity .5s}
+#modes button[aria-selected="false"]{filter:blur(1.8px);opacity:.45}
+#modes button[aria-selected="false"]:hover{filter:none;opacity:1}
+#modes button[aria-selected="true"]{text-decoration:none}
+/* the number: a zero-size anchor at its centre; every layer is a copy of the glyph */
+.mbox{position:absolute;left:50%;top:50%;width:0;height:0;transition:opacity .45s ease,filter .5s var(--ease)}
+.mbox.out{opacity:0;filter:blur(30px)}
+.g{--ox:0px;--oy:0px;position:absolute;left:0;top:0;font-family:Roboto,sans-serif;line-height:1;letter-spacing:-.04em;white-space:nowrap;color:var(--ink);transform:translate(calc(-50% - var(--ox)),calc(-50% - var(--oy)));transform-origin:calc(50% + var(--ox)) calc(50% + var(--oy));transition:transform 1.5s var(--ease),opacity 1.2s ease,color .9s ease,filter 1.2s ease;will-change:transform}
+.g.hollow{color:transparent;-webkit-text-stroke:2px var(--ink)}
+.mbox.wheel{animation:wheel 48s linear infinite}
+@keyframes wheel{to{transform:rotate(360deg)}}
+.mbox.breathe{animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.03)}}
+.g.top{clip-path:inset(0 0 50% 0);animation:partTop 5.5s var(--ease) infinite}
+.g.bot{clip-path:inset(50% 0 0 0);animation:partBot 5.5s var(--ease) infinite}
+@keyframes partTop{0%,12%,88%,100%{transform:translate(calc(-50% - var(--ox)),calc(-50% - var(--oy)))}40%,60%{transform:translate(calc(-50% - var(--ox) - var(--d) * .25),calc(-50% - var(--oy) - var(--d))) rotate(-2.5deg)}}
+@keyframes partBot{0%,12%,88%,100%{transform:translate(calc(-50% - var(--ox)),calc(-50% - var(--oy)))}40%,60%{transform:translate(calc(-50% - var(--ox) + var(--d) * .25),calc(-50% - var(--oy) + var(--d))) rotate(2deg)}}
+#big{position:absolute;left:120px;top:0;width:calc(900px + var(--ex));height:1080px;overflow:hidden}
+</style>
+<nav id="rail" aria-hidden="true"><div id="railIn"></div><div id="bar"></div></nav>
+<nav id="nav" aria-label="Other numbers"><a id="navPrev" href="#"></a><span id="navAt"></span><a id="navNext" href="#"></a></nav>
+<div id="modes" role="tablist" aria-label="Viewing mode">
+  <button role="tab" id="m1" aria-selected="true">The number</button>
+  <button role="tab" id="m2" aria-selected="false">Comparison</button>
+</div>
+
+<!-- 01 — the number transforms -->
+<style>
+#v1,#v2{position:absolute;inset:0;transition:opacity .45s cubic-bezier(.4,0,.2,1)}
+.hide{opacity:0;pointer-events:none}
+#side{position:absolute;left:calc(1146px + var(--ex));top:0;width:700px;height:1080px}
+#cult{position:absolute;top:46px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:24px;height:48px}
+#cult button{font-size:var(--cf,18px);padding:8px 0;white-space:nowrap;text-decoration:underline;text-underline-offset:9px;text-decoration-thickness:2px;text-decoration-color:transparent;transition:filter .5s,opacity .5s,text-decoration-color .5s}
+#cult button:not(.c){filter:blur(2.5px);opacity:.45}
+#cult button:not(.c):hover{filter:none;opacity:1}
+#cult .c{text-decoration-color:transparent}
+#era{position:absolute;top:256px;left:0;right:0;text-align:center}
+#eraName{font-size:24px}
+#eraYears{font-size:22px;color:var(--pale);margin-top:4px}
+#tl{position:absolute;top:372px;left:0;width:700px;height:96px}
+.tk{position:absolute;bottom:0;width:4px;height:60px;background:var(--pale);filter:blur(1.6px);transition:height .5s var(--ease),background .4s,filter .4s;cursor:pointer}
+.tk.major{height:94px}
+.tk.on{background:var(--ink);filter:none}
+#tlTip{display:none;position:absolute;top:-30px;font-size:14px;color:var(--grey);transform:translateX(-50%);white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.ends{position:absolute;top:488px;left:0;right:0;display:flex;justify-content:space-between;font-size:20px;color:var(--grey);transition:opacity .25s}
+.ends.swap{opacity:0}
+#mean{position:absolute;top:640px;left:0;width:740px;bottom:0;overflow-y:auto;padding-bottom:80px;scrollbar-width:none}
+#mean::-webkit-scrollbar{display:none}
+.m{display:block;width:100%;text-align:left;margin-bottom:38px;transition:filter .5s,opacity .5s}
+.m h3{font-size:20px;font-weight:700}
+.m .meta{font-size:20px;font-style:italic;margin-top:4px}
+.m p{font-size:20px;line-height:1.3;margin-top:14px;max-width:36em}
+.m:not(.on){filter:blur(2px);opacity:.38}
+.m:not(.on):hover{filter:none;opacity:1}
+</style>
+<div id="v1">
+  <div id="big"><button id="bigBtn" aria-label="About this number"></button><div class="mbox" id="box1" aria-hidden="true"></div></div>
+  <section id="side" aria-label="Meanings">
+    <div id="cult" role="tablist" aria-label="Cultures">
+    </div>
+    <div id="era" aria-live="polite"><button id="eraName" aria-label="Everything in this era"></button><div id="eraYears"></div></div>
+    <div id="tl" role="group" aria-label="Timeline"><div id="tlTip"></div></div>
+    <div class="ends"><span>3500 BCE</span><span></span><span>Present</span></div>
+    <div id="mean"></div>
+  </section>
+</div>
+
+<!-- 02 — one number, different worlds -->
+<style>
+#v2 .col{position:absolute;top:222px;width:calc(780px + var(--ex) / 2);height:808px}
+#v2 .picks{justify-content:center}
+#colA{left:170px}#colB{left:calc(1050px + var(--ex) / 2)}
+.picks{display:flex;flex-wrap:wrap;gap:10px 30px;min-height:40px}
+.picks button{font-size:20px;padding:4px 0;white-space:nowrap;transition:filter .5s,opacity .5s}
+.picks button:not(.on){filter:blur(1.8px);opacity:.45}
+.picks button:not(.on):hover{filter:none;opacity:1}
+.picks button.on{text-decoration:none}
+.picks button.taken{opacity:.18;filter:blur(2.5px);cursor:default}
+.stage{position:relative;height:430px;margin-top:20px}
+.cTitle{font-size:28px;font-weight:700;margin-top:26px}
+.cMeta{font-size:20px;font-style:italic;margin-top:8px}
+.cDesc{font-size:20px;line-height:1.35;margin-top:18px;max-width:34em;min-height:110px}
+#verdict{display:none}
+</style>
+<div id="v2" class="hide" aria-hidden="true">
+  <div class="col" id="colA"><div class="picks" id="pickA" role="tablist" aria-label="First culture"></div><div class="stage"><div class="mbox" id="boxA"></div></div><div class="cTitle" id="tA"></div><div class="cMeta" id="mA"></div><p class="cDesc" id="dA"></p></div>
+  <div class="col" id="colB"><div class="picks" id="pickB" role="tablist" aria-label="Second culture"></div><div class="stage"><div class="mbox" id="boxB"></div></div><div class="cTitle" id="tB"></div><div class="cMeta" id="mB"></div><p class="cDesc" id="dB"></p></div>
+  <p id="verdict" aria-live="polite"></p>
+</div>
+
+<style>
+#home{position:absolute;left:74px;bottom:34px;font-size:20px;color:var(--ink);text-decoration:none;padding:8px 0;z-index:4;transition:opacity 1s ease}
+.chaos #home{opacity:0;pointer-events:none}
+#wwoGo{position:absolute;left:338px;bottom:34px;font-size:20px;color:var(--grey);text-decoration:none;padding:8px 0;z-index:4;transition:opacity 1s ease}
+#wwoGo:hover{color:var(--ink)}
+#wwo{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;z-index:5;opacity:0;filter:blur(8px);pointer-events:none;transition:opacity 1.8s ease,filter 1.8s ease}
+#wwo.on{opacity:1;filter:none;pointer-events:auto;transition-delay:3.6s}
+#wwo p{font-size:30px}
+#wwo button{font-size:20px;text-decoration:none;padding:10px 0}
+.chaos #v1,.chaos #v2,.chaos #rail,.chaos #modes{pointer-events:none}
+.chaos #wwoGo{opacity:0;pointer-events:none}
+</style>
+<a id="home" href="#scale">Back to home</a>
+<style>
+#bigBtn{display:none}
+#eraName{font-size:24px}
+#cult .c{cursor:default}
+/* the frosted sheet: a page of parchment laid over the guide */
+#sheetVeil{position:absolute;inset:0;z-index:8;background:rgba(255,255,255,0);transition:background .6s ease;pointer-events:none}
+#sheetVeil.on{background:rgba(255,255,255,.18);pointer-events:auto}
+#sheet{position:absolute;right:96px;top:110px;width:820px;max-height:860px;z-index:9;padding:56px 60px 60px;background:rgba(246,246,244,.62);-webkit-backdrop-filter:blur(26px) saturate(.6);backdrop-filter:blur(26px) saturate(.6);border:1px solid rgba(30,30,30,.08);transform:translate(40px,18px) rotate(-1.6deg);opacity:0;filter:blur(8px);pointer-events:none;transition:transform .8s var(--ease),opacity .6s ease,filter .7s ease;overflow:auto;scrollbar-width:none}
+#sheet::-webkit-scrollbar{display:none}
+#sheet.on{transform:translate(0,0) rotate(-1.6deg);opacity:1;filter:none;pointer-events:auto}
+#sheet .k{font-size:15px;color:var(--grey)}
+#sheet h2{font:400 40px/1.15 Roboto,sans-serif;letter-spacing:-.01em;margin-top:10px;max-width:15em}
+#sheet .cols{display:grid;grid-template-columns:repeat(var(--c,3),minmax(0,1fr));gap:0 34px;margin-top:40px}
+#sheet .cols h4{font-size:14px;font-weight:400;color:var(--grey);margin-bottom:12px}
+#sheet .cols button,#sheet .cols span{display:block;text-align:left;font-size:18px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#sheet .cols button:hover{text-decoration:underline;text-underline-offset:4px}
+#sheet .x{position:absolute;right:26px;top:26px;width:52px;height:52px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+#sheet .x svg{width:20px;height:20px}
+</style>
+<style>
+/* floating readouts: where, when, how long */
+.rd{display:none!important;position:absolute;z-index:2;pointer-events:none;transition:left 1.2s var(--ease),top 1.2s var(--ease)}
+.rd .mi{animation:metaDrift 18s ease-in-out infinite alternate}
+.rd span{display:block;font-size:13px;letter-spacing:.04em;color:#8A8A88}
+.rd b{display:block;margin-top:6px;font-size:20px;font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums}
+@keyframes metaDrift{0%{transform:translate(0,0)}50%{transform:translate(var(--ax,12px),var(--ay,-8px))}100%{transform:translate(calc(var(--ax,12px) * -.6),calc(var(--ay,-8px) * -1.2))}}
+.chaos .rd{transition:none}
+</style>
+<div class="rd" data-k="loc"><div class="mi"><span>LOCATION</span><b id="mLoc"></b></div></div>
+<div class="rd" data-k="date"><div class="mi"><span>DATE</span><b id="mDate"></b></div></div>
+<div class="rd" data-k="time"><div class="mi"><span>LOCAL TIME</span><b id="mTime"></b></div></div>
+<div class="rd" data-k="seen"><div class="mi"><span>ITEMS EXPLORED</span><b id="mSeen"></b></div></div>
+<div class="rd" data-k="sess"><div class="mi"><span>SESSION TIME</span><b id="mSess"></b></div></div>
+<div id="sheetVeil"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetH" aria-hidden="true">
+  <button class="x" id="sheetX" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="#fff" stroke-width="2" fill="none"/></svg></button>
+  <div class="k" id="sheetK"></div>
+  <h2 id="sheetH"></h2>
+  <div class="cols" id="sheetCols"></div>
+</div>
+</div></div>
+
+<script>
+{
+/* Each meaning: [context, title, from, to, source, description, period, exact]
+   from / to: years (negative = BCE; the Big Bang is in years too). exact = true only where the date is documented to the year;
+   otherwise the dates are an approximate range and are shown with "c.". The period is named in the terms historians use for that
+   region, not European ones. Descriptions say plainly when something is a belief, a tradition or a later interpretation. */
+const D = {
+ 0:[["Cosmology","Time zero",-13787000000,-13787000000,"Big Bang model · Planck satellite, 2018","The age of the universe is counted from t = 0. Measurements place that moment about 13.8 billion years ago.","The Big Bang",false],
+    ["Buddhism","Emptiness",150,250,"Nāgārjuna · Madhyamaka","Śūnyatā: nothing has a fixed, independent self. A philosophical idea, not the number, though śūnya later became the Sanskrit word for zero.","Early Mahāyāna",false],
+    ["Maya civilization","Zero in the calendar",250,900,"Long Count inscriptions","Maya scribes wrote zero with a shell-like sign to count days in the Long Count calendar.","Classic Maya period",false],
+    ["Mathematics","Zero as a number",628,628,"Brahmagupta · Brāhmasphuṭasiddhānta","Brahmagupta gave rules for adding, subtracting and multiplying with zero, treating it as a number rather than an empty place.","Early medieval India",true],
+    ["Neo-Confucianism","The limitless",1060,1073,"Zhou Dunyi · Explanation of the Taiji Diagram","The beginning of everything, represented by nothing: Zhou Dunyi drew wuji, the limitless, as an empty circle.","Song dynasty",false]],
+ 1:[["Judaism","The One",-700,-550,"Deuteronomy 6:4 · the Shema","“Hear, O Israel: the Lord is our God, the Lord is One.” The oneness of God is the central statement of Jewish faith.","Iron Age Judah",false],
+    ["Greek philosophy","The monad",-530,-400,"Pythagoreans","The Pythagoreans saw the One not as a number but as the source from which all numbers come.","Archaic and Classical Greece",false],
+    ["Taoism","The One",-400,-300,"Tao Te Ching · chapter 42","“The Tao gives birth to One, One gives birth to Two.” Unity is the first step from the nameless to all things.","Warring States period",false]],
+ 2:[["Judaism","Two by two",-600,-400,"Genesis · the flood","In the flood story, the animals enter the ark in pairs so that life can continue.","Persian period",false],
+    ["Chinese philosophy","Yin and yang",-400,-200,"Yin-yang school · Zou Yan","Two complementary forces, such as dark and light or rest and motion, whose interplay describes all change.","Warring States period",false],
+    ["Cantonese culture","Easy",1900,2026,"Homophone","In Cantonese, two (yi) sounds like the word for easy, so it is considered a lucky number.","Modern era",false]],
+ 3:[["Buddhism","The Three Jewels",-500,-400,"Early Buddhist texts","Buddhists take refuge in three: the Buddha, the Dharma (teaching) and the Sangha (community).","Mahajanapada period",false],
+    ["Christianity","The Trinity",325,381,"Councils of Nicaea and Constantinople","Father, Son and Holy Spirit: one God in three persons, defined as doctrine at the councils of 325 and 381.","Late Roman Empire",true],
+    ["Hinduism","Trimurti",300,600,"Puranas","Brahma creates, Vishnu preserves and Shiva destroys: three aspects of one cosmic cycle.","Gupta period",false],
+    ["Shinto","Three Sacred Treasures",712,720,"Kojiki and Nihon Shoki","The mirror, the sword and the jewel, recorded in Japan's earliest chronicles, are the regalia of the emperor.","Nara period",true],
+    ["Cantonese culture","Life",1900,2026,"Homophone","In Cantonese, three (saam) sounds close to life (saang), so it is seen as a lucky number.","Modern era",false]],
+ 4:[["Greek philosophy","The four elements",-460,-430,"Empedocles","Empedocles proposed earth, water, air and fire as the four roots of all matter.","Classical Greece",false],
+    ["Judaism","The Four Questions",190,220,"Mishnah · Pesachim 10","At the Passover Seder, questions asked by the youngest at the table open the retelling of the Exodus.","Tannaitic period",false],
+    ["East Asian cultures","Death",1900,2026,"Homophone","Four sounds like death in Chinese, Japanese and Korean, so some buildings skip the fourth floor.","Modern era",false]],
+ 5:[["Judaism","The five books",-500,-400,"Torah","Genesis to Deuteronomy. By tradition they were given to Moses; scholars date their final form to the Persian period.","Persian period",false],
+    ["Chinese philosophy","The five phases",-300,-200,"Wuxing · Zou Yan","Wood, fire, earth, metal and water: five phases that generate and overcome one another in cycles.","Warring States period",false],
+    ["Islam","The Five Pillars",610,870,"Hadith collections","Declaration of faith, prayer, almsgiving, fasting in Ramadan and pilgrimage: the five core acts of Muslim practice.","Early Islamic period",false]],
+ 6:[["Judaism","Six days of creation",-550,-450,"Genesis 1","In Genesis, God creates the world in six days and rests on the seventh.","Persian period",false],
+    ["Chinese culture","Going smoothly",1980,2026,"Homophone","Six (liù) sounds like flowing smoothly; “66” wishes that everything goes well.","Reform era",false]],
+ 7:[["Judaism","The Sabbath",-600,-400,"Genesis 2 · Exodus 20","The seventh day is the Sabbath, a day of rest that gives the week its rhythm.","Persian period",false],
+    ["Islam","Seven circuits",632,2026,"Hajj · tawaf","On the Hajj and Umrah, pilgrims walk around the Kaaba seven times, a rite performed since Muhammad's pilgrimage of 632.","Islamic era",true],
+    ["Japanese folk religion","Seven Lucky Gods",1400,1868,"Shichifukujin","Seven gods of good fortune, often shown arriving on a treasure ship at New Year.","Muromachi to Edo period",false]],
+ 8:[["Buddhism","The Noble Eightfold Path",-500,-400,"Early Buddhist texts","Eight practices that lead to the end of suffering, shown as the eight spokes of the Dharma wheel.","Mahajanapada period",false],
+    ["Christianity","The eighth day",380,500,"Baptisteries of Late Antiquity","The Resurrection was called the eighth day, a new creation. Many baptisteries and fonts are octagonal for this reason.","Late Antiquity",false],
+    ["Mathematics","The infinity symbol",1655,1655,"John Wallis · De sectionibus conicis","Wallis introduced ∞ for infinity in 1655. It resembles an eight on its side, though its origin is uncertain.","Scientific Revolution",true],
+    ["Chinese culture","Prosperity",1980,2026,"Homophone","Eight sounds like the word for wealth. The Beijing Olympics opened at 8:08 pm on 8 August 2008.","Reform era",false]],
+ 9:[["Norse religion","Nine worlds",1220,1270,"Prose Edda · Poetic Edda","In Norse mythology, recorded in 13th-century Iceland, the world tree Yggdrasil connects nine worlds.","Medieval Iceland",false],
+    ["Italian literature","Nine circles",1308,1321,"Dante · Inferno","In Dante's Inferno, Hell descends through nine circles, each deeper than the last.","Late medieval Italy",false],
+    ["Chinese culture","Long-lasting",1368,1912,"Homophone · imperial symbolism","Nine (jiǔ) sounds like long-lasting and, as the highest single digit, was associated with the emperor.","Ming and Qing dynasties",true]],
+ 10:[["Greek philosophy","The tetractys",-530,-400,"Pythagoreans","1 + 2 + 3 + 4 = 10: the Pythagoreans revered this triangle of ten points as a symbol of perfection.","Archaic and Classical Greece",false],
+    ["Judaism","The Ten Commandments",-600,-400,"Exodus 20 · Deuteronomy 5","By tradition given to Moses at Sinai; the text is recorded twice in the Torah.","Persian period",false],
+    ["Hinduism","Ten avatars",400,900,"Puranas · Dashavatara","Vishnu is said to descend to earth in ten forms, from the fish Matsya to Kalki, who is yet to come.","Gupta and post-Gupta period",false]],
+ 11:[["Christianity","The eleventh hour",80,90,"Gospel of Matthew 20","In the parable, workers hired at the eleventh hour are paid the same as those hired first.","Roman Empire",false],
+    ["Modern history","The Armistice",1918,2026,"11 November 1918","The fighting of the First World War ended at the 11th hour of the 11th day of the 11th month. It is still marked by silence.","Since 1918",true]],
+ 12:[["Judaism","Twelve tribes",-800,-500,"Genesis 49","By tradition, the people of Israel descend from the twelve sons of Jacob.","Iron Age",false],
+    ["Chinese culture","The zodiac",-217,100,"Shuihudi bamboo slips · Lunheng","Twelve animals, one for each year of a repeating twelve-year cycle. Early lists survive on Qin bamboo slips.","Qin and Han dynasties",false],
+    ["Christianity","The Twelve Apostles",70,100,"Gospels","Jesus chose twelve apostles, a number that echoes the twelve tribes of Israel.","Roman Empire",false]],
+ 13:[["Judaism","Coming of age",190,220,"Mishnah · Avot 5:21","The Mishnah sets thirteen as the age of responsibility for the commandments. The bar mitzvah ceremony developed later.","Tannaitic period",false],
+    ["Western cultures","Bad luck",1800,2026,"Superstition","Thirteen is widely seen as unlucky, and many buildings skip a 13th floor.","Modern era",false],
+    ["Italian culture","Good luck",1946,2026,"Totocalcio","“Fare tredici”, getting all 13 results right in the football pools, means hitting the jackpot.","Republic of Italy",true]],
+ 17:[["Japanese literature","Seventeen sounds",1680,1694,"Matsuo Bashō","A haiku has seventeen sound units in lines of five, seven and five. Bashō perfected the form.","Edo period",false],
+    ["Italian culture","Bad luck",1900,2026,"Superstition","Seventeen is considered unlucky. One popular explanation: XVII rearranged is VIXI, “I have lived”, that is, “I am dead”.","Modern era",false]],
+ 18:[["Judaism","Chai, life",1900,2026,"Gematria","The letters of chai, life, add up to 18, so gifts are often given in multiples of 18.","Modern era",false],
+    ["Chinese culture","Will prosper",1980,2026,"Homophone","One-eight (yāo bā) sounds like “will prosper”.","Reform era",false]],
+ 21:[["Tarot","The World",1440,1500,"Italian tarot decks","Card XXI, the World, is the last of the major arcana in decks that began in 15th-century Italy.","Italian Renaissance",false],
+    ["English law","Age of majority",1200,1970,"Common law · Family Law Reform Act 1969","Under English common law, 21 was the age of full adulthood until it was lowered to 18 in 1970.","Medieval to modern England",false]],
+ 24:[["Ancient Egypt","The 24-hour day",-2100,-1300,"Star clocks","Egyptian astronomers divided the night into twelve hours and the day into twelve, the origin of the 24-hour day.","Middle and New Kingdom",false],
+    ["Jainism","Twenty-four Tirthankaras",-500,-400,"Jain tradition","Jains hold that twenty-four teachers crossed the river of rebirth and showed the way. Mahavira is the last.","Mahajanapada period",false],
+    ["Chinese astronomy","Twenty-four solar terms",-139,-139,"Huainanzi","The Huainanzi lists twenty-four solar terms that divide the year by the sun's position.","Western Han dynasty",true]],
+ 40:[["Judaism","A time of trial",-600,-400,"Genesis · Numbers","Forty days of rain in the flood, forty years in the desert: forty marks a period of testing.","Persian period",false],
+    ["Orthodox Christianity","Forty days of mourning",380,2026,"Apostolic Constitutions","Memorial prayers are held on the fortieth day after a death, a custom also kept in many Muslim communities.","Late Antiquity to today",false],
+    ["Literature","Forty thieves",1709,1717,"Antoine Galland · Les mille et une nuits","Ali Baba and the Forty Thieves entered the Arabian Nights through Galland's French edition. No earlier Arabic manuscript is known.","Early modern France",true]],
+ 42:[["Ancient Egypt","Forty-two judges",-1550,-1070,"Book of the Dead · spell 125","The dead declare their innocence before forty-two divine judges.","New Kingdom",false],
+    ["Japanese culture","Bad luck",1900,2026,"Homophone","Read as shi-ni, 42 sounds like “to die”.","Modern era",false],
+    ["Science fiction","The answer",1978,1978,"Douglas Adams · The Hitchhiker's Guide to the Galaxy","42 is the answer to life, the universe and everything; nobody knows the question.","Late 20th century",true]],
+ 67:[["Chemistry","Holmium",1878,1879,"Delafontaine and Soret · Per Teodor Cleve","Element 67, identified in 1878–79 and named after Holmia, the Latin name for Stockholm.","Late 19th century",true],
+    ["Norwegian society","Retirement age",1973,2026,"National Insurance","Since 1973, 67 has been the standard retirement age in Norway.","Since 1973",true],
+    ["Internet culture","“6-7”",2024,2026,"Online slang","A catchphrase from a 2024 rap song, repeated by teenagers precisely because it means almost nothing.","2020s",true]],
+ 99:[["Christianity","The lost sheep",80,90,"Gospel of Luke 15","A shepherd leaves ninety-nine sheep to search for the one that is lost.","Roman Empire",false],
+    ["Islam","Ninety-nine names",800,870,"Hadith collections","A hadith states that God has ninety-nine names; they are recited, often with prayer beads.","Abbasid Caliphate",false],
+    ["Chinese culture","Forever",1980,2026,"Homophone","Nine-nine (jiǔ jiǔ) sounds like “a long, long time”.","Reform era",false]],
+ 101:[["American education","The basics",1920,2026,"University course numbers","101 marks an introductory course, so it has come to mean the basics of anything.","20th century to today",false],
+    ["English literature","Room 101",1949,1949,"George Orwell · Nineteen Eighty-Four","Room 101 holds each prisoner's worst fear.","Post-war Britain",true],
+    ["Architecture","Taipei 101",2004,2010,"Taipei 101","With 101 floors, it was the world's tallest building from 2004 until 2010.","21st century",true]],
+ 108:[["Hinduism and Buddhism","The mala",1,1000,"Prayer practice","Prayer beads often number 108, one for each repetition of a mantra; the number is held sacred in both traditions.","First millennium CE",false],
+    ["Japanese Buddhism","108 bells",1200,2026,"Joya no kane","On New Year's Eve, temple bells ring 108 times, one strike for each worldly desire.","Kamakura period to today",false]],
+ 365:[["Ancient Egypt","The civil year",-2900,-2500,"Egyptian civil calendar","Twelve months of thirty days plus five extra days: 365 in all.","Early Dynastic and Old Kingdom",false],
+    ["Judaism","365 prohibitions",450,550,"Babylonian Talmud · Makkot 23b","Of the 613 commandments, the Talmud counts 365 prohibitions, matched to the days of the solar year.","Sasanian Babylonia",false]],
+ 666:[["Christianity","The number of the beast",90,96,"Book of Revelation 13","In Revelation, 666 is the number of the beast. Many scholars read it as a cipher for the emperor Nero.","Roman Empire",false],
+    ["Chinese internet culture","Slick",2015,2026,"Online slang","666 (liù liù liù) praises a slick, skilful move.","2010s to today",false]]
+};
+const NUMS = Object.keys(D).map(Number).sort((a, b) => a - b);
+const NOW = 2026, A0 = 5;   /* the right edge sits 5 years before now, so recent meanings stay visible */
+const $ = (id) => document.getElementById(id);
+const big = (n) => n >= 1e9 ? +(n / 1e9).toFixed(1) + " billion" : n >= 1e6 ? +(n / 1e6).toFixed(1) + " million" : Math.round(n).toLocaleString("en-US");
+const yr = (y) => y < -10000 ? big(NOW - y) + " years ago" : y < 0 ? (-y) + " BCE" : y < 1000 ? y + " CE" : String(y);
+const span = (a, b, exact) => {
+  const c = exact ? "" : "c. ";
+  if (a === b) return c + yr(a);
+  if (a < -10000) return c + yr(a) + "–" + yr(b);
+  if (b < 0) return c + (-a) + "–" + (-b) + " BCE";
+  if (a < 0) return c + (-a) + " BCE–" + (b >= NOW ? "present" : b + " CE");
+  if (b >= NOW) return c + (a < 1000 ? a + " CE" : a) + "–present";
+  return c + a + "–" + b + (b < 1000 ? " CE" : "");
+};
+const metaOf = (m) => m[0] + " · " + m[4] + " · " + span(m[2], m[3], m[7]);
+/* the time scale is linear: equal steps between ticks are equal spans of years. It zooms to fit the meanings of the number,
+   and out to the age of the universe only while a cosmic meaning is selected. */
+const NICE = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 8];
+const niceUp = (v) => { const k = Math.pow(10, Math.floor(Math.log10(v))); for (const f of NICE) if (f * k >= v) return f * k; return 10 * k; };
+const COSMIC = -100000;
+let SPAN = 6000;
+/* the span is 40 equal steps, each a round number of years */
+const scaleFor = (n, cosmic) => { const L = D[n].filter((m) => cosmic || m[2] > COSMIC); const oldest = Math.min(...L.map((m) => m[2])); return 40 * niceUp(Math.max(100, (NOW - oldest) * 1.04) / 40); };
+const X = (y) => Math.min(1, Math.max(0, 1 - (NOW - y) / SPAN));
+const yAt = (t) => NOW - (1 - t) * SPAN;
+const roundYear = (y) => { const step = Math.pow(10, Math.max(0, Math.floor(Math.log10(SPAN / 40)))); return NOW - Math.round((NOW - y) / step) * step; };
+
+/* ---------- how the number transforms for each meaning ---------- */
+const RULES = [
+  ["rotate", /infinity/],
+  ["multiply", /prosper|wealth|ease|forever|long-lasting|smooth|lucky gods|good luck/],
+  ["rebuild", /rebirth|creation|beginning|coming of age|rest$|emergence/],
+  ["hollow", /empt|placeholder|completion|potential|the one|monad|unity/],
+  ["sink", /death|bad luck|misfortune|beast|mourning|testing|room 101|judges|lost/],
+  ["wheel", /path|zodiac|year|day$|solar|circuit|beads|desires|world|avatars|stitches|cycle/],
+  ["layers", /trinity|three|trimurti|tribes|apostles|commandment|element|pillar|books|names|questions|teachers|prohibitions|heavens|sefirot|thieves|seasons|haiku|wholeness/],
+  ["mirror", /balance|yin|two by two|pairs|both/],
+  ["rise", /life|perfection|answer|remembrance|eleventh|basics|tower|retirement|holmium|six seven|skil|sheep|forty|age|adult|tablets|four questions/]
+];
+const kindOf = (m) => { const t = m[1].toLowerCase(); for (const [k, re] of RULES) if (re.test(t)) return k; return "breathe"; };
+const KIND_NAME = { rotate: "turned", multiply: "multiplied", rebuild: "broken and rebuilt", hollow: "emptied", sink: "sinking", wheel: "turning", layers: "layered", mirror: "mirrored", rise: "rising", breathe: "still" };
+
+function morph(box, n, kind, fs, instant) {
+  kind = "still";  /* the number stands as itself: no per-meaning transformation */
+  if (kind === "wheel" && String(n).length > 1) fs = Math.round(fs * 0.7);  // a turning wide number needs room to turn
+  const build = () => {
+    box.className = "mbox"; box.innerHTML = "";
+    const ink = inkOffset(n, fs);
+    const mk = (cls) => { const g = document.createElement("div"); g.className = "g" + (cls ? " " + cls : ""); g.textContent = n; g.style.fontSize = fs + "px"; g.style.setProperty("--ox", ink[0] + "px"); g.style.setProperty("--oy", ink[1] + "px"); box.appendChild(g); return g; };
+    const main = mk();
+    const w = main.offsetWidth, set = (g, dx, dy, r, s, extra) => { g.style.transform = "translate(calc(-50% - var(--ox) + " + dx + "px), calc(-50% - var(--oy) + " + dy + "px)) rotate(" + (r || 0) + "deg) scale(" + (s == null ? 1 : s) + ")" + (extra || ""); };
+    const later = (f) => requestAnimationFrame(() => requestAnimationFrame(f));
+    if (kind === "rotate") later(() => set(main, 0, 0, 90));
+    else if (kind === "multiply") {
+      const copies = [main, mk(), mk(), mk()];
+      copies.forEach((g, i) => { if (i) g.style.opacity = 0; });
+      later(() => copies.forEach((g, i) => { const dx = (i % 2 ? 1 : -1) * w * .27, dy = (i < 2 ? -1 : 1) * fs * .27; set(g, dx, dy, 0, .48); g.style.opacity = 1; }));
+    } else if (kind === "layers") {
+      const k = Math.max(2, Math.min(4, n <= 12 ? n : 3)), gs = [];
+      for (let i = k - 1; i >= 1; i--) { const g = mk(); g.style.opacity = 0; gs.push([g, i]); }
+      box.appendChild(main);
+      const c = (k - 1) / 2;
+      later(() => { set(main, -c * fs * .028, c * fs * .028, 0, 1); gs.forEach(([g, i]) => { set(g, (i - c) * fs * .028, -(i - c) * fs * .028, 0, 1); g.style.opacity = (Math.pow(.5, i) * .7).toFixed(2); }); });
+    } else if (kind === "mirror") {
+      const g = mk(); g.style.opacity = 0;
+      later(() => { set(main, -w * .3, 0, 0, .82); set(g, w * .3, 0, 0, .82, " scaleX(-1)"); g.style.opacity = .35; });
+    } else if (kind === "rebuild") {
+      main.style.opacity = 0;
+      const a = mk("top"), b = mk("bot"); a.style.setProperty("--d", fs * .05 + "px"); b.style.setProperty("--d", fs * .05 + "px");
+    } else if (kind === "hollow") later(() => main.classList.add("hollow"));
+    else if (kind === "sink") later(() => { set(main, 0, 0, 0, .9); main.style.opacity = .35; main.style.filter = "blur(1.2px)"; });
+    else if (kind === "wheel") box.classList.add("wheel");
+    else if (kind === "rise") later(() => set(main, 0, 0, 0, 1.06));
+    else if (kind !== "still") box.classList.add("breathe");
+  };
+  if (instant || !box.childElementCount) { build(); return; }
+  box.classList.add("out");
+  setTimeout(() => { build(); box.classList.add("out"); requestAnimationFrame(() => requestAnimationFrame(() => box.classList.remove("out"))); }, 380);
+}
+/* where the ink of a number sits inside its text box, so every state turns and rests on the ink's own centre */
+const INK = {};
+function inkOffset(n, fs) {
+  const key = n + "@" + Math.round(fs); if (INK[key]) return INK[key];
+  try {
+    const t = String(n), cv = document.createElement("canvas"), cx = cv.getContext("2d"), font = fs + "px Roboto, sans-serif";
+    cx.font = font; if ("letterSpacing" in cx) cx.letterSpacing = (-.04 * fs) + "px";
+    const m = cx.measureText(t), asc = m.fontBoundingBoxAscent, dsc = m.fontBoundingBoxDescent;
+    const W = Math.ceil(m.width + fs), H = Math.ceil(fs * 1.6), base = Math.round(fs * .3 + (fs - (asc + dsc)) / 2 + asc);
+    cv.width = W; cv.height = H; cx.font = font; if ("letterSpacing" in cx) cx.letterSpacing = (-.04 * fs) + "px";
+    cx.fillText(t, fs / 2, base);
+    const d = cx.getImageData(0, 0, W, H).data; let x0 = W, x1 = -1, y0 = H, y1 = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return [0, 0];
+    const boxW = m.width, boxCx = fs / 2 + boxW / 2, boxCy = fs * .3 + fs / 2;
+    return (INK[key] = [Math.round((x0 + x1) / 2 - boxCx), Math.round((y0 + y1) / 2 - boxCy)]);
+  } catch (e) { return [0, 0]; }
+}
+const fsFor = (n, max, w) => Math.min(max, w / (String(n).length * 0.58));
+
+/* ---------- state ---------- */
+let ni = NUMS.indexOf(8), ci = 0, mode = 1, A = 0, B = 1;
+/* responsive: the page keeps its height and takes the width of the screen's shape; the extra width opens up between the number and the side */
+let EX = 0;
+const fit = () => {
+  const W = Math.max(1500, Math.min(2800, 1080 * innerWidth / innerHeight)); EX = Math.round(W - 1920);
+  const pg = $("page"), s = Math.min((window.nnAvailW ? window.nnAvailW() : innerWidth) / W, innerHeight / 1080);
+  pg.style.setProperty("--ex", EX + "px"); pg.style.transform = "translate(-50%,-50%) scale(" + s + ")";
+  try { placeMeta(); } catch (e) {}
+};
+addEventListener("resize", fit); fit(); window.nnFitPage = fit;
+
+/* rail */
+const railIn = $("railIn"), STEP = 216;
+railIn.innerHTML = NUMS.map((n, i) => '<button class="ri" style="top:' + (i * STEP) + 'px" data-i="' + i + '" aria-label="Number ' + n + '"><span>' + n + '</span></button>').join("");
+railIn.addEventListener("click", (e) => { const b = e.target.closest(".ri"); if (b) go(+b.dataset.i); });
+
+/* timeline */
+const TK = 41, tl = $("tl");
+for (let i = 0; i < TK; i++) { const t = document.createElement("div"); t.className = "tk"; t.style.left = (i / (TK - 1) * 696) + "px"; if (i % 10 === 0 || i === TK - 1) t.classList.add("major"); tl.appendChild(t); }
+const ticks = [...tl.querySelectorAll(".tk")];
+/* the meaning whose dates are nearest a point in time */
+const nearest = (y) => { const L = D[NUMS[ni]]; let best = 0, bd = Infinity; L.forEach((m, i) => { const d = Math.abs(X(y) - X(Math.min(Math.max(y, m[2]), m[3]))); if (d < bd) { bd = d; best = i; } }); return [best, bd]; };
+/* hovering reads the time under the pointer; the title names a meaning only when the pointer is on its dates */
+let tlHover = false;
+tl.addEventListener("mousemove", (e) => {
+  const r = tl.getBoundingClientRect(), t = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = roundYear(yAt(t));
+  const [i, d] = nearest(y), m = D[NUMS[ni]][i];
+  tlHover = true;
+  $("eraName").textContent = d < 0.5 / (TK - 1) ? m[6] : " ";
+  $("eraYears").textContent = t >= 1 ? "Present" : "c. " + yr(y);
+});
+const restoreEra = () => { tlHover = false; const m = D[NUMS[ni]][ci]; $("eraName").textContent = m[6]; $("eraYears").textContent = span(m[2], m[3], m[7]); };
+tl.addEventListener("mouseleave", restoreEra);
+tl.addEventListener("click", (e) => { const r = tl.getBoundingClientRect(); ci = nearest(yAt((e.clientX - r.left) / r.width))[0]; render1(); });
+/* the scale follows the number: it zooms to span its oldest meaning, from a few centuries to the age of the universe */
+let scaleKey = null;
+function setScale(n, cosmic) {
+  const key = n + (cosmic ? "c" : ""); if (scaleKey === key) return; scaleKey = key; SPAN = scaleFor(n, cosmic);
+  const ends = document.querySelector(".ends"), step = SPAN / (TK - 1);
+  ends.classList.add("swap");
+  setTimeout(() => {
+    ends.children[0].textContent = big(SPAN) + " years ago";
+    ends.children[1].textContent = "";
+    ends.children[2].textContent = "Present";
+    ends.classList.remove("swap");
+  }, 250);
+  tl.setAttribute("aria-label", "Timeline, " + big(SPAN) + " years ago to the present; one tick is " + big(step) + " years");
+}
+/* an exact year is one tall tick; an approximate date or a long period is a band of shorter ticks */
+function renderTimeline(m) {
+  setScale(NUMS[ni], m[2] <= COSMIC);
+  const a = Math.round(X(m[2]) * (TK - 1)), b = Math.round(X(m[3]) * (TK - 1)), point = m[7] && m[2] === m[3];
+  ticks.forEach((t, i) => { const on = i >= a && i <= b; t.classList.toggle("on", on); t.style.height = on ? (point ? "94px" : "60px") : ""; });
+  if (!tlHover) { $("eraName").textContent = m[6]; $("eraYears").textContent = span(m[2], m[3], m[7]); }
+}
+
+/* ---------- mode 01 ---------- */
+let last1 = "";
+function render1(instant) {
+  const n = NUMS[ni], L = D[n], len = L.length; ci = ((ci % len) + len) % len;
+  /* every culture in one fixed row, oldest first; choosing one only brings it into focus */
+  const cult = $("cult");
+  if (cult.dataset.n !== String(n)) {
+    const ord = dateOrder(L);
+    cult.innerHTML = ord.map((i) => '<button role="tab" data-i="' + i + '"></button>').join("");
+    [...cult.children].forEach((b) => { b.textContent = L[+b.dataset.i][0]; });
+    const chars = L.reduce((t, m) => t + m[0].length, 0);
+    cult.style.setProperty("--cf", chars > 50 ? "16px" : "18px");
+    cult.dataset.n = String(n);
+  }
+  [...cult.children].forEach((b) => { const on = +b.dataset.i === ci; b.classList.toggle("c", on); b.setAttribute("aria-selected", on); b.setAttribute("aria-label", on ? "All numbers in " + L[ci][0] + " tradition" : ""); if (!on) b.removeAttribute("aria-label"); });
+  renderTimeline(L[ci]);
+  /* the list keeps its order (oldest first); choosing a meaning only brings it into focus */
+  const mean = $("mean");
+  if (mean.dataset.n !== String(n)) {
+    const order = dateOrder(L);
+    mean.innerHTML = order.map((i) => '<button class="m" data-i="' + i + '"><h3></h3><div class="meta"></div><p></p></button>').join("");
+    [...mean.children].forEach((el, k) => { const m = L[order[k]]; el.querySelector("h3").textContent = m[1]; el.querySelector(".meta").textContent = metaOf(m); el.querySelector("p").textContent = m[5]; });
+    mean.dataset.n = String(n); mean.scrollTop = 0;
+  }
+  [...mean.children].forEach((el) => { const on = +el.dataset.i === ci; el.classList.toggle("on", on); el.setAttribute("aria-pressed", on); });
+  const cur = mean.querySelector(".m.on");
+  if (cur && (cur.offsetTop < mean.scrollTop || cur.offsetTop + cur.offsetHeight > mean.scrollTop + mean.clientHeight)) mean.scrollTo({ top: Math.max(0, cur.offsetTop - 10), behavior: "smooth" });
+  const kind = kindOf(L[ci]), key = n + "|" + kind;
+  if (key !== last1) { morph($("box1"), n, kind, fsFor(n, 540, 600), instant); last1 = key; }
+  $("big").setAttribute("aria-label", n + ", " + KIND_NAME[kind] + ": " + L[ci][1]);
+}
+$("mean").addEventListener("click", (e) => { const b = e.target.closest(".m"); if (b) { ci = +b.dataset.i; render1(); } });
+const dateOrder = (L) => L.map((m, i) => i).sort((a, b) => L[a][2] - L[b][2]);
+$("cult").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.classList.contains("c")) cultureSheet(); else { ci = +b.dataset.i; render1(); } });
+
+/* ---------- mode 02 ---------- */
+let lastA = "", lastB = "";
+const OPP = [["multiply", "sink"], ["rise", "sink"], ["rebuild", "sink"], ["hollow", "multiply"], ["hollow", "layers"]];
+function render2(instant) {
+  const n = NUMS[ni], L = D[n];
+  if (A >= L.length) A = 0; if (B >= L.length || B === A) B = (A + 1) % L.length;
+  const picks = (el, sel, other, side) => {
+    el.innerHTML = L.map((m, i) => '<button role="tab" data-i="' + i + '" aria-selected="' + (i === sel) + '" class="' + (i === sel ? "on" : i === other ? "taken" : "") + '"' + (i === other ? ' aria-disabled="true"' : "") + '></button>').join("");
+    [...el.children].forEach((b, i) => { b.textContent = L[i][0]; b.onclick = () => { if (i === other) return; if (side === "A") A = i; else B = i; render2(); }; });
+  };
+  picks($("pickA"), A, B, "A"); picks($("pickB"), B, A, "B");
+  const fill = (s, m) => { $("t" + s).textContent = m[1]; $("m" + s).textContent = metaOf(m); $("d" + s).textContent = m[5]; };
+  fill("A", L[A]); fill("B", L[B]);
+  const kA = kindOf(L[A]), kB = kindOf(L[B]), fs = fsFor(n, 400, 560);
+  if (n + "|" + kA !== lastA) { morph($("boxA"), n, kA, fs, instant); lastA = n + "|" + kA; }
+  if (n + "|" + kB !== lastB) { morph($("boxB"), n, kB, fs, instant); lastB = n + "|" + kB; }
+  const opposite = OPP.some(([x, y]) => (kA === x && kB === y) || (kA === y && kB === x)) || ((kA === "sink") !== (kB === "sink"));
+  $("verdict").textContent = opposite
+    ? "The same " + n + ": " + L[A][1].toLowerCase() + " in one world, " + L[B][1].toLowerCase() + " in another."
+    : n + " · " + L[A][1] + " · " + L[B][1];
+}
+
+function contrastFor(L, a) {
+  const ka = kindOf(L[a]); let best = (a + 1) % L.length, score = -1;
+  L.forEach((m, i) => { if (i === a) return; const k = kindOf(m); const sc = (k !== ka ? 1 : 0) + (((k === "sink") !== (ka === "sink")) ? 2 : 0) + (OPP.some(([x, y]) => (k === x && ka === y) || (k === y && ka === x)) ? 2 : 0); if (sc > score) { score = sc; best = i; } });
+  return best;
+}
+/* ---------- shared ---------- */
+function render(swap) {
+  loadSeenNP().forEach((n) => seen.add(n));
+  if (onNumber()) { seen.add(NUMS[ni]); try { localStorage.setItem("nn-seen", JSON.stringify([...seen])); } catch (e) {} }
+  placeMeta(); tickMeta();
+  railIn.style.transform = "translateY(" + (540 - 60 - ni * STEP) + "px)";
+  { const pv = NUMS[ni - 1], nx = NUMS[ni + 1], P = $("navPrev"), N = $("navNext");
+    P.textContent = pv == null ? "" : String(pv); P.href = pv == null ? "#" : "#number-" + pv; P.classList.toggle("off", pv == null); P.setAttribute("aria-label", pv == null ? "" : "Previous number, " + pv);
+    N.textContent = nx == null ? "" : String(nx); N.href = nx == null ? "#" : "#number-" + nx; N.classList.toggle("off", nx == null); N.setAttribute("aria-label", nx == null ? "" : "Next number, " + nx);
+    $("navAt").textContent = (ni + 1) + " / " + NUMS.length; }
+  railIn.querySelectorAll(".ri").forEach((b, i) => { b.classList.toggle("on", i === ni); b.setAttribute("aria-current", i === ni ? "true" : "false"); });
+  if (mode === 1) render1(!swap && !last1); else render2(!swap && !lastA);
+}
+/* ---------- floating readouts ---------- */
+/* where the visitor is: the browser's position if allowed, else the main city of their time zone */
+const TZ_PLACES = { "Asia/Jerusalem": [31.78, 35.22], "Asia/Tel_Aviv": [32.08, 34.78], "Asia/Amman": [31.95, 35.93], "Asia/Beirut": [33.89, 35.5], "Asia/Dubai": [25.2, 55.27], "Asia/Riyadh": [24.71, 46.68], "Asia/Tehran": [35.69, 51.39], "Asia/Karachi": [24.86, 67.0], "Asia/Kolkata": [28.61, 77.21], "Asia/Calcutta": [28.61, 77.21], "Asia/Bangkok": [13.76, 100.5], "Asia/Ho_Chi_Minh": [10.82, 106.63], "Asia/Saigon": [10.82, 106.63], "Asia/Singapore": [1.35, 103.82], "Asia/Jakarta": [-6.2, 106.85], "Asia/Manila": [14.6, 120.98], "Asia/Shanghai": [31.23, 121.47], "Asia/Hong_Kong": [22.32, 114.17], "Asia/Taipei": [25.03, 121.57], "Asia/Seoul": [37.57, 126.98], "Asia/Tokyo": [35.68, 139.69], "Europe/London": [51.51, -0.13], "Europe/Dublin": [53.35, -6.26], "Europe/Lisbon": [38.72, -9.14], "Europe/Madrid": [40.42, -3.7], "Europe/Paris": [48.86, 2.35], "Europe/Brussels": [50.85, 4.35], "Europe/Amsterdam": [52.37, 4.9], "Europe/Berlin": [52.52, 13.4], "Europe/Zurich": [47.37, 8.54], "Europe/Rome": [41.9, 12.5], "Europe/Vienna": [48.21, 16.37], "Europe/Prague": [50.08, 14.44], "Europe/Warsaw": [52.23, 21.01], "Europe/Stockholm": [59.33, 18.07], "Europe/Oslo": [59.91, 10.75], "Europe/Copenhagen": [55.68, 12.57], "Europe/Helsinki": [60.17, 24.94], "Europe/Athens": [37.98, 23.73], "Europe/Istanbul": [41.01, 28.98], "Europe/Bucharest": [44.43, 26.1], "Europe/Kiev": [50.45, 30.52], "Europe/Kyiv": [50.45, 30.52], "Europe/Moscow": [55.76, 37.62], "Africa/Cairo": [30.04, 31.24], "Africa/Casablanca": [33.57, -7.59], "Africa/Lagos": [6.52, 3.38], "Africa/Nairobi": [-1.29, 36.82], "Africa/Johannesburg": [-26.2, 28.05], "America/New_York": [40.71, -74.01], "America/Toronto": [43.65, -79.38], "America/Chicago": [41.88, -87.63], "America/Denver": [39.74, -104.99], "America/Phoenix": [33.45, -112.07], "America/Los_Angeles": [34.05, -118.24], "America/Vancouver": [49.28, -123.12], "America/Mexico_City": [19.43, -99.13], "America/Bogota": [4.71, -74.07], "America/Lima": [-12.05, -77.04], "America/Santiago": [-33.45, -70.67], "America/Sao_Paulo": [-23.55, -46.63], "America/Argentina/Buenos_Aires": [-34.6, -58.38], "America/Buenos_Aires": [-34.6, -58.38], "Australia/Perth": [-31.95, 115.86], "Australia/Brisbane": [-27.47, 153.03], "Australia/Sydney": [-33.87, 151.21], "Australia/Melbourne": [-37.81, 144.96], "Pacific/Auckland": [-36.85, 174.76], "Pacific/Honolulu": [21.31, -157.86] };
+const fmtLoc = (lat, lon, d) => (lat == null ? "—" : (lat >= 0 ? "N " : "S ") + Math.abs(lat).toFixed(d) + "°") + " / " + (lon >= 0 ? "E " : "W ") + Math.abs(lon).toFixed(d) + "°";
+function tzLoc() {
+  let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+  const p = TZ_PLACES[tz];
+  if (p) return fmtLoc(p[0], p[1], 0);
+  return fmtLoc(null, -new Date().getTimezoneOffset() / 60 * 15, 0);  // unknown zone: longitude from the clock alone
+}
+let LOC = tzLoc();
+function locate(done) {
+  try {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition((p) => { LOC = fmtLoc(p.coords.latitude, p.coords.longitude, 1); done && done(); }, () => {}, { timeout: 6000, maximumAge: 600000 });
+  } catch (e) {}
+}
+
+const SPOTS = {
+  1: { loc: [150, 170], date: [450, 170], time: [750, 170], seen: [150, 865], sess: [450, 865] },  /* a 3-column grid (150 · 450 · 750) centred on the number at 570, rows mirrored around 540 */
+  2: { loc: [1030, 84], date: [1250, 84], time: [1460, 84], sess: [1680, 84], seen: [1680, 990] }
+};
+const p2 = (v) => String(v).padStart(2, "0");
+/* seconds since t = 0: the age of the universe (13.787 billion years, Planck 2018) at 1 Jan 2026, plus the seconds since then */
+const ZERO_AT_2026 = 435084331200000000n, Y2026 = Date.UTC(2026, 0, 1);
+const sinceZero = () => (ZERO_AT_2026 + BigInt(Math.floor((Date.now() - Y2026) / 1000))).toLocaleString("en-US") + " s";
+const loadSeenNP = () => { try { return JSON.parse(localStorage.getItem("nn-seen") || "[]"); } catch (e) { return []; } };
+const seen = new Set(loadSeenNP());
+const onNumber = () => /^#number-\d+$/.test(location.hash);
+let T0 = Date.now();
+try { const t = +localStorage.getItem("nn-t0"); if (t && Date.now() - t < 2 * 3600e3) T0 = t; else localStorage.setItem("nn-t0", T0); } catch (e) {}
+function placeMeta() { document.querySelectorAll(".rd").forEach((m) => { const p = SPOTS[mode][m.dataset.k]; m.style.left = (p[0] + (mode === 1 ? EX / 2 : EX)) + "px"; m.style.top = p[1] + "px"; }); }
+function tickMeta() {
+  if (chaos) return;
+  $("mLoc").textContent = LOC;
+  const d = new Date(), el = Math.floor((Date.now() - T0) / 1000);
+  $("mDate").textContent = p2(d.getDate()) + "." + p2(d.getMonth() + 1) + "." + d.getFullYear();
+  $("mTime").textContent = p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());
+  $("mSess").textContent = p2(Math.floor(el / 3600)) + ":" + p2(Math.floor(el / 60) % 60) + ":" + p2(el % 60);
+  $("mSeen").textContent = seen.size + " / " + NUMS.length;
+}
+setInterval(tickMeta, 1000);
+locate(tickMeta);
+
+/* ---------- frosted sheets ---------- */
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let sheetBack = null;
+function openSheet(kicker, head, cols) {
+  return;  /* pop-ups removed */
+  sheetBack = document.activeElement;
+  $("sheetK").textContent = kicker; $("sheetH").textContent = head;
+  const c = $("sheetCols"); c.style.setProperty("--c", cols.length);
+  c.innerHTML = cols.map((col) => '<div><h4>' + esc(col.t) + '</h4>' + col.items.map((it) =>
+    it.go ? '<button data-n="' + it.go[0] + '" data-i="' + it.go[1] + '">' + esc(it.l) + '</button>' : '<span>' + esc(it.l) + '</span>').join("") + '</div>').join("");
+  $("sheet").classList.add("on"); $("sheetVeil").classList.add("on"); $("sheet").setAttribute("aria-hidden", "false");
+  $("sheet").scrollTop = 0; setTimeout(() => $("sheetX").focus({ preventScroll: true }), 50);
+}
+function closeSheet() {
+  if (!$("sheet").classList.contains("on")) return false;
+  $("sheet").classList.remove("on"); $("sheetVeil").classList.remove("on"); $("sheet").setAttribute("aria-hidden", "true");
+  if (sheetBack && sheetBack.focus) sheetBack.focus({ preventScroll: true });
+  return true;
+}
+$("sheetX").onclick = closeSheet; $("sheetVeil").onclick = closeSheet;
+$("sheetCols").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-n]"); if (!b) return;
+  closeSheet(); const n = +b.dataset.n, i = +b.dataset.i;
+  if (mode !== 1) setMode(1);
+  setTimeout(() => { if (NUMS[ni] !== n) { ni = NUMS.indexOf(n); ci = i; render(true); } else { ci = i; render1(); } }, 250);
+});
+const per = (m) => span(m[2], m[3], m[7]);
+/* the number: every meaning it carries */
+$("bigBtn").onclick = () => {
+  const n = NUMS[ni], L = D[n], first = Math.min(...L.map((m) => m[2])), last = Math.max(...L.map((m) => m[3]));
+  openSheet("The number " + n, n + " carries " + L.length + " meanings across " + new Set(L.map((m) => m[0])).size + " cultures, from " + yr(first) + " to " + (last >= 2026 ? "the present" : yr(last)) + ".", [
+    { t: "Meaning", items: L.map((m, i) => ({ l: m[1], go: [n, i] })) },
+    { t: "Culture", items: L.map((m) => ({ l: m[0] })) },
+    { t: "Period", items: L.map((m) => ({ l: per(m) })) }
+  ]);
+};
+/* the era: what every number meant in that time */
+$("eraName").onclick = () => {};
+/* the culture: every number it gave meaning to */
+function cultureSheet() {
+  const c = D[NUMS[ni]][ci][0], hits = [];
+  NUMS.forEach((n) => D[n].forEach((m, i) => { if (m[0] === c) hits.push([n, i, m]); }));
+  openSheet(c, "In " + c + " tradition, " + hits.length + (hits.length === 1 ? " number carries" : " numbers carry") + " a meaning in this guide.", [
+    { t: "Number", items: hits.map(([n, i]) => ({ l: String(n), go: [n, i] })) },
+    { t: "Meaning", items: hits.map(([n, i, m]) => ({ l: m[1], go: [n, i] })) },
+    { t: "Period", items: hits.map(([, , m]) => ({ l: per(m) })) }
+  ]);
+}
+
+/* ---------- A world without order ---------- */
+let chaos = false, settleT = 0;
+const EZ = "cubic-bezier(.65,0,.25,1)", rand = (a, b) => a + Math.random() * (b - a);
+function fate(el) {  // where each piece goes when the numbers leave
+  const P = (t, o, f) => ({ t, o, f });
+  if (el.matches(".ri span")) return P("translate(" + rand(-30, 60) + "px," + rand(-260, 260) + "px) rotate(" + rand(-180, 180) + "deg)", 0, 8);
+  if (el.id === "bar") return P("translate(" + rand(0, 400) + "px," + rand(-300, 300) + "px) rotate(" + rand(-90, 90) + "deg)", .4, 0);
+  if (el.classList.contains("mbox")) return P("scale(1.15)", 0, 40);
+  if (el.id === "modes") return P("translate(" + rand(-20, 40) + "px," + rand(-10, 30) + "px)", .25, 2);
+  if (el.matches("#cult button, .picks button")) return P("translate(" + rand(-120, 120) + "px," + rand(-40, 160) + "px) rotate(" + rand(-14, 14) + "deg)", .5, 2);
+  if (el.matches("#era, .ends, .m .meta, .cMeta, #verdict, #tlTip")) return P("translateY(" + rand(-20, 20) + "px)", 0, 8);
+  if (el.classList.contains("tk")) { const x = parseFloat(el.style.left) || 0; return P("translateX(" + rand(-x, 696 - x) + "px) rotate(" + rand(-25, 25) + "deg) scaleY(" + rand(.08, 1.7) + ")", Math.random() < .35 ? 0 : rand(.25, .75), 0); }
+  if (el.matches(".m h3, .cTitle")) return P("translate(" + rand(-60, 160) + "px," + rand(-50, 50) + "px) rotate(" + rand(-6, 6) + "deg)", .7, .6);
+  if (el.matches(".m p, .cDesc")) return P("translate(" + rand(-80, 120) + "px," + rand(-90, 90) + "px) rotate(" + rand(-4, 4) + "deg)", .45, 1.4);
+  if (el.classList.contains("rd")) return P("translate(" + rand(-420, 420) + "px," + rand(-300, 300) + "px) rotate(" + rand(-35, 35) + "deg)", .8, .4);
+  if (el.matches(".rd b")) return P("translateY(" + rand(-30, 30) + "px)", .08, 9);
+  return null;
+}
+const PIECES = ".rd, .rd b, #rail .ri span, #bar, .mbox, #modes, #cult button, .picks button, #era, .ends, .tk, .m h3, .m .meta, .m p, .cTitle, .cMeta, .cDesc, #verdict";
+/* some numbers vanish; the others lose all measure and count wildly */
+let crazyT = 0, crazies = [];
+const COUNTABLE = ".rd b, #rail .ri span, .m .meta, .cMeta";
+function crazyTick() {
+  const now = performance.now();
+  crazies.forEach((c) => {
+    if (now < c.start) return;
+    const digits = c.orig.replace(/\D/g, "").length; if (!digits) return;
+    const v = Math.floor(c.off + (now - c.start) * c.speed) % Math.pow(10, digits);
+    const str = String(v).padStart(digits, "0"); let k = 0;
+    c.el.textContent = c.orig.replace(/\d/g, () => str[k++]);
+  });
+}
+function setChaos(on) {
+  if (on === chaos) return; chaos = on; clearTimeout(settleT);
+  clearInterval(crazyT);
+  if (!on) { crazies.forEach((c) => { c.el.textContent = c.orig; }); crazies = []; }
+  $("page").classList.toggle("chaos", on);
+  const els = [...document.querySelectorAll(PIECES)].filter((el) => !el.closest(".hide"));
+  els.forEach((el) => {
+    const d = on ? rand(.15, 2.4) : rand(0, 1.5);
+    el.style.transition = "transform 2.8s " + EZ + " " + d + "s, opacity 2.3s ease " + d + "s, filter 2.3s ease " + d + "s";
+    if (on) {
+      const f = fate(el); if (!f) return;
+      const wild = el.matches(COUNTABLE) && /\d/.test(el.textContent) && Math.random() < 0.5;
+      if (wild) { f.o = el.matches(".rd b") ? 1 : 0.85; f.f = 0; crazies.push({ el, orig: el.textContent, start: performance.now() + d * 1000, off: Math.random() * 1e6, speed: rand(0.4, 9) }); }
+      el.style.transform = f.t; el.style.opacity = f.o; el.style.filter = f.f ? "blur(" + f.f + "px)" : "none";
+    }
+    else { el.style.transform = ""; el.style.opacity = ""; el.style.filter = ""; }
+  });
+  if (on && crazies.length) crazyT = setInterval(crazyTick, 45);
+  if (!on) tickMeta();
+  $("wwo").classList.toggle("on", on); $("wwo").setAttribute("aria-hidden", !on);
+  if (on) setTimeout(() => chaos && $("wwoBack").focus({ preventScroll: true }), 4200);
+  else settleT = setTimeout(() => els.forEach((el) => { el.style.transition = ""; }), 4500);
+}
+
+function go(i) { i = Math.max(0, Math.min(NUMS.length - 1, i)); if (i === ni) return; ni = i; ci = dateOrder(D[NUMS[ni]])[0]; A = ci; B = contrastFor(D[NUMS[ni]], ci); render(true); }
+function setMode(m) {
+  if (m === mode) return; mode = m;
+  $("m1").setAttribute("aria-selected", m === 1); $("m2").setAttribute("aria-selected", m === 2);
+  $("v1").classList.toggle("hide", m !== 1); $("v2").classList.toggle("hide", m !== 2);
+  $("v1").setAttribute("aria-hidden", m !== 1); $("v2").setAttribute("aria-hidden", m !== 2);
+  $("page").classList.toggle("m2", m === 2);
+  placeMeta();
+  if (m === 2) { A = ci; B = contrastFor(D[NUMS[ni]], ci); lastA = lastB = ""; render2(true); }
+  else { ci = A; last1 = ""; render1(true); }
+}
+$("m1").onclick = () => setMode(1); $("m2").onclick = () => setMode(2);
+let wheelLock = 0;
+const onWheel = (e) => { if (chaos) { e.preventDefault(); return; } if (e.target.closest("#mean")) return; e.preventDefault(); const t = performance.now(); if (t - wheelLock < 380) return; wheelLock = t; go(ni + (e.deltaY > 0 ? 1 : -1)); };
+["rail", "big", "v2"].forEach((id) => $(id).addEventListener("wheel", onWheel, { passive: false }));
+addEventListener("keydown", (e) => {
+  if (!onNumber()) return;
+  if (e.key === "Escape" && closeSheet()) return;
+  if ($("sheet").classList.contains("on")) return;
+  if (chaos) { if (e.key === "Escape") setChaos(false); return; }
+  if (e.key === "ArrowDown") { e.preventDefault(); go(ni + 1); }
+  if (e.key === "ArrowUp") { e.preventDefault(); go(ni - 1); }
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    const d = e.key === "ArrowRight" ? 1 : -1, len = D[NUMS[ni]].length;
+    if (mode === 1) { const o = dateOrder(D[NUMS[ni]]), p = o.indexOf(ci); ci = o[(p + d + len) % len]; render1(); }
+    else { let b = B; do { b = (b + d + len) % len; } while (b === A); B = b; render2(); }
+  }
+  if (e.key === "1") setMode(1); if (e.key === "2") setMode(2);
+});
+/* open on the number in the address: #number-8 */
+const fromHash = () => { const m = /^#number-(\d+)$/.exec(location.hash); if (!m) return false; const i = NUMS.indexOf(+m[1]); if (i < 0) return false; if (i !== ni) { ni = i; ci = dateOrder(D[NUMS[ni]])[0]; A = ci; B = contrastFor(D[NUMS[ni]], ci); } return true; };
+fromHash();
+addEventListener("hashchange", () => { if (fromHash()) render(true); });
+render();
+/* once the typeface has arrived, measure the ink again and settle the number on its centre */
+try { document.fonts.ready.then(() => { for (const k in INK) delete INK[k]; last1 = ""; lastA = lastB = ""; render(true); }); } catch (e) {}
+}
+</script>
+<div id="camBg" aria-hidden="true"><video autoplay playsinline muted></video><i></i></div>
+<div id="boards"></div>
+<div id="marks" aria-hidden="true"></div>
+<aside id="ctx" aria-label="Context"><div id="ctxIn"><div class="cx"><span>LOCATION</span><b id="cxLoc"></b></div><div class="cx"><span>DATE</span><b id="cxDate"></b></div><div class="cx"><span>LOCAL TIME</span><b id="cxTime"></b></div><div class="cx"><span>ITEMS EXPLORED</span><b id="cxSeen"></b></div><div class="cx"><span>SESSION TIME</span><b id="cxSess"></b></div><div class="cx"><span>DAYS LEFT THIS YEAR</span><b id="cxDays"></b></div><div class="cx"><span>TEMPERATURE</span><b id="cxTemp">—</b></div><div class="cx"><span>ALTITUDE</span><b id="cxAlt">—</b></div><div class="cx"><span>CURSOR POSITION</span><b id="cxCur">—</b></div></div></aside>
+<button id="ctxTab" aria-label="Open or close the context panel"></button>
+<div id="about" aria-label="About"><div id="aboutFade" aria-hidden="true"></div><nav id="aboutNav" aria-label="Display"><a href="#scale">Scale</a><a href="#archive">Archive</a><a href="#collection">My Collection</a><span aria-current="page">About</span></nav><div id="aboutIn"></div><p id="aboutHint" aria-hidden="true">Scroll</p></div>
+<canvas id="enter4" aria-hidden="true"></canvas>
+<div id="introWrap"></div>
+<script>window.INTRO_B64 = "PCFkb2N0eXBlIGh0bWw+CjxodG1sIGxhbmc9ImVuIj48aGVhZD48bWV0YSBjaGFyc2V0PSJ1dGYtOCI+PG1ldGEgbmFtZT0idmlld3BvcnQiIGNvbnRlbnQ9IndpZHRoPWRldmljZS13aWR0aCwgaW5pdGlhbC1zY2FsZT0xIj4KPHRpdGxlPk51bWJlcnMgRmllbGQgR3VpZGUg4oCUIGNhbWVyYSBvcGVuaW5nPC90aXRsZT4KPHN0eWxlPgo6cm9vdHstLXN1cmZhY2UtMjojZmZmZmZmOy0tYm9yZGVyOnJnYmEoMCwwLDAsLjEyKTstLXRleHQtcHJpbWFyeTojMTExMTExOy0tdGV4dC1zZWNvbmRhcnk6IzZiNmI2YjstLXRleHQtZGFuZ2VyOiNiMzI2MWV9CmJvZHl7bWFyZ2luOjA7aGVpZ2h0OjEwMHZoO292ZXJmbG93OmhpZGRlbjtiYWNrZ3JvdW5kOiNmZmZ9Cm1haW57d2lkdGg6MTAwdnc7aGVpZ2h0OjEwMHZofQo8L3N0eWxlPjwvaGVhZD48Ym9keT48bWFpbj4KPGgyIGNsYXNzPSJzci1vbmx5Ij5DYW1lcmEgb3BlbmluZyBmb3IgdGhlIE51bWJlcnMgRmllbGQgR3VpZGUgd2l0aCByZWFsIGluLWJyb3dzZXIgZGV0ZWN0aW9uOiBmYWNlcywgaGFuZHMsIG9iamVjdHMgYW5kIHBhcnRzIG9mIHRoZSByb29tIGFyZSBjb3VudGVkLCB0aGUgZm9vdGFnZSBmYWRlcywgdGhlIG51bWJlcnMgc2V0dGxlIGludG8gYSBzY2F0dGVyZWQgYXNjZW5kaW5nIGNvbGxlY3Rpb24sIGFuZCBjaG9vc2luZyBvbmUgb3BlbnMgaXRzIG1lYW5pbmdzIGJlZm9yZSByZXR1cm5pbmcgdG8gdGhlIGNhbWVyYS48L2gyPgo8bGluayBocmVmPSJodHRwczovL2ZvbnRzLmdvb2dsZWFwaXMuY29tL2NzczI/ZmFtaWx5PVJvYm90bzp3Z2h0QDMwMDs0MDAmZmFtaWx5PVJvYm90bytNb25vOndnaHRANDAwOzUwMDs3MDAmZGlzcGxheT1zd2FwIiByZWw9InN0eWxlc2hlZXQiPgo8c3R5bGU+CiNzdHtwb3NpdGlvbjpyZWxhdGl2ZTt3aWR0aDoxMDAlO2hlaWdodDoxMDB2aDt0cmFuc2l0aW9uOmhlaWdodCAxLjZzIGVhc2U7LS1wYXBlcjojRkZGRkZGO2JhY2tncm91bmQ6I0ZGRkZGRjtib3JkZXI6MDtib3JkZXItcmFkaXVzOjA7b3ZlcmZsb3c6aGlkZGVuO2ZvbnQtZmFtaWx5OidSb2JvdG8gTW9ubycsbW9ub3NwYWNlO2NvbG9yOnZhcigtLXRleHQtcHJpbWFyeSl9CiNzdCB2aWRlbywjc3Qgc3ZnLnJvb217cG9zaXRpb246YWJzb2x1dGU7aW5zZXQ6MDt3aWR0aDoxMDAlO2hlaWdodDoxMDAlO29iamVjdC1maXQ6Y292ZXI7ZmlsdGVyOmdyYXlzY2FsZSgxKSBjb250cmFzdCgxLjA1KTt0cmFuc2l0aW9uOm9wYWNpdHkgMi40cyBlYXNlfQojc3QgdmlkZW97dHJhbnNmb3JtOnNjYWxlWCgtMSl9Ci5kZXR7cG9zaXRpb246YWJzb2x1dGU7dHJhbnNpdGlvbjpsZWZ0IC41cyBlYXNlLHRvcCAuNXMgZWFzZSx3aWR0aCAuNXMgZWFzZSxoZWlnaHQgLjVzIGVhc2Usb3BhY2l0eSAuOHMgZWFzZX0KLmRldC5tb3Zle3RyYW5zaXRpb246bGVmdCAxLjJzIGVhc2UsdG9wIDEuMnMgZWFzZSx3aWR0aCAxLjJzIGVhc2UsaGVpZ2h0IDEuMnMgZWFzZSxvcGFjaXR5IC44cyBlYXNlfQouZGV0IC5ib3h7cG9zaXRpb246YWJzb2x1dGU7aW5zZXQ6MDtib3JkZXI6MXB4IHNvbGlkIHZhcigtLXRleHQtcHJpbWFyeSk7b3BhY2l0eTowO3RyYW5zaXRpb246b3BhY2l0eSAuNnN9Ci5kZXQgLmxhYntwb3NpdGlvbjphYnNvbHV0ZTtsZWZ0OjA7dG9wOi0xOHB4O2ZvbnQtc2l6ZToxMXB4O3doaXRlLXNwYWNlOm5vd3JhcDtiYWNrZ3JvdW5kOnZhcigtLXBhcGVyKTtwYWRkaW5nOjFweCA0cHg7b3BhY2l0eTowO3RyYW5zaXRpb246b3BhY2l0eSAuNnN9Ci5kZXQub24gLmJveHtvcGFjaXR5Oi44fS5kZXQub24gLmxhYntvcGFjaXR5OjF9Ci5kZXQgLmJpZ3twb3NpdGlvbjphYnNvbHV0ZTtpbnNldDowO2Rpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7anVzdGlmeS1jb250ZW50OmNlbnRlcjtsaW5lLWhlaWdodDoxO29wYWNpdHk6MDtiYWNrZ3JvdW5kOm5vbmU7Ym9yZGVyOjA7Y29sb3I6dmFyKC0tdGV4dC1wcmltYXJ5KTtmb250LWZhbWlseTppbmhlcml0O3RyYW5zaXRpb246b3BhY2l0eSAxLjRzIGVhc2UsZmlsdGVyIC41cyBlYXNlLGZvbnQtc2l6ZSAxLjJzIGVhc2V9Ci5kZXQub3Jne3RyYW5zaXRpb246bGVmdCAxLjZzIGN1YmljLWJlemllciguNiwwLC4yLDEpLHRvcCAxLjZzIGN1YmljLWJlemllciguNiwwLC4yLDEpLHdpZHRoIDEuNnMgZWFzZSxoZWlnaHQgMS42cyBlYXNlfQouaWR4e3Bvc2l0aW9uOmFic29sdXRlO2ZvbnQtc2l6ZToxMHB4O29wYWNpdHk6MDt0cmFuc2l0aW9uOm9wYWNpdHkgMXMgZWFzZTtwb2ludGVyLWV2ZW50czpub25lfQouYWJzIC5kZXQgLmJveCwuYWJzIC5kZXQgLmxhYntvcGFjaXR5OjAhaW1wb3J0YW50fQouYWJzIC5kZXQgLmJpZ3tvcGFjaXR5OjF9Ci5waWNrIC5kZXQgLmJpZ3tjdXJzb3I6cG9pbnRlcn0KLmJ0bntiYWNrZ3JvdW5kOm5vbmU7Ym9yZGVyOjA7cGFkZGluZzo2cHggNHB4O2ZvbnQtZmFtaWx5OidSb2JvdG8gTW9ubycsbW9ub3NwYWNlO2ZvbnQtc2l6ZToxM3B4O2NvbG9yOnZhcigtLXRleHQtcHJpbWFyeSk7Y3Vyc29yOnBvaW50ZXI7dGV4dC1kZWNvcmF0aW9uOnVuZGVybGluZTt0ZXh0LXVuZGVybGluZS1vZmZzZXQ6NXB4fQoub3Z7cG9zaXRpb246YWJzb2x1dGU7aW5zZXQ6MDtkaXNwbGF5OmZsZXg7ZmxleC1kaXJlY3Rpb246Y29sdW1uO2FsaWduLWl0ZW1zOmNlbnRlcjtqdXN0aWZ5LWNvbnRlbnQ6Y2VudGVyO2dhcDoxNHB4O3RyYW5zaXRpb246b3BhY2l0eSAuOHM7YmFja2dyb3VuZDp0cmFuc3BhcmVudH0KLmhpbnR7cG9zaXRpb246YWJzb2x1dGU7ei1pbmRleDo2O2xlZnQ6MDtyaWdodDowO2JvdHRvbToxNHB4O3RleHQtYWxpZ246Y2VudGVyO2ZvbnQtc2l6ZToxMnB4O2NvbG9yOnZhcigtLXRleHQtc2Vjb25kYXJ5KTt0cmFuc2l0aW9uOm9wYWNpdHkgLjhzfQoub3B0e2JhY2tncm91bmQ6bm9uZTtib3JkZXI6MDtmb250LWZhbWlseTonUm9ib3RvIE1vbm8nLG1vbm9zcGFjZTtmb250LXNpemU6MTRweDtjb2xvcjp2YXIoLS10ZXh0LXByaW1hcnkpO2N1cnNvcjpwb2ludGVyO3BhZGRpbmc6NnB4IDJweDt0cmFuc2l0aW9uOmZpbHRlciAuM3N9Ci5zY3twb3NpdGlvbjphYnNvbHV0ZTtwb2ludGVyLWV2ZW50czpub25lfQouc2MtdGlja3twb3NpdGlvbjphYnNvbHV0ZTt3aWR0aDozcHg7dHJhbnNmb3JtLW9yaWdpbjo1MCUgMTAwJTt0cmFuc2Zvcm06c2NhbGVZKDApO3RyYW5zaXRpb246dHJhbnNmb3JtIDEuMXMgY3ViaWMtYmV6aWVyKC42NSwwLC4yNSwxKSxoZWlnaHQgLjQ1cyBjdWJpYy1iZXppZXIoLjY1LDAsLjI1LDEpLGJhY2tncm91bmQgLjRzLGZpbHRlciAuNHN9Ci5zYy1sYWJ7cG9zaXRpb246YWJzb2x1dGU7Zm9udC1mYW1pbHk6J1JvYm90byBNb25vJyxtb25vc3BhY2U7d2hpdGUtc3BhY2U6bm93cmFwO3RyYW5zZm9ybS1vcmlnaW46NTAlIDUwJTt0cmFuc2l0aW9uOnRvcCAuNDVzIGN1YmljLWJlemllciguNjUsMCwuMjUsMSksZm9udC13ZWlnaHQgLjJzfQouc2MtaGl0e3Bvc2l0aW9uOmFic29sdXRlO3BvaW50ZXItZXZlbnRzOmF1dG87Y3Vyc29yOnBvaW50ZXI7YmFja2dyb3VuZDpub25lO2JvcmRlcjowO3BhZGRpbmc6MH0KLnNjLWJpZ3twb3NpdGlvbjphYnNvbHV0ZTtsZWZ0OjA7cmlnaHQ6MDtmb250LWZhbWlseTpSb2JvdG8sc2Fucy1zZXJpZjtmb250LXdlaWdodDo0MDA7bGluZS1oZWlnaHQ6MTt0ZXh0LWFsaWduOmNlbnRlcjt3aGl0ZS1zcGFjZTpub3dyYXA7b3BhY2l0eTowO2ZpbHRlcjpibHVyKDI0cHgpO3RyYW5zaXRpb246b3BhY2l0eSAxLjZzIGVhc2UsZmlsdGVyIDEuOHMgY3ViaWMtYmV6aWVyKC42NSwwLC4yNSwxKTtwb2ludGVyLWV2ZW50czphdXRvO2N1cnNvcjpwb2ludGVyO2JhY2tncm91bmQ6bm9uZTtib3JkZXI6MDtjb2xvcjojMTExO3BhZGRpbmc6MH0KLnNjLXVpe3Bvc2l0aW9uOmFic29sdXRlO2ZvbnQtZmFtaWx5OidSb2JvdG8gTW9ubycsbW9ub3NwYWNlO29wYWNpdHk6MDt0cmFuc2l0aW9uOm9wYWNpdHkgMS4ycyBlYXNlfQouc2MtdWkgc3BhbntkaXNwbGF5OmlubGluZS1ibG9ja30KLnNjLXVpIC5vZmZ7Y29sb3I6Izc3NztmaWx0ZXI6Ymx1cigxLjRweCl9Ci5zYy11aSAub257Ym9yZGVyLWJvdHRvbToxLjVweCBzb2xpZCAjMTExO3BhZGRpbmctYm90dG9tOjRweH0KLnNyLW9ubHl7cG9zaXRpb246YWJzb2x1dGU7d2lkdGg6MXB4O2hlaWdodDoxcHg7b3ZlcmZsb3c6aGlkZGVuO2NsaXA6cmVjdCgwIDAgMCAwKX0KPC9zdHlsZT4KPGRpdiBpZD0ic3QiPgogIDxzdmcgY2xhc3M9InJvb20iIGlkPSJyb29tIiB2aWV3Qm94PSIwIDAgMTYwIDEwMCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSIgc3R5bGU9Im9wYWNpdHk6MCIgYXJpYS1oaWRkZW49InRydWUiPgogICAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iLjM1IiBvcGFjaXR5PSIuNTUiIHN0eWxlPSJjb2xvcjp2YXIoLS10ZXh0LXNlY29uZGFyeSkiPgogICAgICA8bGluZSB4MT0iMCIgeTE9IjEyIiB4Mj0iMTYwIiB5Mj0iMTIiLz48bGluZSB4MT0iMCIgeTE9IjgyIiB4Mj0iMTYwIiB5Mj0iODIiLz4KICAgICAgPGNpcmNsZSBjeD0iNDAiIGN5PSI3IiByPSIyLjQiLz48Y2lyY2xlIGN4PSI4MCIgY3k9IjciIHI9IjIuNCIvPjxjaXJjbGUgY3g9IjEyMCIgY3k9IjciIHI9IjIuNCIvPgogICAgICA8bGluZSB4MT0iNDAiIHkxPSIwIiB4Mj0iNDAiIHkyPSI0LjYiLz48bGluZSB4MT0iODAiIHkxPSIwIiB4Mj0iODAiIHkyPSI0LjYiLz48bGluZSB4MT0iMTIwIiB5MT0iMCIgeDI9IjEyMCIgeTI9IjQuNiIvPgogICAgICA8cmVjdCB4PSI4IiB5PSIyMCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjMwIi8+PGxpbmUgeDE9IjIxIiB5MT0iMjAiIHgyPSIyMSIgeTI9IjUwIi8+PGxpbmUgeDE9IjgiIHkxPSIzNSIgeDI9IjM0IiB5Mj0iMzUiLz4KICAgICAgPHJlY3QgeD0iOTgiIHk9IjIwIiB3aWR0aD0iMjQiIGhlaWdodD0iMjQiLz48bGluZSB4MT0iMTEwIiB5MT0iMjAiIHgyPSIxMTAiIHkyPSI0NCIvPjxsaW5lIHgxPSI5OCIgeTE9IjMyIiB4Mj0iMTIyIiB5Mj0iMzIiLz4KICAgICAgPHJlY3QgeD0iMTMyIiB5PSIzMCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjUyIi8+PGNpcmNsZSBjeD0iMTM1LjUiIGN5PSI1NyIgcj0iLjkiLz4KICAgICAgPGVsbGlwc2UgY3g9IjgwIiBjeT0iMzgiIHJ4PSIxMSIgcnk9IjE0Ii8+PHBhdGggZD0iTTYyIDgyIFE2NCA1OCA4MCA1NiBROTYgNTggOTggODIiLz4KICAgICAgPGVsbGlwc2UgY3g9Ijc1LjUiIGN5PSIzNSIgcng9IjEuNiIgcnk9IjEiLz48ZWxsaXBzZSBjeD0iODQuNSIgY3k9IjM1IiByeD0iMS42IiByeT0iMSIvPjxwYXRoIGQ9Ik03NiA0MyBRODAgNDUuNSA4NCA0MyIvPgogICAgICA8cGF0aCBkPSJNMTAwIDY2IGwwIC0xMCBNMTAzIDY2IGwwIC0xMiBNMTA2IDY2IGwwIC0xMiBNMTA5IDY2IGwwIC0xMCBNOTcgNzAgbDIgLTYgTTk5IDY2IHE1IDYgMTEgMCIvPgogICAgICA8cmVjdCB4PSIxOCIgeT0iNjIiIHdpZHRoPSIyMiIgaGVpZ2h0PSIzIi8+PGxpbmUgeDE9IjIwIiB5MT0iNjUiIHgyPSIyMCIgeTI9IjgyIi8+PGxpbmUgeDE9IjM4IiB5MT0iNjUiIHgyPSIzOCIgeTI9IjgyIi8+PGxpbmUgeDE9IjI0IiB5MT0iNjUiIHgyPSIyMyIgeTI9Ijc4Ii8+PGxpbmUgeDE9IjM0IiB5MT0iNjUiIHgyPSIzNSIgeTI9Ijc4Ii8+PGxpbmUgeDE9IjE4IiB5MT0iNjIiIHgyPSIxOCIgeTI9IjQ4Ii8+PGxpbmUgeDE9IjE4IiB5MT0iNDgiIHgyPSIyMiIgeTI9IjQ4Ii8+CiAgICA8L2c+CiAgPC9zdmc+CiAgPHZpZGVvIGlkPSJ2aWQiIGF1dG9wbGF5IHBsYXlzaW5saW5lIG11dGVkIHN0eWxlPSJvcGFjaXR5OjAiPjwvdmlkZW8+CiAgPGRpdiBpZD0ibGF5ZXIiIHN0eWxlPSJwb3NpdGlvbjphYnNvbHV0ZTtpbnNldDowIj48L2Rpdj4KCiAgPGRpdiBjbGFzcz0ib3YiIGlkPSJpbnRybyIgc3R5bGU9ImJhY2tncm91bmQ6dmFyKC0tcGFwZXIpIj4KICAgIDxkaXYgc3R5bGU9ImZvbnQtc2l6ZToyMnB4Ij5Mb29rIGNsb3Nlci48L2Rpdj4KICAgIDxkaXYgc3R5bGU9ImZvbnQtc2l6ZToxMnB4O2NvbG9yOnZhcigtLXRleHQtc2Vjb25kYXJ5KSI+VGhlIGd1aWRlIHVzZXMgeW91ciBjYW1lcmEgdG8gYmVnaW4uIE5vdGhpbmcgbGVhdmVzIHlvdXIgZGV2aWNlLjwvZGl2PgogICAgPGRpdiBzdHlsZT0iZGlzcGxheTpmbGV4O2dhcDoyMnB4O21hcmdpbi10b3A6MTBweCI+CiAgICAgIDxidXR0b24gY2xhc3M9ImJ0biIgaWQ9ImJDYW0iPlR1cm4gb24gY2FtZXJhPC9idXR0b24+CiAgICAgIDxidXR0b24gY2xhc3M9ImJ0biIgaWQ9ImJTaW0iIHN0eWxlPSJjb2xvcjp2YXIoLS10ZXh0LXNlY29uZGFyeSkiPkNvbnRpbnVlIHdpdGhvdXQgY2FtZXJhPC9idXR0b24+CiAgICA8L2Rpdj4KICAgIDxkaXYgaWQ9ImludHJvRXJyIiBzdHlsZT0iZm9udC1zaXplOjEycHg7Y29sb3I6dmFyKC0tdGV4dC1kYW5nZXIpO21pbi1oZWlnaHQ6MTZweCI+PC9kaXY+CiAgPC9kaXY+CiAgPGRpdiBjbGFzcz0iaGludCIgaWQ9ImhpbnQiIHN0eWxlPSJvcGFjaXR5OjAiPjwvZGl2PgoKICA8ZGl2IGNsYXNzPSJvdiIgaWQ9Iml0ZW0iIHN0eWxlPSJiYWNrZ3JvdW5kOnZhcigtLXBhcGVyKTtvcGFjaXR5OjA7cG9pbnRlci1ldmVudHM6bm9uZTtmbGV4LWRpcmVjdGlvbjpyb3c7anVzdGlmeS1jb250ZW50OnNwYWNlLWJldHdlZW47cGFkZGluZzowIDglO2dhcDo0JSI+CiAgICA8ZGl2IGlkPSJpdE51bSIgc3R5bGU9ImZvbnQtc2l6ZToxOTBweDtsaW5lLWhlaWdodDoxO2ZsZXg6MCAwIGF1dG8iPjg8L2Rpdj4KICAgIDxkaXYgc3R5bGU9ImZsZXg6MTttYXgtd2lkdGg6MzMwcHgiPgogICAgICA8ZGl2IHN0eWxlPSJkaXNwbGF5OmdyaWQ7Z3JpZC10ZW1wbGF0ZS1jb2x1bW5zOjI0cHggMWZyIDEuNGZyIDFmciAyNHB4O2FsaWduLWl0ZW1zOmNlbnRlcjtmb250LXNpemU6MTJweCI+CiAgICAgICAgPGJ1dHRvbiBjbGFzcz0ib3B0IiBpZD0iY1ByZXYiIGFyaWEtbGFiZWw9IlByZXZpb3VzIGN1bHR1cmUiPuKGkDwvYnV0dG9uPgogICAgICAgIDxzcGFuIGlkPSJjTCIgc3R5bGU9ImZpbHRlcjpibHVyKDEuNXB4KTtjb2xvcjp2YXIoLS10ZXh0LXNlY29uZGFyeSk7dGV4dC1hbGlnbjpjZW50ZXIiPjwvc3Bhbj4KICAgICAgICA8c3BhbiBpZD0iY0MiIHN0eWxlPSJ0ZXh0LWFsaWduOmNlbnRlcjtmb250LXNpemU6MTRweDt0ZXh0LWRlY29yYXRpb246dW5kZXJsaW5lO3RleHQtdW5kZXJsaW5lLW9mZnNldDo1cHgiPjwvc3Bhbj4KICAgICAgICA8c3BhbiBpZD0iY1IiIHN0eWxlPSJmaWx0ZXI6Ymx1cigxLjVweCk7Y29sb3I6dmFyKC0tdGV4dC1zZWNvbmRhcnkpO3RleHQtYWxpZ246Y2VudGVyIj48L3NwYW4+CiAgICAgICAgPGJ1dHRvbiBjbGFzcz0ib3B0IiBpZD0iY05leHQiIGFyaWEtbGFiZWw9Ik5leHQgY3VsdHVyZSI+4oaSPC9idXR0b24+CiAgICAgIDwvZGl2PgogICAgICA8ZGl2IGlkPSJtVCIgc3R5bGU9ImZvbnQtc2l6ZToxOHB4O21hcmdpbjoyNnB4IDAgOHB4Ij48L2Rpdj4KICAgICAgPGRpdiBpZD0ibVgiIHN0eWxlPSJmb250LXNpemU6MTJweDtsaW5lLWhlaWdodDoxLjY7Y29sb3I6dmFyKC0tdGV4dC1zZWNvbmRhcnkpO21pbi1oZWlnaHQ6NThweCI+PC9kaXY+CiAgICAgIDxidXR0b24gY2xhc3M9ImJ0biIgaWQ9ImJCYWNrIiBzdHlsZT0ibWFyZ2luLXRvcDoxOHB4Ij5CYWNrIHRvIHJlYWxpdHkg4oaSPC9idXR0b24+CiAgICA8L2Rpdj4KICA8L2Rpdj4KPC9kaXY+CjxzcGFuIGlkPSJzdGFnZSIgaGlkZGVuPjwvc3Bhbj48YnV0dG9uIGlkPSJiUmVzdGFydCIgaGlkZGVuPjwvYnV0dG9uPgo8c2NyaXB0IHR5cGU9Im1vZHVsZSI+CmNvbnN0IEhWID0gJzMuMy42JzsKY29uc3QgTUVBTiA9IHsKIDE6Wyd1bml0eScsW1snSmV3aXNoJywnVGhlIE9uZScsJ1RoZSBTaGVtYSBkZWNsYXJlcyB0aGF0IEdvZCBpcyBvbmU7IHVuaXR5IGlzIGF0IHRoZSBoZWFydCBvZiB0aGUgZmFpdGguJ10sWydHcmVlaycsJ1RoZSBzb3VyY2UnLCdQeXRoYWdvcmVhbnMgc2F3IHRoZSBPbmUgYXMgdGhlIG9yaWdpbiBvZiBldmVyeSBvdGhlciBudW1iZXIuJ11dXSwKIDI6WydwYWlycycsW1snSmV3aXNoJywnVHdvIGJ5IHR3bycsJ1RoZSBhbmltYWxzIGVudGVyZWQgTm9haOKAmXMgYXJrIGluIHBhaXJzLiddLFsnQ2hpbmVzZScsJ0dvb2QgdGhpbmdzIGluIHBhaXJzJywnV2lzaGVzIGFuZCBnaWZ0cyBhcmUgb2Z0ZW4gZG91YmxlZDogZ29vZCB0aGluZ3MgY29tZSBpbiB0d29zLiddXV0sCiAzOlsndHJpbml0eScsW1snQ2hyaXN0aWFuJywnVGhlIFRyaW5pdHknLCdGYXRoZXIsIFNvbiBhbmQgSG9seSBTcGlyaXQ6IG9uZSBHb2QgaW4gdGhyZWUgcGVyc29ucy4nXSxbJ0hpbmR1JywnVGhlIFRyaW11cnRpJywnQnJhaG1hIGNyZWF0ZXMsIFZpc2hudSBwcmVzZXJ2ZXMsIFNoaXZhIGRlc3Ryb3lzLiddLFsnQ2hpbmVzZScsJ0Egc291bmQgbGlrZSBsaWZlJywnSW4gQ2FudG9uZXNlLCAzIHNvdW5kcyBjbG9zZSB0byB0aGUgd29yZCBmb3IgbGlmZS4nXV1dLAogNDpbJ2Egd29yZCB0byBhdm9pZCcsW1snQ2hpbmVzZScsJ0Egd29yZCB0byBhdm9pZCcsJzQgc291bmRzIGxpa2Ug4oCcZGVhdGjigJ07IG1hbnkgYnVpbGRpbmdzIHNraXAgdGhlIDR0aCBmbG9vci4nXSxbJ0dyZWVrJywnRm91ciBlbGVtZW50cycsJ0VhcnRoLCB3YXRlciwgYWlyIGFuZCBmaXJlIG1hZGUgdXAgYWxsIG1hdHRlci4nXSxbJ0pld2lzaCcsJ0ZvdXIgcXVlc3Rpb25zJywnVGhlIFBhc3NvdmVyIFNlZGVyIGFza3MgZm91ciBxdWVzdGlvbnMuJ11dXSwKIDU6WydmaXZlIHBpbGxhcnMnLFtbJ0lzbGFtaWMnLCdGaXZlIHBpbGxhcnMnLCdGYWl0aCwgcHJheWVyLCBjaGFyaXR5LCBmYXN0aW5nIGFuZCBwaWxncmltYWdlLiddLFsnSmV3aXNoJywnRml2ZSBib29rcycsJ1RoZSBUb3JhaCBpcyBtYWRlIG9mIGZpdmUgYm9va3MuJ10sWydDaGluZXNlJywnRml2ZSBlbGVtZW50cycsJ1dvb2QsIGZpcmUsIGVhcnRoLCBtZXRhbCBhbmQgd2F0ZXIuJ11dXSwKIDY6WydjcmVhdGlvbicsW1snSmV3aXNoJywnU2l4IGRheXMnLCdUaGUgd29ybGQgd2FzIGNyZWF0ZWQgaW4gc2l4IGRheXMsIGJlZm9yZSB0aGUgZGF5IG9mIHJlc3QuJ10sWydDaGluZXNlJywnU21vb3RoIGZsb3cnLCc2IHNvdW5kcyBsaWtlIOKAnGZsb3dpbmcgc21vb3RobHnigJ0sIGEgd2lzaCBmb3IgdGhpbmdzIHRvIGdvIHdlbGwuJ11dXSwKIDc6WydyZXN0JyxbWydKZXdpc2gnLCdUaGUgc2V2ZW50aCBkYXknLCdTaGFiYmF0OiB0aGUgZGF5IG9mIHJlc3QgYWZ0ZXIgY3JlYXRpb24uJ10sWydKYXBhbmVzZScsJ1NldmVuIGx1Y2t5IGdvZHMnLCdUaGUgU2hpY2hpZnVrdWppbiBicmluZyBnb29kIGZvcnR1bmUgYXQgTmV3IFllYXIuJ10sWydJc2xhbWljJywnU2V2ZW4gY2lyY3VpdHMnLCdQaWxncmltcyBjaXJjbGUgdGhlIEthYWJhIHNldmVuIHRpbWVzLiddXV0sCiA4OlsncHJvc3Blcml0eScsW1snQ2hpbmVzZScsJ1Byb3NwZXJpdHknLCc4IHNvdW5kcyBsaWtlIHRoZSB3b3JkIGZvciB3ZWFsdGg7IGl0IGlzIHNvdWdodCBhZnRlciBpbiBwaG9uZSBudW1iZXJzLiddLFsnQ2hyaXN0aWFuJywnUmViaXJ0aCcsJ1RoZSBlaWdodGggZGF5IHN0b29kIGZvciByZXN1cnJlY3Rpb24gYW5kIG5ldyBjcmVhdGlvbi4nXSxbJ0J1ZGRoaXN0JywnVGhlIGVpZ2h0Zm9sZCBwYXRoJywnRWlnaHQgcHJpbmNpcGxlcyB0aGF0IGxlYWQgdG8gdGhlIGVuZCBvZiBzdWZmZXJpbmcuJ11dXSwKIDk6Wydsb25nLWxhc3RpbmcnLFtbJ0NoaW5lc2UnLCdMb25nLWxhc3RpbmcnLCc5IHNvdW5kcyBsaWtlIOKAnGxvbmctbGFzdGluZ+KAnSBhbmQgd2FzIHRpZWQgdG8gdGhlIGVtcGVyb3IuJ10sWydHcmVlaycsJ05pbmUgbXVzZXMnLCdUaGUgZ29kZGVzc2VzIG9mIHRoZSBhcnRzIGFuZCBzY2llbmNlcy4nXV1dLAogMDpbJ25vdGhpbmcnLFtbJ0luZGlhbicsJ1plcm8nLCdJbmRpYW4gbWF0aGVtYXRpY2lhbnMgdHJlYXRlZCB6ZXJvIGFzIGEgbnVtYmVyIGluIGl0cyBvd24gcmlnaHQuJ11dXSwKIDEyOlsnb3JkZXInLFtbJ0NoaW5lc2UnLCdUd2VsdmUgYW5pbWFscycsJ1RoZSBDaGluZXNlIHpvZGlhYyBjeWNsZXMgdGhyb3VnaCB0d2VsdmUgYW5pbWFscy4nXSxbJ0pld2lzaCcsJ1R3ZWx2ZSB0cmliZXMnLCdUaGUgcGVvcGxlIG9mIElzcmFlbCBkZXNjZW5kIGZyb20gdGhlIHR3ZWx2ZSBzb25zIG9mIEphY29iLiddXV0sCiAxMzpbJ2JhZCBsdWNrJyxbWydFdXJvcGVhbicsJ0ZyaWRheSB0aGUgMTN0aCcsJ01hbnkgdG93ZXJzIHNraXAgdGhlIDEzdGggZmxvb3IuJ10sWydKZXdpc2gnLCdDb21pbmcgb2YgYWdlJywnQSBib3kgYmVjb21lcyBCYXIgTWl0enZhaCBhdCAxMy4nXV1dLAogMTg6WydsaWZlJyxbWydKZXdpc2gnLCdDaGFpJywnVGhlIGxldHRlcnMgb2Yg15fXmSBhZGQgdXAgdG8gMTg7IGdpZnRzIGNvbWUgaW4gbXVsdGlwbGVzIG9mIDE4LiddXV0sCiAyNDpbJ3RpbWUnLFtbJ1VuaXZlcnNhbCcsJ0EgZGF5JywnVHdlbnR5LWZvdXIgaG91cnMgbWFrZSBvbmUgZGF5LiddXV0sCiAxMDg6WydzYWNyZWQnLFtbJ0hpbmR1JywnUHJheWVyIGJlYWRzJywnQSBtYWxhIGhhcyAxMDggYmVhZHMuJ11dXSwKIDY2NjpbJ3RoZSBiZWFzdCcsW1snQ2hyaXN0aWFuJywnVGhlIGJlYXN0JywnUmV2ZWxhdGlvbiBnaXZlcyA2NjYgYXMgdGhlIG51bWJlciBvZiB0aGUgYmVhc3QuJ11dXSwKIDEwOlsnY29tbWFuZG1lbnRzJyxbWydKZXdpc2gnLCdUZW4gY29tbWFuZG1lbnRzJywnVGhlIHRlbiBzYXlpbmdzIGdpdmVuIGF0IFNpbmFpLiddLFsnSGluZHUnLCdUZW4gYXZhdGFycycsJ1Zpc2hudSBkZXNjZW5kcyB0byB0aGUgd29ybGQgaW4gdGVuIGZvcm1zLiddXV0KfTsKY29uc3QgUExVUkFMID0ge3BlcnNvbjoncGVvcGxlJyxtb3VzZTonbWljZScsa25pZmU6J2tuaXZlcycsc2hlbGY6J3NoZWx2ZXMnfTsKY29uc3Qgd29yZCA9IChsLCBuKSA9PiBuID09PSAxID8gbCA6IChQTFVSQUxbbF0gfHwgKC8oc3x4fGNofHNoKSQvLnRlc3QobCkgPyBsICsgJ2VzJyA6IGwgKyAncycpKTsKY29uc3QgU0lNID0gWwoge246Myx3OidjZWlsaW5nIGxpZ2h0cycsYjpbMjIsMyw1NiwxMF19LHtuOjIsdzonZXllcycsYjpbNDUsMzEsMTAsN119LHtuOjIsdzond2luZG93cycsYjpbNCwxOSwxOCwzMl19LAoge246MSx3Oidtb3V0aCcsYjpbNDYsNDAuNSw4LDVdfSx7bjo1LHc6J2ZpbmdlcnMnLGI6WzYwLDUzLDksMTVdfSx7bjoxLHc6J2Rvb3InLGI6WzgyLDI5LDEzLDU0XX0sCiB7bjo0LHc6J2NoYWlyIGxlZ3MnLGI6WzExLDQ3LDE1LDM2XX0se246OCx3Oid3aW5kb3cgcGFuZXMnLGI6WzYxLDE5LDE2LDI2XX0KXTsKY29uc3QgJCA9IGlkID0+IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKGlkKTsKY29uc3Qgc3QgPSAkKCdzdCcpLCBsYXllciA9ICQoJ2xheWVyJyksIHZpZCA9ICQoJ3ZpZCcpLCByb29tID0gJCgncm9vbScpLCBoaW50ID0gJCgnaGludCcpLCBzdGFnZUVsID0gJCgnc3RhZ2UnKTsKbGV0IHRpbWVycyA9IFtdLCB1c2luZ0NhbSA9IGZhbHNlLCBzdHJlYW0gPSBudWxsLCBodW1hbiA9IG51bGwsIHJ1bm5pbmcgPSBmYWxzZSwgcGhhc2UgPSAnaWRsZSc7CmxldCBpdGVtcyA9IG5ldyBNYXAoKSwgb3JkZXIgPSBbXSwgY2hvc2VuID0gbnVsbCwgY2kgPSAwLCByZXZlYWxUID0gbnVsbDsKY29uc3QgVCA9IChmLCBtcykgPT4gdGltZXJzLnB1c2goc2V0VGltZW91dChmLCBtcykpOwpjb25zdCBzaG93ID0gKGlkLCBvbikgPT4geyBjb25zdCBlID0gJChpZCk7IGUuc3R5bGUub3BhY2l0eSA9IG9uID8gMSA6IDA7IGUuc3R5bGUucG9pbnRlckV2ZW50cyA9IG9uID8gJ2F1dG8nIDogJ25vbmUnOyB9Owpjb25zdCBzZXRIaW50ID0gdCA9PiB7IGhpbnQuc3R5bGUub3BhY2l0eSA9IHQgPyAxIDogMDsgaWYgKHQpIGhpbnQudGV4dENvbnRlbnQgPSB0OyB9Owpjb25zdCBmZWVkID0gb24gPT4geyAodXNpbmdDYW0gPyB2aWQgOiByb29tKS5zdHlsZS5vcGFjaXR5ID0gb24gPyAxIDogMDsgfTsKCmZ1bmN0aW9uIG1ha2VFbChrZXkpIHsKICBjb25zdCBlID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7IGUuY2xhc3NOYW1lID0gJ2RldCc7CiAgZS5pbm5lckhUTUwgPSAnPGRpdiBjbGFzcz0iYm94Ij48L2Rpdj48ZGl2IGNsYXNzPSJsYWIiPjxzcGFuIGNsYXNzPSJsbiI+PC9zcGFuPiA8c3BhbiBjbGFzcz0ibHciPjwvc3Bhbj48L2Rpdj48YnV0dG9uIGNsYXNzPSJiaWciPjwvYnV0dG9uPic7CiAgbGF5ZXIuYXBwZW5kQ2hpbGQoZSk7IHJldHVybiBlOwp9CmZ1bmN0aW9uIHVwc2VydChrZXksIG4sIHcsIGIpIHsKICBsZXQgaXQgPSBpdGVtcy5nZXQoa2V5KTsKICBpZiAoIWl0KSB7IGl0ID0geyBlbDogbWFrZUVsKGtleSksIHNob3duOiBmYWxzZSB9OyBpdGVtcy5zZXQoa2V5LCBpdCk7IG9yZGVyLnB1c2goa2V5KTsgfQogIGl0Lm4gPSBuOyBpdC53ID0gdzsgaXQuYiA9IGI7IGl0LnNlZW4gPSBwZXJmb3JtYW5jZS5ub3coKTsKICBjb25zdCBlID0gaXQuZWw7CiAgZS5zdHlsZS5sZWZ0ID0gYlswXSArICclJzsgZS5zdHlsZS50b3AgPSBiWzFdICsgJyUnOyBlLnN0eWxlLndpZHRoID0gYlsyXSArICclJzsgZS5zdHlsZS5oZWlnaHQgPSBiWzNdICsgJyUnOwogIGUucXVlcnlTZWxlY3RvcignLmxuJykudGV4dENvbnRlbnQgPSBuOwogIGUucXVlcnlTZWxlY3RvcignLmx3JykudGV4dENvbnRlbnQgPSB3OwogIGUucXVlcnlTZWxlY3RvcignLmJpZycpLnRleHRDb250ZW50ID0gbjsKICBlLnF1ZXJ5U2VsZWN0b3IoJy5iaWcnKS5zZXRBdHRyaWJ1dGUoJ2FyaWEtbGFiZWwnLCAnTnVtYmVyICcgKyBuICsgJywgJyArIHcpOwp9CmZ1bmN0aW9uIHJldmVhbE5leHQoKSB7CiAgY29uc3QgayA9IG9yZGVyLmZpbmQoayA9PiAhaXRlbXMuZ2V0KGspLnNob3duKTsKICBpZiAoaykgeyBjb25zdCBpdCA9IGl0ZW1zLmdldChrKTsgaXQuc2hvd24gPSB0cnVlOyBpdC5lbC5jbGFzc0xpc3QuYWRkKCdvbicpOyB9Cn0KCi8vIG1hcCBhIGJveCBpbiB2aWRlbyBwaXhlbHMgdG8gJSBvZiB0aGUgc3RhZ2UgKG9iamVjdC1maXQ6IGNvdmVyLCBtaXJyb3JlZCkKZnVuY3Rpb24gdG9QY3QoeCwgeSwgdywgaCkgewogIGNvbnN0IGN3ID0gc3QuY2xpZW50V2lkdGgsIGNoID0gc3QuY2xpZW50SGVpZ2h0LCB2dyA9IHZpZC52aWRlb1dpZHRoLCB2aCA9IHZpZC52aWRlb0hlaWdodDsKICBjb25zdCBzID0gTWF0aC5tYXgoY3cgLyB2dywgY2ggLyB2aCksIG94ID0gKGN3IC0gdncgKiBzKSAvIDIsIG95ID0gKGNoIC0gdmggKiBzKSAvIDI7CiAgY29uc3QgcHggPSBveCArICh2dyAtIHggLSB3KSAqIHMsIHB5ID0gb3kgKyB5ICogczsKICByZXR1cm4gW3B4IC8gY3cgKiAxMDAsIHB5IC8gY2ggKiAxMDAsIHcgKiBzIC8gY3cgKiAxMDAsIGggKiBzIC8gY2ggKiAxMDBdOwp9CmNvbnN0IHB0c0JveCA9IChwdHMsIHBhZCkgPT4gewogIGxldCB4MCA9IDFlOSwgeTAgPSAxZTksIHgxID0gLTFlOSwgeTEgPSAtMWU5OwogIHB0cy5mb3JFYWNoKHAgPT4geyB4MCA9IE1hdGgubWluKHgwLCBwWzBdKTsgeTAgPSBNYXRoLm1pbih5MCwgcFsxXSk7IHgxID0gTWF0aC5tYXgoeDEsIHBbMF0pOyB5MSA9IE1hdGgubWF4KHkxLCBwWzFdKTsgfSk7CiAgcmV0dXJuIFt4MCAtIHBhZCwgeTAgLSBwYWQsIHgxIC0geDAgKyAyICogcGFkLCB5MSAtIHkwICsgMiAqIHBhZF07Cn07Cgphc3luYyBmdW5jdGlvbiBsb2FkSHVtYW4oKSB7CiAgaWYgKGh1bWFuKSByZXR1cm4gaHVtYW47CiAgc2V0SGludCgnTG9hZGluZyBkZXRlY3Rpb27igKYnKTsKICBjb25zdCBtb2QgPSBhd2FpdCBpbXBvcnQoJ2h0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9ucG0vQHZsYWRtYW5kaWMvaHVtYW5AJyArIEhWICsgJy9kaXN0L2h1bWFuLmVzbS5qcycpOwogIGNvbnN0IEh1bWFuID0gbW9kLmRlZmF1bHQgfHwgbW9kLkh1bWFuOwogIGh1bWFuID0gbmV3IEh1bWFuKHsKICAgIG1vZGVsQmFzZVBhdGg6ICdodHRwczovL2Nkbi5qc2RlbGl2ci5uZXQvbnBtL0B2bGFkbWFuZGljL2h1bWFuQCcgKyBIViArICcvbW9kZWxzLycsCiAgICBiYWNrZW5kOiAnd2ViZ2wnLCBkZWJ1ZzogZmFsc2UsIGNhY2hlU2Vuc2l0aXZpdHk6IDAsIGZpbHRlcjogeyBlbmFibGVkOiBmYWxzZSB9LAogICAgZmFjZTogeyBlbmFibGVkOiB0cnVlLCBkZXRlY3RvcjogeyBtYXhEZXRlY3RlZDogNCwgcm90YXRpb246IGZhbHNlIH0sIG1lc2g6IHsgZW5hYmxlZDogdHJ1ZSB9LCBpcmlzOiB7IGVuYWJsZWQ6IGZhbHNlIH0sCiAgICAgIGVtb3Rpb246IHsgZW5hYmxlZDogZmFsc2UgfSwgZGVzY3JpcHRpb246IHsgZW5hYmxlZDogZmFsc2UgfSwgYW50aXNwb29mOiB7IGVuYWJsZWQ6IGZhbHNlIH0sIGxpdmVuZXNzOiB7IGVuYWJsZWQ6IGZhbHNlIH0gfSwKICAgIGhhbmQ6IHsgZW5hYmxlZDogdHJ1ZSwgbWF4RGV0ZWN0ZWQ6IDIsIGxhbmRtYXJrczogdHJ1ZSB9LAogICAgb2JqZWN0OiB7IGVuYWJsZWQ6IHRydWUsIG1vZGVsUGF0aDogJ2NlbnRlcm5ldC5qc29uJywgbWluQ29uZmlkZW5jZTogMC4zNSwgbWF4RGV0ZWN0ZWQ6IDEyIH0sCiAgICBib2R5OiB7IGVuYWJsZWQ6IGZhbHNlIH0sIGdlc3R1cmU6IHsgZW5hYmxlZDogZmFsc2UgfSwgc2VnbWVudGF0aW9uOiB7IGVuYWJsZWQ6IGZhbHNlIH0KICB9KTsKICBhd2FpdCBodW1hbi5sb2FkKCk7IGF3YWl0IGh1bWFuLndhcm11cCgpOwogIHJldHVybiBodW1hbjsKfQoKLyogU2Vjb25kIGRldGVjdG9yOiBsb29rcyBmb3IgbmFtZWQgdGhpbmdzIHRoZSBmaXJzdCBvbmUgZG9lc24ndCBrbm93ICh3aW5kb3dzLCBsYW1wcywgZG9vcnPigKYpICovCmNvbnN0IE9WX0xBQkVMUyA9IFsnd2luZG93JywgJ2xhbXAnLCAnZG9vcicsICdjZWlsaW5nIGxpZ2h0JywgJ3BpY3R1cmUgZnJhbWUnLCAnc2hlbGYnLCAnbWlycm9yJywgJ2N1cnRhaW4nLCAncGlsbG93J107CmxldCBvdiA9IG51bGwsIG92UmF3ID0gbnVsbCwgb3ZSZWFkeSA9IGZhbHNlLCBvdkZhaWxlZCA9IGZhbHNlLCBvdlNlZW4gPSBmYWxzZSwgb3ZCdXN5ID0gZmFsc2U7CmNvbnN0IG92Q2FudmFzID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnY2FudmFzJyk7CmFzeW5jIGZ1bmN0aW9uIGxvYWRPVigpIHsKICB0cnkgewogICAgY29uc3QgdGYgPSBhd2FpdCBpbXBvcnQoJ2h0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9ucG0vQGh1Z2dpbmdmYWNlL3RyYW5zZm9ybWVyc0AzLjguMS9kaXN0L3RyYW5zZm9ybWVycy5taW4uanMnKTsKICAgIHRmLmVudi5hbGxvd0xvY2FsTW9kZWxzID0gZmFsc2U7CiAgICBvdlJhdyA9IHRmLlJhd0ltYWdlOwogICAgb3YgPSBhd2FpdCB0Zi5waXBlbGluZSgnemVyby1zaG90LW9iamVjdC1kZXRlY3Rpb24nLCAnWGVub3ZhL293bHZpdC1iYXNlLXBhdGNoMzInLCB7IGRldmljZTogbmF2aWdhdG9yLmdwdSA/ICd3ZWJncHUnIDogJ3dhc20nIH0pOwogICAgb3ZSZWFkeSA9IHRydWU7IGlmIChydW5uaW5nKSBvdkxvb3AoKTsKICB9IGNhdGNoIChlKSB7IG92RmFpbGVkID0gdHJ1ZTsgfQp9CmNvbnN0IGlvdSA9IChhLCBiKSA9PiB7CiAgY29uc3QgeDAgPSBNYXRoLm1heChhLnhtaW4sIGIueG1pbiksIHkwID0gTWF0aC5tYXgoYS55bWluLCBiLnltaW4pLCB4MSA9IE1hdGgubWluKGEueG1heCwgYi54bWF4KSwgeTEgPSBNYXRoLm1pbihhLnltYXgsIGIueW1heCk7CiAgY29uc3QgaSA9IE1hdGgubWF4KDAsIHgxIC0geDApICogTWF0aC5tYXgoMCwgeTEgLSB5MCk7CiAgY29uc3QgYXIgPSByID0+IChyLnhtYXggLSByLnhtaW4pICogKHIueW1heCAtIHIueW1pbik7CiAgcmV0dXJuIGkgLyAoYXIoYSkgKyBhcihiKSAtIGkgfHwgMSk7Cn07CmFzeW5jIGZ1bmN0aW9uIG92TG9vcCgpIHsKICBpZiAoIXJ1bm5pbmcgfHwgIW92UmVhZHkgfHwgb3ZCdXN5KSByZXR1cm47CiAgb3ZCdXN5ID0gdHJ1ZTsKICB0cnkgewogICAgY29uc3QgdyA9IDUxMiwgaCA9IE1hdGgucm91bmQoNTEyICogdmlkLnZpZGVvSGVpZ2h0IC8gdmlkLnZpZGVvV2lkdGgpOwogICAgb3ZDYW52YXMud2lkdGggPSB3OyBvdkNhbnZhcy5oZWlnaHQgPSBoOwogICAgb3ZDYW52YXMuZ2V0Q29udGV4dCgnMmQnKS5kcmF3SW1hZ2UodmlkLCAwLCAwLCB3LCBoKTsKICAgIGNvbnN0IG91dCA9IGF3YWl0IG92KG92UmF3LmZyb21DYW52YXMob3ZDYW52YXMpLCBPVl9MQUJFTFMsIHsgdGhyZXNob2xkOiAwLjEyIH0pOwogICAgY29uc3Qgc2MgPSB2aWQudmlkZW9XaWR0aCAvIHcsIGdyb3VwcyA9IHt9OwogICAgb3V0LnNvcnQoKGEsIGIpID0+IGIuc2NvcmUgLSBhLnNjb3JlKS5mb3JFYWNoKGQgPT4gewogICAgICBjb25zdCBnID0gKGdyb3Vwc1tkLmxhYmVsXSA9IGdyb3Vwc1tkLmxhYmVsXSB8fCBbXSk7CiAgICAgIGlmICghZy5zb21lKG8gPT4gaW91KG8uYm94LCBkLmJveCkgPiAwLjM1KSkgZy5wdXNoKGQpOwogICAgfSk7CiAgICBPYmplY3QuZW50cmllcyhncm91cHMpLmZvckVhY2goKFtsYWJlbCwgZHNdKSA9PiB7CiAgICAgIGNvbnN0IHB0cyA9IGRzLmZsYXRNYXAoZCA9PiBbW2QuYm94LnhtaW4gKiBzYywgZC5ib3gueW1pbiAqIHNjXSwgW2QuYm94LnhtYXggKiBzYywgZC5ib3gueW1heCAqIHNjXV0pOwogICAgICB1cHNlcnQoJ292OicgKyBsYWJlbCwgZHMubGVuZ3RoLCB3b3JkKGxhYmVsLCBkcy5sZW5ndGgpLCB0b1BjdCguLi5wdHNCb3gocHRzLCAwKSkpOwogICAgfSk7CiAgICBvdlNlZW4gPSB0cnVlOwogIH0gY2F0Y2ggKGUpIHsgLyogc2tpcCAqLyB9CiAgb3ZCdXN5ID0gZmFsc2U7CiAgaWYgKHJ1bm5pbmcpIHNldFRpbWVvdXQob3ZMb29wLCAyNTApOwp9Cgphc3luYyBmdW5jdGlvbiBkZXRlY3RMb29wKCkgewogIGlmICghcnVubmluZykgcmV0dXJuOwogIHRyeSB7CiAgICBjb25zdCByID0gYXdhaXQgaHVtYW4uZGV0ZWN0KHZpZCk7CiAgICBjb25zdCBub3cgPSBwZXJmb3JtYW5jZS5ub3coKTsKICAgIGNvbnN0IGZhY2VzID0gKHIuZmFjZSB8fCBbXSkuZmlsdGVyKGYgPT4gZi5tZXNoICYmIGYubWVzaC5sZW5ndGggPiAzMDApOwogICAgaWYgKGZhY2VzLmxlbmd0aCkgewogICAgICBjb25zdCBleWVzID0gW10sIG1vdXRocyA9IFtdOwogICAgICBmYWNlcy5mb3JFYWNoKGYgPT4geyBjb25zdCBtID0gZi5tZXNoOyBleWVzLnB1c2gobVszM10sIG1bMTMzXSwgbVszNjJdLCBtWzI2M10sIG1bMTU5XSwgbVszODZdKTsgbW91dGhzLnB1c2gobVs2MV0sIG1bMjkxXSwgbVsxM10sIG1bMTRdKTsgfSk7CiAgICAgIHVwc2VydCgnZXllcycsIGZhY2VzLmxlbmd0aCAqIDIsICdleWVzJywgdG9QY3QoLi4ucHRzQm94KGV5ZXMsIDgpKSk7CiAgICAgIHVwc2VydCgnbW91dGgnLCBmYWNlcy5sZW5ndGgsIGZhY2VzLmxlbmd0aCA9PT0gMSA/ICdtb3V0aCcgOiAnbW91dGhzJywgdG9QY3QoLi4ucHRzQm94KG1vdXRocywgOCkpKTsKICAgICAgaWYgKGZhY2VzLmxlbmd0aCA+IDEpIHVwc2VydCgnZmFjZXMnLCBmYWNlcy5sZW5ndGgsICdmYWNlcycsIHRvUGN0KC4uLnB0c0JveChmYWNlcy5mbGF0TWFwKGYgPT4gW1tmLmJveFswXSwgZi5ib3hbMV1dLCBbZi5ib3hbMF0gKyBmLmJveFsyXSwgZi5ib3hbMV0gKyBmLmJveFszXV1dKSwgNCkpKTsKICAgIH0KICAgIGNvbnN0IGhhbmRzID0gKHIuaGFuZCB8fCBbXSkuZmlsdGVyKGggPT4gaC5rZXlwb2ludHMgJiYgaC5rZXlwb2ludHMubGVuZ3RoID49IDIxKTsKICAgIGlmIChoYW5kcy5sZW5ndGgpIHsKICAgICAgY29uc3QgcHRzID0gaGFuZHMuZmxhdE1hcChoID0+IGgua2V5cG9pbnRzLm1hcChwID0+IFtwWzBdLCBwWzFdXSkpOwogICAgICB1cHNlcnQoJ2ZpbmdlcnMnLCBoYW5kcy5sZW5ndGggKiA1LCAnZmluZ2VycycsIHRvUGN0KC4uLnB0c0JveChwdHMsIDEwKSkpOwogICAgfQogICAgY29uc3QgZ3JvdXBzID0ge307CiAgICAoci5vYmplY3QgfHwgW10pLmZvckVhY2gobyA9PiB7IGlmIChvLmxhYmVsID09PSAncGVyc29uJykgcmV0dXJuOyAoZ3JvdXBzW28ubGFiZWxdID0gZ3JvdXBzW28ubGFiZWxdIHx8IFtdKS5wdXNoKG8uYm94KTsgfSk7CiAgICBPYmplY3QuZW50cmllcyhncm91cHMpLmZvckVhY2goKFtsYWJlbCwgYm94ZXNdKSA9PiB7CiAgICAgIGNvbnN0IHB0cyA9IGJveGVzLmZsYXRNYXAoYiA9PiBbW2JbMF0sIGJbMV1dLCBbYlswXSArIGJbMl0sIGJbMV0gKyBiWzNdXV0pOwogICAgICB1cHNlcnQoJ29iajonICsgbGFiZWwsIGJveGVzLmxlbmd0aCwgd29yZChsYWJlbCwgYm94ZXMubGVuZ3RoKSwgdG9QY3QoLi4ucHRzQm94KHB0cywgMCkpKTsKICAgIH0pOwogICAgaWYgKHBoYXNlID09PSAnY291bnQnKSB7CiAgICAgIGNvbnN0IHZpc2libGUgPSBbLi4uaXRlbXMudmFsdWVzKCldLmZpbHRlcihpdCA9PiBpdC5zaG93bikubGVuZ3RoOwogICAgICBpZiAob3ZSZWFkeSB8fCBvdkZhaWxlZCkgc2V0SGludCh2aXNpYmxlID8gJ0NvdW50aW5nIHdoYXQgaXMgaW4gZnJvbnQgb2YgeW914oCmJyA6ICdMb29raW5n4oCmJyk7CiAgICB9CiAgfSBjYXRjaCAoZSkgeyAvKiBza2lwIGEgZnJhbWUgKi8gfQogIGlmIChydW5uaW5nKSBzZXRUaW1lb3V0KGRldGVjdExvb3AsIDEyMCk7Cn0KCmZ1bmN0aW9uIHJlc2V0TGF5ZXIoKSB7IGxheWVyLmlubmVySFRNTCA9ICcnOyBpdGVtcyA9IG5ldyBNYXAoKTsgb3JkZXIgPSBbXTsgc3QuY2xhc3NMaXN0LnJlbW92ZSgnYWJzJywgJ3BpY2snKTsgbGF5ZXIuc3R5bGUudHJhbnNpdGlvbiA9ICcnOyBsYXllci5zdHlsZS5vcGFjaXR5ID0gMTsgfQoKYXN5bmMgZnVuY3Rpb24gc3RhcnRDYW1lcmEoKSB7CiAgJCgnaW50cm9FcnInKS50ZXh0Q29udGVudCA9ICcnOwogIHRyeSB7CiAgICAvKiBpbnNpZGUgdGhlIHNpdGUsIGJvcnJvdyB0aGUgc2l0ZSdzIG9uZSBjYW1lcmEgc3RyZWFtIHNvIHBlcm1pc3Npb24gaXMgYXNrZWQgb25seSBvbmNlICovCiAgICAvKiBhc2tlZCBoZXJlLCB3aGVyZSB0aGUgY2xpY2sgaGFwcGVuZWQsIHNvIHRoZSBicm93c2VyIHNob3dzIGl0cyBwcm9tcHQ7IHRoZW4gaGFuZGVkIHRvIHRoZSBzaXRlIHNvIGl0IG5ldmVyIGFza3MgYWdhaW4gKi8KICAgIGxldCBzaGFyZWQgPSBudWxsOyB0cnkgeyBzaGFyZWQgPSB3aW5kb3cucGFyZW50ICE9PSB3aW5kb3cgJiYgcGFyZW50Lm5uUGVla1N0cmVhbSA/IHBhcmVudC5ublBlZWtTdHJlYW0oKSA6IG51bGw7IH0gY2F0Y2ggKGUpIHt9CiAgICAvKiB0aGUgc2l0ZSBhc2tzIGZvciB0aGUgY2FtZXJhIGl0c2VsZiwgc28gdGhlIHN0cmVhbSBiZWxvbmdzIHRvIHRoZSBzaXRlIGFuZCBzdGF5cyBhbGl2ZSBhZnRlciB0aGlzIG9wZW5pbmcgY2xvc2VzICovCiAgICBpZiAoIXN0cmVhbSAmJiAhc2hhcmVkICYmIHdpbmRvdy5wYXJlbnQgIT09IHdpbmRvdykgeyB0cnkgeyBpZiAocGFyZW50Lm5uR2V0U3RyZWFtKSBzaGFyZWQgPSBhd2FpdCBwYXJlbnQubm5HZXRTdHJlYW0oKTsgfSBjYXRjaCAoZSkgeyBzaGFyZWQgPSBudWxsOyB9IH0KICAgIHN0cmVhbSA9IHN0cmVhbSB8fCBzaGFyZWQgfHwgYXdhaXQgbmF2aWdhdG9yLm1lZGlhRGV2aWNlcy5nZXRVc2VyTWVkaWEoeyB2aWRlbzogeyB3aWR0aDogMTkyMCwgaGVpZ2h0OiAxMDgwIH0sIGF1ZGlvOiBmYWxzZSB9KTsKICAgIHRyeSB7IGlmICh3aW5kb3cucGFyZW50ICE9PSB3aW5kb3cgJiYgcGFyZW50Lm5uU2V0U3RyZWFtKSBwYXJlbnQubm5TZXRTdHJlYW0oc3RyZWFtKTsgfSBjYXRjaCAoZSkge30KICB9IGNhdGNoIChlKSB7CiAgICAkKCdpbnRyb0VycicpLnRleHRDb250ZW50ID0gJ1RoZSBjYW1lcmEgaXMgYmxvY2tlZCBoZXJlLiBUcnkgdGhlIGRvd25sb2FkZWQgZmlsZSwgb3IgY29udGludWUgd2l0aG91dCBjYW1lcmEuJzsKICAgIHJldHVybjsKICB9CiAgdmlkLnNyY09iamVjdCA9IHN0cmVhbTsgYXdhaXQgdmlkLnBsYXkoKS5jYXRjaCgoKSA9PiB7fSk7CiAgdXNpbmdDYW0gPSB0cnVlOyBzaG93KCdpbnRybycsIGZhbHNlKTsgZmVlZCh0cnVlKTsKICBpZiAoIW92ICYmICFvdkZhaWxlZCkgbG9hZE9WKCk7CiAgdHJ5IHsgYXdhaXQgbG9hZEh1bWFuKCk7IH0gY2F0Y2ggKGUpIHsgc2V0SGludCgnRGV0ZWN0aW9uIGNvdWxkIG5vdCBsb2FkLiBTaG93aW5nIHRoZSBzYW1wbGUgcm9vbS4nKTsgdXNpbmdDYW0gPSBmYWxzZTsgdmlkLnN0eWxlLm9wYWNpdHkgPSAwOyByZXR1cm4gc3RhcnRTaW0oKTsgfQogIHN0YWdlMUxpdmUoKTsKfQpmdW5jdGlvbiBzdGFnZTFMaXZlKCkgewogIHBoYXNlID0gJ2NvdW50Jzsgc3RhZ2VFbC50ZXh0Q29udGVudCA9ICcwMSDigJQgRW5jb3VudGVyaW5nIHJlYWxpdHknOwogIHJlc2V0TGF5ZXIoKTsgcnVubmluZyA9IHRydWU7IGRldGVjdExvb3AoKTsgaWYgKG92UmVhZHkpIG92TG9vcCgpOwogIHJldmVhbFQgPSBzZXRJbnRlcnZhbChyZXZlYWxOZXh0LCA4MDApOwogIGNvbnN0IHQwID0gcGVyZm9ybWFuY2Uubm93KCk7CiAgY29uc3QgY2hlY2sgPSAoKSA9PiB7CiAgICBjb25zdCBzaG93biA9IFsuLi5pdGVtcy52YWx1ZXMoKV0uZmlsdGVyKGl0ID0+IGl0LnNob3duKS5sZW5ndGg7CiAgICBjb25zdCB3YWl0ZWQgPSBwZXJmb3JtYW5jZS5ub3coKSAtIHQwOwogICAgY29uc3Qgb3ZEb25lID0gb3ZTZWVuIHx8IG92RmFpbGVkIHx8IHdhaXRlZCA+IDQwMDAwOwogICAgaWYgKCFvdkRvbmUpIHsgc2V0SGludChvdlJlYWR5ID8gJ0NvdW50aW5nIHRoZSByb29t4oCmJyA6ICdMZWFybmluZyB0byBzZWUgd2luZG93cywgbGFtcHMgYW5kIGRvb3Jz4oCmJyk7IHJldHVybiBUKGNoZWNrLCAxMDAwKTsgfQogICAgaWYgKG92U2VlbiAmJiB3YWl0ZWQgPCAxNDAwMCkgcmV0dXJuIFQoY2hlY2ssIDEwMDApOwogICAgaWYgKHNob3duID49IDIpIHN0YWdlMigpOyBlbHNlIHsgc2V0SGludCgnTW92ZSBhIGxpdHRsZSwgc2hvdyB5b3VyIGhhbmRzIG9yIHRoZSByb29tIGFyb3VuZCB5b3UuJyk7IFQoc3RhZ2UyV2FpdCwgNjAwMCk7IH0KICB9OwogIFQoY2hlY2ssIDExMDAwKTsKfQpmdW5jdGlvbiBzdGFnZTJXYWl0KCkgeyBpZiAoWy4uLml0ZW1zLnZhbHVlcygpXS5maWx0ZXIoaXQgPT4gaXQuc2hvd24pLmxlbmd0aCA+PSAxKSBzdGFnZTIoKTsgZWxzZSBUKHN0YWdlMldhaXQsIDMwMDApOyB9CgpmdW5jdGlvbiBzdGFydFNpbSgpIHsKICB1c2luZ0NhbSA9IGZhbHNlOyBzaG93KCdpbnRybycsIGZhbHNlKTsgZmVlZCh0cnVlKTsgcGhhc2UgPSAnY291bnQnOwogIHN0YWdlRWwudGV4dENvbnRlbnQgPSAnMDEg4oCUIEVuY291bnRlcmluZyByZWFsaXR5JzsgcmVzZXRMYXllcigpOyBzZXRIaW50KCdDb3VudGluZyB3aGF0IGlzIGluIGZyb250IG9mIHlvdeKApicpOwogIFNJTS5mb3JFYWNoKChkLCBpKSA9PiB7IHVwc2VydCgnc2ltJyArIGksIGQubiwgZC53LCBkLmIpOyBUKHJldmVhbE5leHQsIDEyMDAgKyBpICogOTAwKTsgfSk7CiAgVChzdGFnZTIsIDEyMDAgKyBTSU0ubGVuZ3RoICogOTAwICsgMTgwMCk7Cn0KCi8qIHdoZXJlIGVhY2ggY291bnQgd2FzIGZvdW5kLCBpbiAlIG9mIHRoZSBzY3JlZW4sIHNvIHRoZSBzaXRlIGNhbiBwb2ludCBiYWNrIHRvIGl0IG92ZXIgdGhlIGxpdmUgY2FtZXJhICovCmZ1bmN0aW9uIHNuYXBQaG90bygpIHsKICByZXR1cm4geyBtYXJrczogWy4uLml0ZW1zLnZhbHVlcygpXS5maWx0ZXIoaXQgPT4gaXQuc2hvd24pLm1hcChpdCA9PiAoeyBuOiBpdC5uLCB3OiBpdC53LCBiOiBpdC5iLm1hcCh2ID0+ICt2LnRvRml4ZWQoMikpIH0pKSB9Owp9CmZ1bmN0aW9uIHN0YWdlMigpIHsKICBydW5uaW5nID0gZmFsc2U7IGNsZWFySW50ZXJ2YWwocmV2ZWFsVCk7IHBoYXNlID0gJ2Fic3RyYWN0JzsKICBpZiAod2luZG93LnBhcmVudCAhPT0gd2luZG93KSB7IHRyeSB7IHBhcmVudC5wb3N0TWVzc2FnZSh7IG5uUGhvdG86IHNuYXBQaG90bygpIH0sICcqJyk7IH0gY2F0Y2ggKGUpIHt9IH0KICBzdGFnZUVsLnRleHRDb250ZW50ID0gJzAyIOKAlCBSZXZlYWxpbmcgdGhlIGhpZGRlbic7IHNldEhpbnQoJycpOyBmZWVkKGZhbHNlKTsKICBpdGVtcy5mb3JFYWNoKChpdCwgaykgPT4geyBpZiAoIWl0LnNob3duKSB7IGl0LmVsLnJlbW92ZSgpOyBpdGVtcy5kZWxldGUoayk7IH0gfSk7CiAgLyogZWFjaCBudW1iZXIgc3RheXMgb25jZToga2VlcCBpdHMgbGFyZ2VzdCBzaWdodGluZywgbGV0IHRoZSByZXBlYXRzIGZhZGUgd2l0aCB0aGUgY2FtZXJhICovCiAgY29uc3Qga2VlcCA9IG5ldyBNYXAoKTsKICBpdGVtcy5mb3JFYWNoKChpdCwgaykgPT4geyBjb25zdCBhID0gaXQuYlsyXSAqIGl0LmJbM10sIGMgPSBrZWVwLmdldChpdC5uKTsgaWYgKCFjIHx8IGEgPiBjLmEpIGtlZXAuc2V0KGl0Lm4sIHsgaywgYSB9KTsgfSk7CiAgUk9PTSA9IHt9OwogIGl0ZW1zLmZvckVhY2goKGl0LCBrKSA9PiB7IChST09NW2l0Lm5dID0gUk9PTVtpdC5uXSB8fCBbXSkucHVzaChpdC53KTsgfSk7CiAgaXRlbXMuZm9yRWFjaCgoaXQsIGspID0+IHsgaWYgKGtlZXAuZ2V0KGl0Lm4pLmsgIT09IGspIHsgY29uc3QgZWwgPSBpdC5lbDsgZWwuc3R5bGUudHJhbnNpdGlvbiA9ICdvcGFjaXR5IC45cyBlYXNlJzsgZWwuc3R5bGUub3BhY2l0eSA9IDA7IFQoKCkgPT4gZWwucmVtb3ZlKCksIDEwMDApOyBpdGVtcy5kZWxldGUoayk7IH0gfSk7CiAgaWYgKHdpbmRvdy5wYXJlbnQgIT09IHdpbmRvdykgcGFyZW50LnBvc3RNZXNzYWdlKHsgbm5Sb29tOiBST09NIH0sICcqJyk7CiAgVCgoKSA9PiB7CiAgICBzdC5jbGFzc0xpc3QuYWRkKCdhYnMnKTsKICAgIGl0ZW1zLmZvckVhY2goaXQgPT4gewogICAgICBjb25zdCBhcmVhID0gaXQuYlsyXSAqIGl0LmJbM107CiAgICAgIGl0LmVsLnF1ZXJ5U2VsZWN0b3IoJy5iaWcnKS5zdHlsZS5mb250U2l6ZSA9IE1hdGgubWF4KDMwLCBNYXRoLm1pbigxNTAsIE1hdGguc3FydChhcmVhKSAqIDkpKSArICdweCc7CiAgICB9KTsKICB9LCA5MDApOwogIC8qIGluc2lkZSB0aGUgc2l0ZTogb25jZSBvbmx5IHRoZSBudW1iZXJzIHJlbWFpbiwgaGFuZCBvdmVyIHRvIHRoZSBob21lIHNjcmVlbiAoSW4geW91ciByb29tLCBvdmVyIHRoZSBjYW1lcmEpICovCiAgaWYgKHdpbmRvdy5wYXJlbnQgIT09IHdpbmRvdykgVCgoKSA9PiBwYXJlbnQucG9zdE1lc3NhZ2UoeyBubkdvOiAnI3NjYWxlJyB9LCAnKicpLCAzNDAwKTsKICBlbHNlIFQob3JnYW5pemVTY2FsZSwgMzYwMCk7Cn0KCi8qIDAzIOKAlCB0aGUgY291bnRlZCBudW1iZXJzIHRha2UgdGhlaXIgcGxhY2UgaW4gdGhlIGNvbGxlY3Rpb24sIGluIGFzY2VuZGluZyBvcmRlciAqLwpjb25zdCBCQVNFID0gWzAsMSwyLDMsNCw1LDYsNyw4LDksMTAsMTEsMTIsMTMsMTcsMTgsMjEsMjQsNDAsNDIsNjcsOTksMTAxLDEwOCwzNjUsNjY2XTsKY29uc3QgTEFORVMgPSBbMTcwLCA2NDAsIDExMTAsIDE1MjBdOwpjb25zdCBQQVRURVJOID0gWzAsMiwxLDMsMCwyLDMsMSwwLDMsMSwyLDAsMiwxLDMsMiwwLDMsMSwwLDIsMSwzLDAsMl07CmNvbnN0IFNJWkVTID0gWzE1MCw5NiwyMjAsMTIwLDE3MCw4OCwyNTAsMTMwLDIwMCwxMDQsMTYwLDkyLDIxMCwxNDAsMTEwLDE4MCw5NiwxNTAsMTIwLDE5MCwxMDAsMTQwLDE3MCwxMzAsMTYwLDIyMF07CmNvbnN0IFNPRlQgPSB7IDI6IDcsIDE3OiA2LCA0MjogNCwgMTAxOiA3IH07CmxldCBzbG90cyA9IG5ldyBNYXAoKSwgUk9PTSA9IHt9OwpmdW5jdGlvbiBvcmdhbml6ZSgpIHsKICBwaGFzZSA9ICdjb2xsZWN0aW9uJzsKICBzdGFnZUVsLnRleHRDb250ZW50ID0gJzAzIOKAlCBUaGUgY29sbGVjdGlvbic7CiAgY29uc3QgY291bnRlZCA9IG5ldyBTZXQoWy4uLml0ZW1zLnZhbHVlcygpXS5tYXAoaXQgPT4gaXQubikpOwogIGNvbnN0IG51bXMgPSBbLi4ubmV3IFNldChCQVNFLmNvbmNhdChbLi4uY291bnRlZF0pKV0uc29ydCgoYSwgYikgPT4gYSAtIGIpOwogIGNvbnN0IFcgPSBzdC5jbGllbnRXaWR0aCwgayA9IFcgLyAxOTIwOwogIGxldCB5ID0gMTUwICogazsKICBzbG90cyA9IG5ldyBNYXAoKTsKICBudW1zLmZvckVhY2goKG4sIGkpID0+IHsKICAgIGNvbnN0IHNpemUgPSBTSVpFU1tpICUgU0laRVMubGVuZ3RoXSAqIGsgKiAxLjE7CiAgICBjb25zdCB0dyA9IFN0cmluZyhuKS5sZW5ndGggKiBzaXplICogMC42OwogICAgbGV0IHggPSBMQU5FU1tQQVRURVJOW2kgJSBQQVRURVJOLmxlbmd0aF1dICogayArICgoKGkgKiAzNykgJSA2MCkgLSAzMCkgKiBrOwogICAgeCA9IE1hdGgubWF4KDcwICogaywgTWF0aC5taW4oeCwgVyAtIDkwICogayAtIHR3KSk7CiAgICBzbG90cy5zZXQobiwgeyBpLCB4LCB5LCBzaXplLCB0dywgbGVmdDogUEFUVEVSTltpICUgUEFUVEVSTi5sZW5ndGhdID09PSAzIHx8IGkgJSAzID09PSAwIH0pOwogICAgeSArPSBzaXplICogMC41NSArICg2MCArICgoaSAqIDUzKSAlIDcwKSkgKiBrOwogIH0pOwogIGNvbnN0IEggPSBNYXRoLnJvdW5kKHkgKyAyNjAgKiBrKTsKCiAgLy8gMS4gbWVhc3VyZSB3aGVyZSBlYWNoIGNvdW50ZWQgbnVtYmVyIGlzIG5vdywgYmVmb3JlIGFueXRoaW5nIG1vdmVzCiAgY29uc3QgTDAgPSBsYXllci5nZXRCb3VuZGluZ0NsaWVudFJlY3QoKTsKICBjb25zdCBzdGFydCA9IG5ldyBNYXAoKTsKICBpdGVtcy5mb3JFYWNoKChpdCwga2V5KSA9PiB7CiAgICBjb25zdCBiID0gaXQuZWwucXVlcnlTZWxlY3RvcignLmJpZycpLCByID0gYi5nZXRCb3VuZGluZ0NsaWVudFJlY3QoKTsKICAgIHN0YXJ0LnNldChrZXksIHsgY3g6IHIubGVmdCArIHIud2lkdGggLyAyIC0gTDAubGVmdCwgY3k6IHIudG9wICsgci5oZWlnaHQgLyAyIC0gTDAudG9wLCBmczogcGFyc2VGbG9hdChnZXRDb21wdXRlZFN0eWxlKGIpLmZvbnRTaXplKSB8fCA0MCB9KTsKICB9KTsKICAvLyAyLiBsZXQgdGhlIHBhZ2UgZ3JvdyBzbG93bHkgdW5kZXJuZWF0aAogIHN0LnN0eWxlLnRyYW5zaXRpb24gPSAnaGVpZ2h0IDIuNHMgY3ViaWMtYmV6aWVyKC42NSwwLC4yNSwxKSc7CiAgc3Quc3R5bGUuaGVpZ2h0ID0gc3QuY2xpZW50SGVpZ2h0ICsgJ3B4Jzsgc3Quc3R5bGUuYXNwZWN0UmF0aW8gPSAnYXV0byc7CiAgbGF5ZXIuc3R5bGUuaGVpZ2h0ID0gSCArICdweCc7CiAgcmVxdWVzdEFuaW1hdGlvbkZyYW1lKCgpID0+IHsgc3Quc3R5bGUuaGVpZ2h0ID0gSCArICdweCc7IH0pOwoKICAvLyAzLiBjb3VudGVkIG51bWJlcnMgZ2xpZGUgZnJvbSB3aGVyZSB0aGV5IHdlcmUgZm91bmQgdG8gdGhlaXIgcGxhY2UgKEZMSVA6IGp1bXAgdG8gdGhlIGVuZCwgdGhlbiBhbmltYXRlIGJhY2sgZnJvbSB0aGUgc3RhcnQpCiAgbGV0IG4wID0gMDsKICBpdGVtcy5mb3JFYWNoKChpdCwga2V5KSA9PiB7CiAgICBjb25zdCBzbCA9IHNsb3RzLmdldChpdC5uKSwgZSA9IGl0LmVsLCBiID0gZS5xdWVyeVNlbGVjdG9yKCcuYmlnJyksIHMwID0gc3RhcnQuZ2V0KGtleSk7CiAgICBjb25zdCBib3ggPSBNYXRoLm1heChzbC50dywgc2wuc2l6ZSkgKiAxLjM7CiAgICBjb25zdCBsZWZ0ID0gc2wueCArIHNsLnR3IC8gMiAtIGJveCAvIDIsIHRvcCA9IHNsLnkgKyBzbC5zaXplICogMC42IC0gYm94IC8gMjsKICAgIGUuc3R5bGUudHJhbnNpdGlvbiA9ICdub25lJzsgYi5zdHlsZS50cmFuc2l0aW9uID0gJ25vbmUnOwogICAgZS5zdHlsZS5sZWZ0ID0gbGVmdCArICdweCc7IGUuc3R5bGUudG9wID0gdG9wICsgJ3B4JzsgZS5zdHlsZS53aWR0aCA9IGJveCArICdweCc7IGUuc3R5bGUuaGVpZ2h0ID0gYm94ICsgJ3B4JzsKICAgIGIuc3R5bGUuZm9udFNpemUgPSBzbC5zaXplICsgJ3B4JzsgYi5zdHlsZS5maWx0ZXIgPSAnbm9uZSc7IGIuc3R5bGUub3BhY2l0eSA9IDE7CiAgICBjb25zdCBkeCA9IHMwLmN4IC0gKGxlZnQgKyBib3ggLyAyKSwgZHkgPSBzMC5jeSAtICh0b3AgKyBib3ggLyAyKSwgc2MgPSBzMC5mcyAvIHNsLnNpemU7CiAgICBlLnN0eWxlLnRyYW5zZm9ybU9yaWdpbiA9ICc1MCUgNTAlJzsKICAgIGUuc3R5bGUudHJhbnNmb3JtID0gJ3RyYW5zbGF0ZSgnICsgZHggKyAncHgsJyArIGR5ICsgJ3B4KSBzY2FsZSgnICsgc2MgKyAnKSc7CiAgICBlLm9mZnNldFdpZHRoOwogICAgY29uc3QgZGVsYXkgPSAxNTAgKyBuMCsrICogMTQwOwogICAgZS5zdHlsZS50cmFuc2l0aW9uID0gJ3RyYW5zZm9ybSAyLjRzIGN1YmljLWJlemllciguNjUsMCwuMjUsMSkgJyArIGRlbGF5ICsgJ21zJzsKICAgIGUuc3R5bGUudHJhbnNmb3JtID0gJ25vbmUnOwogICAgYi5vbmNsaWNrID0gKCkgPT4gb3Blbk51bWJlcihpdC5uKTsKICAgIGUuZGF0YXNldC5jb3VudGVkID0gJzEnOwogIH0pOwoKICAvLyA0LiB0aGUgcmVzdCBvZiB0aGUgZ3VpZGUgc3VyZmFjZXMgYXJvdW5kIHRoZW0sIG91dCBvZiBmb2N1cwogIG51bXMuZm9yRWFjaChuID0+IHsKICAgIGNvbnN0IHNsID0gc2xvdHMuZ2V0KG4pOwogICAgY29uc3QgaXNDb3VudGVkID0gY291bnRlZC5oYXMobik7CiAgICBpZiAoIWlzQ291bnRlZCkgewogICAgICBjb25zdCBlID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7IGUuY2xhc3NOYW1lID0gJ2RldCc7CiAgICAgIGNvbnN0IGJveCA9IE1hdGgubWF4KHNsLnR3LCBzbC5zaXplKSAqIDEuMzsKICAgICAgZS5zdHlsZS5sZWZ0ID0gKHNsLnggKyBzbC50dyAvIDIgLSBib3ggLyAyKSArICdweCc7IGUuc3R5bGUudG9wID0gKHNsLnkgKyBzbC5zaXplICogMC42IC0gYm94IC8gMikgKyAncHgnOwogICAgICBlLnN0eWxlLndpZHRoID0gYm94ICsgJ3B4JzsgZS5zdHlsZS5oZWlnaHQgPSBib3ggKyAncHgnOwogICAgICBlLmlubmVySFRNTCA9ICc8YnV0dG9uIGNsYXNzPSJiaWcgcmVzdCI+PC9idXR0b24+JzsKICAgICAgY29uc3QgYiA9IGUucXVlcnlTZWxlY3RvcignLmJpZycpOwogICAgICBiLnRleHRDb250ZW50ID0gbjsgYi5zZXRBdHRyaWJ1dGUoJ2FyaWEtbGFiZWwnLCAnTnVtYmVyICcgKyBuICsgJywgbm90IGZvdW5kIGluIHlvdXIgcm9vbScpOwogICAgICBiLnN0eWxlLmZvbnRTaXplID0gc2wuc2l6ZSArICdweCc7IGIuc3R5bGUub3BhY2l0eSA9IDA7IGIuc3R5bGUuZmlsdGVyID0gJ2JsdXIoMThweCknOwogICAgICBiLnN0eWxlLnRyYW5zaXRpb24gPSAnb3BhY2l0eSAyLjJzIGVhc2UsIGZpbHRlciAyLjJzIGVhc2UnOwogICAgICBiLm9uY2xpY2sgPSAoKSA9PiBvcGVuTnVtYmVyKG4pOwogICAgICBiLm9ubW91c2VlbnRlciA9ICgpID0+IHsgYi5zdHlsZS50cmFuc2l0aW9uID0gJ29wYWNpdHkgLjRzIGVhc2UsIGZpbHRlciAuNHMgZWFzZSc7IGIuc3R5bGUuZmlsdGVyID0gJ2JsdXIoMHB4KSc7IGIuc3R5bGUub3BhY2l0eSA9IDE7IH07CiAgICAgIGIub25tb3VzZWxlYXZlID0gKCkgPT4geyBiLnN0eWxlLmZpbHRlciA9ICdibHVyKDZweCknOyBiLnN0eWxlLm9wYWNpdHkgPSAwLjQ7IH07CiAgICAgIGxheWVyLmFwcGVuZENoaWxkKGUpOwogICAgICBUKCgpID0+IHsgYi5zdHlsZS5vcGFjaXR5ID0gMC40OyBiLnN0eWxlLmZpbHRlciA9ICdibHVyKDZweCknOyB9LCAxNDAwICsgc2wuaSAqIDcwKTsKICAgIH0KICAgIGNvbnN0IGlkeCA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpOyBpZHguY2xhc3NOYW1lID0gJ2lkeCc7CiAgICBpZHgudGV4dENvbnRlbnQgPSAnKCcgKyBTdHJpbmcoc2wuaSArIDEpLnBhZFN0YXJ0KDIsICcwJykgKyAnKSc7CiAgICBpZHguc3R5bGUudG9wID0gKHNsLnkgLSA0ICogaykgKyAncHgnOwogICAgaWYgKHNsLmxlZnQpIGlkeC5zdHlsZS5sZWZ0ID0gTWF0aC5tYXgoNCwgc2wueCAtIDQ0KSArICdweCc7IGVsc2UgaWR4LnN0eWxlLmxlZnQgPSAoc2wueCArIHNsLnR3ICsgNikgKyAncHgnOwogICAgaWYgKCFpc0NvdW50ZWQpIGlkeC5zdHlsZS5maWx0ZXIgPSAnYmx1cigxLjVweCknOwogICAgbGF5ZXIuYXBwZW5kQ2hpbGQoaWR4KTsKICAgIFQoKCkgPT4geyBpZHguc3R5bGUub3BhY2l0eSA9IGlzQ291bnRlZCA/IDEgOiAwLjQ7IH0sIChpc0NvdW50ZWQgPyAyNjAwIDogMjIwMCkgKyBzbC5pICogNTApOwogIH0pOwogIHN0LmNsYXNzTGlzdC5hZGQoJ3BpY2snKTsKfQoKLyogMDMg4oCUIHRoZSBjb3VudGVkIG51bWJlcnMgZmFsbCBpbnRvIHBsYWNlIG9uIHRoZSBTY2FsZSAo4oCcSW4geW91ciByb29t4oCdKSAqLwpjb25zdCBTQ19OVU1TID0gWzAsMSwyLDMsNCw1LDYsNyw4LDksMTAsMTEsMTIsMTMsMTcsMTgsMjEsMjQsNDAsNDIsNjcsOTksMTAxLDEwOCwzNjUsNjY2XTsKZnVuY3Rpb24gb3JnYW5pemVTY2FsZSgpIHsKICBwaGFzZSA9ICdjb2xsZWN0aW9uJzsKICBzdGFnZUVsLnRleHRDb250ZW50ID0gJzAzIOKAlCBUaGUgc2NhbGUgwrcgSW4geW91ciByb29tJzsKICBjb25zdCBXID0gc3QuY2xpZW50V2lkdGgsIEggPSBzdC5jbGllbnRIZWlnaHQsIGt4ID0gVyAvIDE5MjAsIGt5ID0gSCAvIDEwODAsIGtmID0gTWF0aC5taW4oa3gsIGt5KTsKICBjb25zdCBwb3MgPSBuID0+ICgxMTUuNSArIE1hdGgubG9nMTAobiArIDEpIC8gTWF0aC5sb2cxMCg2NjcpICogMTY5MCkgKiBreDsKICBjb25zdCBCQVNFID0gMTAwMCAqIGt5OwogIGNvbnN0IGNvdW50ZWQgPSBbLi4ubmV3IFNldChbLi4uaXRlbXMudmFsdWVzKCldLm1hcChpdCA9PiBpdC5uKSldLnNvcnQoKGEsIGIpID0+IGEgLSBiKTsKICBjb25zdCBudW1zID0gWy4uLm5ldyBTZXQoU0NfTlVNUy5jb25jYXQoY291bnRlZCkpXS5zb3J0KChhLCBiKSA9PiBhIC0gYik7CiAgY29uc3QgZm91bmQgPSBuID0+IGNvdW50ZWQuaW5jbHVkZXMobik7CiAgbGV0IHNlbCA9IGNvdW50ZWRbY291bnRlZC5sZW5ndGggLSAxXTsKICBjb25zdCBoT2YgPSBuID0+IChuID09PSBzZWwgPyAxNzAgOiBmb3VuZChuKSA/IDEyNSA6IDgwKSAqIGt5OwogIGNvbnN0IGxhYkZzID0gMTggKiBrZjsKCiAgLy8gd2hlcmUgZWFjaCBjb3VudGVkIG51bWJlciBpcyByaWdodCBub3cgKEZMSVAgc3RhcnQpCiAgY29uc3QgTDAgPSBsYXllci5nZXRCb3VuZGluZ0NsaWVudFJlY3QoKSwgc3RhcnRzID0gbmV3IE1hcCgpOwogIGl0ZW1zLmZvckVhY2goaXQgPT4gewogICAgY29uc3QgYiA9IGl0LmVsLnF1ZXJ5U2VsZWN0b3IoJy5iaWcnKSwgciA9IGIuZ2V0Qm91bmRpbmdDbGllbnRSZWN0KCk7CiAgICBpZiAoIXN0YXJ0cy5oYXMoaXQubikpIHN0YXJ0cy5zZXQoaXQubiwgW10pOwogICAgc3RhcnRzLmdldChpdC5uKS5wdXNoKHsgY3g6IHIubGVmdCArIHIud2lkdGggLyAyIC0gTDAubGVmdCwgY3k6IHIudG9wICsgci5oZWlnaHQgLyAyIC0gTDAudG9wLCBmczogcGFyc2VGbG9hdChnZXRDb21wdXRlZFN0eWxlKGIpLmZvbnRTaXplKSB8fCA0MCwgZWw6IGl0LmVsIH0pOwogIH0pOwoKICAvLyB0aWNrcwogIGNvbnN0IHRpY2tzID0gbmV3IE1hcCgpLCBsYWJzID0gbmV3IE1hcCgpOwogIG51bXMuZm9yRWFjaCgobiwgaSkgPT4gewogICAgY29uc3QgdCA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpOyB0LmNsYXNzTmFtZSA9ICdzYyBzYy10aWNrJzsKICAgIGNvbnN0IGggPSBoT2Yobik7CiAgICB0LnN0eWxlLmxlZnQgPSAocG9zKG4pIC0gMS41KSArICdweCc7IHQuc3R5bGUudG9wID0gKEJBU0UgLSBoKSArICdweCc7IHQuc3R5bGUuaGVpZ2h0ID0gaCArICdweCc7CiAgICB0LnN0eWxlLmJhY2tncm91bmQgPSBmb3VuZChuKSA/ICcjMTExJyA6ICcjQkRCREJCJzsKICAgIGlmICghZm91bmQobikpIHQuc3R5bGUuZmlsdGVyID0gJ2JsdXIoMS42cHgpJzsKICAgIGxheWVyLmFwcGVuZENoaWxkKHQpOyB0aWNrcy5zZXQobiwgdCk7CiAgICBjb25zdCBkID0gZm91bmQobikgPyAxNTAwICsgY291bnRlZC5pbmRleE9mKG4pICogMTYwIDogOTAwICsgaSAqIDQ1OwogICAgdC5zdHlsZS50cmFuc2l0aW9uRGVsYXkgPSBkICsgJ21zJzsKICAgIHJlcXVlc3RBbmltYXRpb25GcmFtZSgoKSA9PiByZXF1ZXN0QW5pbWF0aW9uRnJhbWUoKCkgPT4geyB0LnN0eWxlLnRyYW5zZm9ybSA9ICdzY2FsZVkoMSknOyB9KSk7CiAgICBUKCgpID0+IHsgdC5zdHlsZS50cmFuc2l0aW9uRGVsYXkgPSAnMG1zJzsgfSwgZCArIDEyMDApOwogIH0pOwoKICAvLyBjb3VudGVkIG51bWJlcnMgZ2xpZGUgZnJvbSB3aGVyZSB0aGV5IHdlcmUgZm91bmQgZG93biB0byB0aGVpciBsYWJlbCBvbiB0aGUgc2NhbGUKICBsZXQgayA9IDA7CiAgY291bnRlZC5mb3JFYWNoKG4gPT4gewogICAgY29uc3QgbGFiID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7IGxhYi5jbGFzc05hbWUgPSAnc2Mgc2MtbGFiJzsKICAgIGxhYi50ZXh0Q29udGVudCA9IG47IGxhYi5zdHlsZS5mb250U2l6ZSA9IGxhYkZzICsgJ3B4JzsKICAgIGlmIChuID09PSBzZWwpIGxhYi5zdHlsZS5mb250V2VpZ2h0ID0gNzAwOwogICAgbGF5ZXIuYXBwZW5kQ2hpbGQobGFiKTsKICAgIGNvbnN0IGx3ID0gbGFiLm9mZnNldFdpZHRoLCBsaCA9IGxhYi5vZmZzZXRIZWlnaHQ7CiAgICBjb25zdCB0eCA9IHBvcyhuKSAtIGx3IC8gMiwgdHkgPSBCQVNFIC0gaE9mKG4pIC0gMTIgKiBreSAtIGxoOwogICAgbGFiLnN0eWxlLmxlZnQgPSB0eCArICdweCc7IGxhYi5zdHlsZS50b3AgPSB0eSArICdweCc7CiAgICBsYWJzLnNldChuLCBsYWIpOwogICAgY29uc3Qgc3MgPSBzdGFydHMuZ2V0KG4pOwogICAgY29uc3QgczAgPSBzc1swXTsKICAgIHNzLnNsaWNlKDEpLmZvckVhY2gobyA9PiB7IG8uZWwuc3R5bGUudHJhbnNpdGlvbiA9ICdvcGFjaXR5IDEuMnMgZWFzZSc7IG8uZWwuc3R5bGUub3BhY2l0eSA9IDA7IH0pOwogICAgczAuZWwuc3R5bGUudHJhbnNpdGlvbiA9ICdvcGFjaXR5IC4ycyc7IHMwLmVsLnN0eWxlLm9wYWNpdHkgPSAwOwogICAgY29uc3QgZHggPSBzMC5jeCAtICh0eCArIGx3IC8gMiksIGR5ID0gczAuY3kgLSAodHkgKyBsaCAvIDIpLCBzYyA9IHMwLmZzIC8gbGFiRnM7CiAgICBsYWIuc3R5bGUudHJhbnNmb3JtID0gJ3RyYW5zbGF0ZSgnICsgZHggKyAncHgsJyArIGR5ICsgJ3B4KSBzY2FsZSgnICsgc2MgKyAnKSc7CiAgICBsYWIub2Zmc2V0V2lkdGg7CiAgICBsYWIuc3R5bGUudHJhbnNpdGlvbiA9ICd0cmFuc2Zvcm0gMi40cyBjdWJpYy1iZXppZXIoLjY1LDAsLjI1LDEpICcgKyAoaysrICogMTQwKSArICdtcywgdG9wIC40NXMgY3ViaWMtYmV6aWVyKC42NSwwLC4yNSwxKSc7CiAgICBsYWIuc3R5bGUudHJhbnNmb3JtID0gJ25vbmUnOwogIH0pOwogIFQoKCkgPT4gaXRlbXMuZm9yRWFjaChpdCA9PiBpdC5lbC5yZW1vdmUoKSksIDI2MDApOwoKICAvLyBlbmRzIDAgLyA2NjYKICBbWzAsICcwJ10sIFs2NjYsICc2NjYnXV0uZm9yRWFjaCgoW24sIHR4dF0pID0+IHsKICAgIGNvbnN0IGUgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdkaXYnKTsgZS5jbGFzc05hbWUgPSAnc2Mgc2MtdWknOyBlLnRleHRDb250ZW50ID0gdHh0OwogICAgZS5zdHlsZS5mb250U2l6ZSA9IDIwICoga2YgKyAncHgnOyBlLnN0eWxlLmNvbG9yID0gJyM1NTUnOyBsYXllci5hcHBlbmRDaGlsZChlKTsKICAgIGUuc3R5bGUubGVmdCA9IChwb3MobikgLSBlLm9mZnNldFdpZHRoIC8gMikgKyAncHgnOyBlLnN0eWxlLnRvcCA9ICgxMDIyICoga3kpICsgJ3B4JzsKICAgIFQoKCkgPT4geyBlLnN0eWxlLm9wYWNpdHkgPSAxOyB9LCAyNDAwKTsKICB9KTsKCiAgLy8gbWVudXMKICBjb25zdCBtayA9IChodG1sLCBjc3MpID0+IHsgY29uc3QgZSA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpOyBlLmNsYXNzTmFtZSA9ICdzYyBzYy11aSc7IGUuaW5uZXJIVE1MID0gaHRtbDsgT2JqZWN0LmFzc2lnbihlLnN0eWxlLCBjc3MpOyBsYXllci5hcHBlbmRDaGlsZChlKTsgVCgoKSA9PiB7IGUuc3R5bGUub3BhY2l0eSA9IDE7IH0sIDMwMDApOyByZXR1cm4gZTsgfTsKICBtaygnPHNwYW4gY2xhc3M9Im9uIj5TY2FsZTwvc3Bhbj4mZW5zcDsmZW5zcDs8c3BhbiBjbGFzcz0ib2ZmIj5BcmNoaXZlPC9zcGFuPiZlbnNwOyZlbnNwOzxzcGFuIGNsYXNzPSJvZmYiPlN0cmF0YTwvc3Bhbj4nLCB7IGxlZnQ6IDgzICoga3ggKyAncHgnLCB0b3A6IDYwICoga3kgKyAncHgnLCBmb250U2l6ZTogMjAgKiBrZiArICdweCcgfSk7CiAgbWsoJzxzcGFuIGNsYXNzPSJvZmYiPkFsbCBudW1iZXJzPC9zcGFuPiZlbXNwOyZlbXNwOzxzcGFuIGNsYXNzPSJvbiI+SW4geW91ciByb29tPC9zcGFuPiZlbXNwOyZlbXNwOzxzcGFuIGNsYXNzPSJvZmYiPk5vdCBleHBsb3JlZCB5ZXQ8L3NwYW4+JywgeyByaWdodDogODMgKiBreCArICdweCcsIHRvcDogNjAgKiBreSArICdweCcsIGZvbnRTaXplOiAyMCAqIGtmICsgJ3B4JyB9KTsKCiAgLy8gdGhlIGJpZyBudW1iZXIgY29tZXMgaW50byBmb2N1cyBpbiB0aGUgbWlkZGxlCiAgY29uc3QgYmlnID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnYnV0dG9uJyk7IGJpZy5jbGFzc05hbWUgPSAnc2Mgc2MtYmlnJzsKICBiaWcuc3R5bGUuZm9udFNpemUgPSA0ODAgKiBrZiArICdweCc7CiAgbGF5ZXIuYXBwZW5kQ2hpbGQoYmlnKTsKICBjb25zdCBzZXRCaWcgPSBuID0+IHsKICAgIGJpZy50ZXh0Q29udGVudCA9IG47IGJpZy5zZXRBdHRyaWJ1dGUoJ2FyaWEtbGFiZWwnLCAnT3BlbiB0aGUgbWVhbmluZ3Mgb2YgJyArIG4pOwogICAgY29uc3QgaCA9IGJpZy5vZmZzZXRIZWlnaHQ7IGJpZy5zdHlsZS50b3AgPSAoNDYzICoga3kgLSBoICogLjUpICsgJ3B4JzsKICB9OwogIHNldEJpZyhzZWwpOwogIFQoKCkgPT4geyBiaWcuc3R5bGUub3BhY2l0eSA9IDE7IGJpZy5zdHlsZS5maWx0ZXIgPSAnYmx1cigwKSc7IH0sIDIzMDApOwogIGJpZy5vbmNsaWNrID0gKCkgPT4gb3Blbk51bWJlcihzZWwpOwoKICAvLyBob3ZlciBhIGZvdW5kIGxpbmUg4oaSIGl0IGJlY29tZXMgdGhlIG51bWJlciBpbiBmb2N1cwogIGNvbnN0IHNlbGVjdCA9IG4gPT4gewogICAgaWYgKG4gPT09IHNlbCkgcmV0dXJuOwogICAgY29uc3QgcHJldiA9IHNlbDsgc2VsID0gbjsKICAgIFtwcmV2LCBuXS5mb3JFYWNoKG0gPT4gewogICAgICBjb25zdCBoID0gaE9mKG0pLCB0ID0gdGlja3MuZ2V0KG0pLCBsID0gbGFicy5nZXQobSk7CiAgICAgIHQuc3R5bGUuaGVpZ2h0ID0gaCArICdweCc7IHQuc3R5bGUudG9wID0gKEJBU0UgLSBoKSArICdweCc7CiAgICAgIGwuc3R5bGUudG9wID0gKEJBU0UgLSBoIC0gMTIgKiBreSAtIGwub2Zmc2V0SGVpZ2h0KSArICdweCc7CiAgICAgIGwuc3R5bGUuZm9udFdlaWdodCA9IG0gPT09IG4gPyA3MDAgOiA0MDA7CiAgICB9KTsKICAgIGJpZy5zdHlsZS50cmFuc2l0aW9uID0gJ29wYWNpdHkgLjE4cyBlYXNlLCBmaWx0ZXIgLjE4cyBlYXNlJzsKICAgIGJpZy5zdHlsZS5vcGFjaXR5ID0gMDsgYmlnLnN0eWxlLmZpbHRlciA9ICdibHVyKDEwcHgpJzsKICAgIHNldFRpbWVvdXQoKCkgPT4geyBzZXRCaWcobik7IGJpZy5zdHlsZS50cmFuc2l0aW9uID0gJ29wYWNpdHkgLjQ1cyBlYXNlLCBmaWx0ZXIgLjVzIGVhc2UnOyBiaWcuc3R5bGUub3BhY2l0eSA9IDE7IGJpZy5zdHlsZS5maWx0ZXIgPSAnYmx1cigwKSc7IH0sIDE4MCk7CiAgfTsKICBUKCgpID0+IGNvdW50ZWQuZm9yRWFjaChuID0+IHsKICAgIGNvbnN0IGhpdCA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2J1dHRvbicpOyBoaXQuY2xhc3NOYW1lID0gJ3NjIHNjLWhpdCc7CiAgICBoaXQuc2V0QXR0cmlidXRlKCdhcmlhLWxhYmVsJywgJ1Nob3cgJyArIG4pOwogICAgaGl0LnN0eWxlLmxlZnQgPSAocG9zKG4pIC0gMTIgKiBreCkgKyAncHgnOyBoaXQuc3R5bGUud2lkdGggPSAyNCAqIGt4ICsgJ3B4JzsKICAgIGhpdC5zdHlsZS50b3AgPSAoQkFTRSAtIDIzMCAqIGt5KSArICdweCc7IGhpdC5zdHlsZS5oZWlnaHQgPSAyNDAgKiBreSArICdweCc7CiAgICBoaXQub25tb3VzZWVudGVyID0gKCkgPT4gc2VsZWN0KG4pOyBoaXQub25mb2N1cyA9ICgpID0+IHNlbGVjdChuKTsgaGl0Lm9uY2xpY2sgPSAoKSA9PiBvcGVuTnVtYmVyKG4pOwogICAgbGF5ZXIuYXBwZW5kQ2hpbGQoaGl0KTsKICB9KSwgMzIwMCk7CiAgVCgoKSA9PiBzZXRIaW50KCdIb3ZlciBhIGxpbmUuIENsaWNrIHRoZSBudW1iZXIgdG8gb3BlbiBpdHMgbWVhbmluZ3MuJyksIDM2MDApOwogIFQoKCkgPT4gc2V0SGludCgnJyksIDkwMDApOwogIGlmICh3aW5kb3cucGFyZW50ICE9PSB3aW5kb3cpIFQoKCkgPT4geyBpZiAocGhhc2UgPT09ICdjb2xsZWN0aW9uJykgcGFyZW50LnBvc3RNZXNzYWdlKHsgbm5HbzogJyNzY2FsZScgfSwgJyonKTsgfSwgNzAwMCk7Cn0KZnVuY3Rpb24gcmVzdG9yZVN0YWdlKCkgeyBzdC5zdHlsZS50cmFuc2l0aW9uID0gJyc7IHN0LnN0eWxlLmhlaWdodCA9ICcnOyBzdC5zdHlsZS5hc3BlY3RSYXRpbyA9ICcnOyBsYXllci5zdHlsZS5oZWlnaHQgPSAnJzsgfQpjb25zdCBHVUlERSA9IFswLDEsMiwzLDQsNSw2LDcsOCw5LDEwLDExLDEyLDEzLDE3LDE4LDIxLDI0LDQwLDQyLDY3LDk5LDEwMSwxMDgsMzY1LDY2Nl07CmZ1bmN0aW9uIG9wZW5OdW1iZXIobikgewogIGlmIChwaGFzZSAhPT0gJ2NvbGxlY3Rpb24nKSByZXR1cm47CiAgLyogaW5zaWRlIHRoZSBzaXRlLCBhIGNvdW50ZWQgbnVtYmVyIG9wZW5zIGl0cyBwYWdlIGluIHRoZSBndWlkZSAqLwogIGlmICh3aW5kb3cucGFyZW50ICE9PSB3aW5kb3cgJiYgR1VJREUuaW5jbHVkZXMobikpIHsgcnVubmluZyA9IGZhbHNlOyBwYXJlbnQucG9zdE1lc3NhZ2UoeyBubkdvOiAnI251bWJlci0nICsgbiB9LCAnKicpOyByZXR1cm47IH0KICBwaGFzZSA9ICdpdGVtJzsgY2hvc2VuID0gbjsgc3QuY2xhc3NMaXN0LnJlbW92ZSgncGljaycpOwogIGxheWVyLnN0eWxlLnRyYW5zaXRpb24gPSAnb3BhY2l0eSAuOHMgZWFzZSc7IGxheWVyLnN0eWxlLm9wYWNpdHkgPSAwOwogIFQoKCkgPT4gewogICAgcmVzdG9yZVN0YWdlKCk7CiAgICBpZiAoc3Quc2Nyb2xsSW50b1ZpZXcpIHN0LnNjcm9sbEludG9WaWV3KHsgYmxvY2s6ICduZWFyZXN0JywgYmVoYXZpb3I6ICdzbW9vdGgnIH0pOwogICAgc3RhZ2VFbC50ZXh0Q29udGVudCA9ICcwNCDigJQgRGlzY292ZXJpbmcgbWVhbmluZyc7CiAgICBjaSA9IDA7ICQoJ2l0TnVtJykudGV4dENvbnRlbnQgPSBjaG9zZW47IHJlbmRlck1lYW5pbmcoKTsgc2hvdygnaXRlbScsIHRydWUpOwogIH0sIDgwMCk7Cn0KZnVuY3Rpb24gcmVuZGVyTWVhbmluZygpIHsKICBjb25zdCBMID0gTUVBTltjaG9zZW5dID8gTUVBTltjaG9zZW5dWzFdIDogW1sn4oCUJywgJ1N0aWxsIHRvIGJlIHdyaXR0ZW4nLCAnVGhpcyBudW1iZXIgaGFzIG5vdCBiZWVuIGFkZGVkIHRvIHRoZSBndWlkZSB5ZXQuJ11dOwogIGNvbnN0IG4gPSBMLmxlbmd0aCwgYyA9IExbY2kgJSBuXTsKICAkKCdjTCcpLnRleHRDb250ZW50ID0gbiA+IDEgPyBMWyhjaSAtIDEgKyBuKSAlIG5dWzBdIDogJyc7ICQoJ2NDJykudGV4dENvbnRlbnQgPSBjWzBdOyAkKCdjUicpLnRleHRDb250ZW50ID0gbiA+IDIgPyBMWyhjaSArIDEpICUgbl1bMF0gOiAnJzsKICAkKCdtVCcpLnRleHRDb250ZW50ID0gY1sxXTsgJCgnbVgnKS50ZXh0Q29udGVudCA9IGNbMl07Cn0KJCgnY1ByZXYnKS5vbmNsaWNrID0gKCkgPT4geyBjb25zdCBuID0gTUVBTltjaG9zZW5dID8gTUVBTltjaG9zZW5dWzFdLmxlbmd0aCA6IDE7IGNpID0gKGNpIC0gMSArIG4pICUgbjsgcmVuZGVyTWVhbmluZygpOyB9OwokKCdjTmV4dCcpLm9uY2xpY2sgPSAoKSA9PiB7IGNvbnN0IG4gPSBNRUFOW2Nob3Nlbl0gPyBNRUFOW2Nob3Nlbl1bMV0ubGVuZ3RoIDogMTsgY2kgPSAoY2kgKyAxKSAlIG47IHJlbmRlck1lYW5pbmcoKTsgfTsKJCgnYkJhY2snKS5vbmNsaWNrID0gKCkgPT4gewogIHN0YWdlRWwudGV4dENvbnRlbnQgPSAnMDUg4oCUIEJhY2sgdG8gcmVhbGl0eSc7IHBoYXNlID0gJ2JhY2snOwogIHNob3coJ2l0ZW0nLCBmYWxzZSk7IHJlc2V0TGF5ZXIoKTsgZmVlZCh0cnVlKTsKICBpZiAodXNpbmdDYW0pIHsgcnVubmluZyA9IHRydWU7IGRldGVjdExvb3AoKTsgaWYgKG92UmVhZHkpIG92TG9vcCgpOyByZXZlYWxUID0gc2V0SW50ZXJ2YWwocmV2ZWFsTmV4dCwgNDAwKTsgfQogIGVsc2UgU0lNLmZvckVhY2goKGQsIGkpID0+IHsgdXBzZXJ0KCdzaW0nICsgaSwgZC5uLCBkLncsIGQuYik7IFQocmV2ZWFsTmV4dCwgNjAwICsgaSAqIDM1MCk7IH0pOwogIFQoKCkgPT4gc2V0SGludCgnVGhlIG9yZGluYXJ5IGlzIGZ1bGwgb2YgbnVtYmVycy4nKSwgMzYwMCk7Cn07CmZ1bmN0aW9uIHJlc2V0KCkgewogIHRpbWVycy5mb3JFYWNoKGNsZWFyVGltZW91dCk7IHRpbWVycyA9IFtdOyBjbGVhckludGVydmFsKHJldmVhbFQpOyBydW5uaW5nID0gZmFsc2U7IHBoYXNlID0gJ2lkbGUnOwogIHJlc2V0TGF5ZXIoKTsgcmVzdG9yZVN0YWdlKCk7IHZpZC5zdHlsZS5vcGFjaXR5ID0gMDsgcm9vbS5zdHlsZS5vcGFjaXR5ID0gMDsKICBzaG93KCdpdGVtJywgZmFsc2UpOyBzaG93KCdpbnRybycsIHRydWUpOyBzZXRIaW50KCcnKTsgc3RhZ2VFbC50ZXh0Q29udGVudCA9ICcwMSDigJQgRW5jb3VudGVyaW5nIHJlYWxpdHknOwp9CgokKCdiUmVzdGFydCcpLm9uY2xpY2sgPSByZXNldDsKLyogdGhlIHNpdGUgY2FuIHB1dCB0aGlzIG9wZW5pbmcgdG8gc2xlZXAgKHdoZW4gaXQgaXMgaGlkZGVuIGJ1dCBrZXB0LCBzbyBpdHMgY2FtZXJhIHN0YXlzIG9uKSBhbmQgd2FrZSBpdCBmcm9tIHRoZSBzdGFydCAqLwphZGRFdmVudExpc3RlbmVyKCdtZXNzYWdlJywgKGUpID0+IHsgY29uc3QgZCA9IGUuZGF0YSB8fCB7fTsKICBpZiAoZC5ublNsZWVwKSB7IHRpbWVycy5mb3JFYWNoKGNsZWFyVGltZW91dCk7IHRpbWVycyA9IFtdOyBjbGVhckludGVydmFsKHJldmVhbFQpOyBydW5uaW5nID0gZmFsc2U7IH0KICBpZiAoZC5ubldha2UpIHJlc2V0KCk7IH0pOwokKCdiU2ltJykub25jbGljayA9IHN0YXJ0U2ltOwokKCdiQ2FtJykub25jbGljayA9IHN0YXJ0Q2FtZXJhOwo8L3NjcmlwdD4KCjwvbWFpbj48L2JvZHk+PC9odG1sPg==";</script>
+<template id="tpl-scale">
+<div style="width: var(--W, 1440px); height: 900px; position: relative; overflow: hidden; font-family: 'Roboto Mono', monospace; color: #2E2E2E; background: #FFFFFF">
+
+
+  <nav aria-label="Display" style="position: absolute; left: 62px; top: 40px; z-index: 1; display: flex; gap: 22px; align-items: center; font-family: 'Roboto Mono', monospace; font-size: 15px; opacity: {{navOp}}; filter: blur({{navBlur}}px); transition: opacity 2.4s ease, filter 2.4s ease">
+    <span aria-current="page" style="padding: 10px 0 6px; border-bottom: 2px solid transparent; color: #2E2E2E">Scale</span>
+    <a href="#archive" style="padding: 10px 0 6px; color: #777777; text-decoration: none; filter: blur(1.8px)">Archive</a>
+    <a href="#collection" style="padding: 10px 0 6px; color: #777777; text-decoration: none; filter: blur(1.8px)">My Collection</a>
+    <a href="#about" style="padding: 10px 0 6px; color: #777777; text-decoration: none; filter: blur(1.8px)">About</a>
+  </nav>
+
+  <div role="radiogroup" aria-label="Show" style="position: absolute; right: 62px; top: 40px; display: flex; gap: 40px; z-index: 1; opacity: {{navOp}}; filter: blur({{navBlur}}px); transition: opacity 2.4s ease 0.4s, filter 2.4s ease 0.4s">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+      <button role="radio" aria-checked="{{t.on}}" onClick="{{t.pick}}" style="padding: 10px 0 6px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; font-family: 'Roboto Mono', monospace; font-size: 15px; color: {{t.fg}}; filter: blur({{t.blur}}px); transition: filter 0.35s, color 0.35s">{{t.label}}</button>
+    </sc-for>
+  </div>
+
+  <div aria-live="polite" style="position: absolute; left: 0; right: 0; top: 0px; height: 900px; pointer-events: none; display: flex; align-items: center; justify-content: center">
+    <a href="{{selHref}}" aria-label="Open the page for {{sel}}" style="color: inherit; text-decoration: none; pointer-events: {{selPe}}"><span style="display: block; text-align: center; font-family: Roboto, sans-serif; font-size: 360px; line-height: 0.8; filter: blur({{bigBlur}}px); opacity: {{bigOp}}; transform: scale({{bigS}}); transition: {{bigTr}}">{{sel}}</span></a>
+  </div>
+
+  <div aria-label="All numbers measured from 0 to 666; the height of each line is the number of meanings recorded for it" style="position: absolute; left: 86px; width: calc(var(--W, 1440px) - 172px); top: 728px; height: 172px">
+    <sc-for list="{{ticks}}" as="k" hint-placeholder-count="26">
+      <div aria-hidden="true" style="position: absolute; left: {{k.x}}px; bottom: 0; width: 4px; margin-left: -2px; height: {{k.h}}px; background: {{k.c}}; filter: blur({{k.b}}px); opacity: {{k.o}}; transform: translateX({{k.dx}}px) rotate({{k.r}}deg); transform-origin: 50% 100%; transition: {{k.tr}}"></div>
+      <div aria-hidden="true" style="position: absolute; left: {{k.x}}px; top: {{k.ly}}px; transform: translate(-50%, {{k.ldy}}px); font-size: 14px; font-weight: {{k.fw}}; opacity: {{k.lo}}; filter: blur({{k.lb}}px); transition: {{k.tr}}">{{k.n}}</div>
+      <a href="{{k.href}}" onMouseEnter="{{k.pick}}" onMouseLeave="{{k.leave}}" onFocus="{{k.pick}}" onBlur="{{k.leave}}" aria-label="Open the page for {{k.n}}" style="position: absolute; display: block; left: {{k.x}}px; bottom: 0; width: 16px; margin-left: -8px; height: 190px; cursor: pointer; pointer-events: {{k.pe}}"></a>
+    </sc-for>
+  </div>
+  <span style="position: absolute; left: 86px; top: 846px; transform: translateX(-50%); font-size: 15px; color: #555555; opacity: {{endOp}}; filter: blur({{endBlur}}px); transition: opacity 0.45s ease, filter 0.45s ease">0</span>
+  <span style="position: absolute; left: calc(var(--W, 1440px) - 86px); top: 846px; transform: translateX(-50%); font-size: 15px; color: #555555; opacity: {{endOp}}; filter: blur({{endBlur}}px); transition: opacity 0.45s ease, filter 0.45s ease">666</span>
+
+
+</div>
+</template>
+<template id="tpl-archive">
+<div style="width: var(--W, 1440px); height: 900px; position: relative; overflow: hidden; font-family: 'Roboto Mono', monospace; color: #2E2E2E; background: #FFFFFF">
+
+  <nav aria-label="Display" style="position: absolute; left: 62px; top: 40px; z-index: 2; display: flex; gap: 22px; align-items: center; font-family: 'Roboto Mono', monospace; font-size: 15px; opacity: {{navOp}}; filter: blur({{navBlur}}px); transition: opacity 2.4s ease, filter 2.4s ease">
+    <a href="#scale" style="padding: 10px 0 6px; color: #777777; text-decoration: none; filter: blur(1.8px)">Scale</a>
+    <span aria-current="page" style="padding: 10px 0 6px; border-bottom: 2px solid transparent; color: #2E2E2E">Archive</span>
+    <a href="#collection" style="padding: 10px 0 6px; color: #777777; text-decoration: none; filter: blur(1.8px)">My Collection</a>
+    <a href="#about" style="padding: 10px 0 6px; color: #777777; text-decoration: none; filter: blur(1.8px)">About</a>
+  </nav>
+
+  <div role="radiogroup" aria-label="Show" style="position: absolute; right: 62px; top: 40px; display: flex; gap: 40px; z-index: 2; opacity: {{navOp}}; filter: blur({{navBlur}}px); transition: opacity 2.4s ease 0.4s, filter 2.4s ease 0.4s">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+      <button role="radio" aria-checked="{{t.on}}" onClick="{{t.pick}}" style="padding: 10px 0 6px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; font-family: 'Roboto Mono', monospace; font-size: 15px; color: {{t.fg}}; filter: blur({{t.blur}}px); transition: filter 0.35s, color 0.35s">{{t.label}}</button>
+    </sc-for>
+  </div>
+
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: {{HEAD}}px; background: #FFFFFF; z-index: 1; opacity: {{bandOp}}; transition: opacity 1.2s ease"></div>
+  <sc-for list="{{guides}}" as="g" hint-placeholder-count="5">
+    <div style="position: absolute; z-index: 1; left: {{g.lx}}px; top: {{g.ly}}px; font-size: 13px; color: #6B6B6B; opacity: {{g.lo}}; filter: blur({{g.lb}}px); transition: {{g.tr}}">{{g.v}}</div>
+  </sc-for>
+
+  <div style="position: absolute; z-index: 0; left: 0; top: 0; width: var(--W, 1440px); height: 900px; overflow-x: hidden; overflow-y: {{scrollY}}; overscroll-behavior: contain">
+    <div style="position: relative; width: var(--W, 1440px); padding-top: {{HEAD}}px">
+      <sc-for list="{{guides}}" as="g" hint-placeholder-count="5">
+        <div aria-hidden="true" style="position: absolute; z-index: 60; pointer-events: none; left: {{g.x}}px; top: {{HEAD}}px; height: {{g.h}}px; border-left: 1px dashed rgba(46,46,46,0.16); transform-origin: 50% 0; transform: translateX({{g.dx}}px) rotate({{g.r}}deg); opacity: {{g.o}}; transition: {{g.tr}}"></div>
+      </sc-for>
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="26">
+        <div style="position: sticky; top: {{r.st}}px; z-index: {{r.z}}; height: 30px; background: {{r.bg}}">
+          <div aria-hidden="true" style="position: absolute; left: 45px; width: calc(var(--W, 1440px) - 90px); top: 0; height: {{r.lw}}px; background: #2E2E2E; opacity: {{r.lo}}; transform-origin: {{r.ox}}% 50%; transform: translate({{r.dx}}px, {{r.dy}}px) rotate({{r.rot}}deg) scaleX({{r.sx}}); transition: {{r.tr}}"></div>
+          <a href="{{r.href}}" onMouseEnter="{{r.on}}" onMouseLeave="{{r.off}}" onFocus="{{r.on}}" onBlur="{{r.off}}" aria-label="Open the page for {{r.n}}" style="position: absolute; display: block; left: {{r.x}}px; top: {{r.y}}px; text-decoration: none; cursor: pointer; font-family: 'Roboto Mono', monospace; font-size: {{r.size}}px; line-height: 1; color: #2E2E2E; white-space: nowrap; filter: blur({{r.blur}}px); opacity: {{r.op}}; transform: translate({{r.ndx}}px, {{r.ndy}}px); pointer-events: {{r.pe}}; transition: {{r.ntr}}">{{r.n}}</a>
+          <div style="position: absolute; left: calc(var(--W, 1440px) - 108px); top: 7px; font-size: 12px; white-space: nowrap; opacity: {{r.iop}}; filter: blur({{r.ib}}px); transition: {{r.tr}}">{{r.idx}}</div>
+        </div>
+        <div aria-hidden="true" style="height: {{ROWGAP}}px"></div>
+      </sc-for>
+      <p style="height: {{TAIL}}px; margin: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #6E6E6C; opacity: {{endOp}}; transition: opacity 2s ease">to be continued</p>
+    </div>
+  </div>
+
+</div>
+</template>
+<template id="tpl-collection">
+<div style="width: var(--W, 1440px); height: 900px; position: relative; overflow: hidden; background: #FFFFFF; color: #2E2E2E; font-family: 'Roboto Mono', monospace">
+
+  <nav aria-label="Display" style="position: absolute; left: 62px; top: 40px; z-index: 3; display: flex; gap: 22px; align-items: center; font-family: 'Roboto Mono', monospace; font-size: 15px">
+    <a href="#scale" style="padding: 10px 0 6px; color: #777777; text-decoration: none; filter: blur(1.8px)">Scale</a>
+    <a href="#archive" style="padding: 10px 0 6px; color: #777777; text-decoration: none; filter: blur(1.8px)">Archive</a>
+    <span aria-current="page" style="padding: 10px 0 6px; border-bottom: 2px solid transparent; color: #2E2E2E">My Collection</span>
+    <a href="#about" style="padding: 10px 0 6px; color: #777777; text-decoration: none; filter: blur(1.8px)">About</a>
+  </nav>
+  <p style="position: absolute; right: 62px; top: 50px; z-index: 3; margin: 0; font-size: 15px">Collected on your phone <span style="color: #8A8A88">/ {{count}} of {{total}}</span></p>
+  <h1 style="position: absolute; left: 1px; top: 1px; width: 1px; height: 1px; overflow: hidden; margin: 0">My Collection</h1>
+
+  <!-- every number in the guide, five to a row; what you collected is set dark with the day you found it; the rest are blurred into the page -->
+  <div style="position: absolute; left: 0; top: 0; width: 100%; height: 900px; overflow-y: auto; overflow-x: hidden">
+    <div style="position: relative; width: 100%; height: {{H}}px">
+      <sc-for list="{{cells}}" as="c" hint-placeholder-count="26">
+        <!-- five equal columns between the margins, however wide the screen -->
+        <div style="position: absolute; left: calc(62px + (var(--W, 1440px) - 124px) * {{c.f}}); top: {{c.y}}px; width: calc((var(--W, 1440px) - 124px) / 5); height: 220px">
+          <div style="position: absolute; left: 50%; top: 0; transform: translateX(-50%)">
+            <a href="{{c.href}}" aria-label="{{c.label}}" style="display: block; font-family: Roboto, sans-serif; font-weight: 400; font-size: 96px; line-height: 0.8; color: {{c.col}}; filter: blur({{c.b}}px); text-decoration: none">{{c.n}}</a>
+            <span style="position: absolute; left: calc(100% + 8px); top: 104px; font-size: 11px; letter-spacing: 0.04em; color: #1A1A1A; white-space: nowrap">{{c.d}}</span>
+          </div>
+        </div>
+      </sc-for>
+      <p style="position: absolute; left: 62px; top: {{py}}px; margin: 0; font-size: 13px; color: #6B6B6B">{{left}} numbers still to find. Shake your phone for the next one.</p>
+    </div>
+  </div>
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 104px; background: linear-gradient(#FFFFFF 72%, rgba(255,255,255,0)); pointer-events: none; z-index: 2"></div>
+</div>
+</template>
+<script>
+/* dcmini — a small runtime for the board templates: {{holes}}, sc-for, sc-if, on* handlers, ref, and a DOM morph
+   so that changing state updates the page in place and CSS transitions keep running. */
+(function () {
+  const HANDLER_KEY = "__dcH", REF_KEY = "__dcRef";
+  class DCLogic {
+    constructor(props) { this.props = props || {}; this.state = {}; this.__mounted = false; }
+    setState(patch) {
+      if (typeof patch === "function") patch = patch(this.state);
+      Object.assign(this.state, patch);
+      if (this.__mounted && !this.__queued) { this.__queued = true; requestAnimationFrame(() => { this.__queued = false; if (this.__mounted) this.__render(); }); }
+    }
+  }
+
+  const lookup = (expr, scopes) => {
+    expr = expr.trim();
+    if (expr === "true") return true; if (expr === "false") return false; if (expr === "null") return null;
+    if (/^-?\d+(\.\d+)?$/.test(expr)) return +expr;
+    if (/^(["']).*\1$/.test(expr)) return expr.slice(1, -1);
+    const parts = expr.split(".");
+    for (let i = scopes.length - 1; i >= 0; i--) {
+      if (scopes[i] && Object.prototype.hasOwnProperty.call(scopes[i], parts[0])) {
+        let v = scopes[i][parts[0]];
+        for (let j = 1; j < parts.length && v != null; j++) v = v[parts[j]];
+        return v;
+      }
+    }
+    return undefined;
+  };
+  const HOLE = /\{\{([^}]*)\}\}/g;
+  const whole = (s) => { const m = /^\s*\{\{([^}]*)\}\}\s*$/.exec(s); return m ? m[1] : null; };
+  const fill = (s, scopes) => s.replace(HOLE, (_, e) => { const v = lookup(e, scopes); return v == null ? "" : String(v); });
+
+  /* build a fresh, detached DOM tree from the template for the current values */
+  function build(node, scopes, out) {
+    if (node.nodeType === 3) { out.appendChild(document.createTextNode(node.nodeValue.indexOf("{{") >= 0 ? fill(node.nodeValue, scopes) : node.nodeValue)); return; }
+    if (node.nodeType !== 1) return;
+    const tag = node.localName;
+    if (tag === "sc-for") {
+      const list = lookup(whole(node.getAttribute("list")) || "", scopes) || [], as = node.getAttribute("as") || "item";
+      list.forEach((item, i) => { const sc = scopes.concat([{ [as]: item, index: i }]); node.childNodes.forEach((c) => build(c, sc, out)); });
+      return;
+    }
+    if (tag === "sc-if") {
+      const v = lookup(whole(node.getAttribute("value")) || "", scopes);
+      if (v) node.childNodes.forEach((c) => build(c, scopes, out));
+      return;
+    }
+    const el = node.namespaceURI === "http://www.w3.org/2000/svg" ? document.createElementNS(node.namespaceURI, tag) : document.createElement(tag);
+    for (const a of node.attributes) {
+      const name = a.name, val = a.value;
+      if (name.startsWith("hint-")) continue;
+      if (name === "ref") { const f = lookup(whole(val) || "", scopes); if (typeof f === "function") el[REF_KEY] = f; continue; }
+      if (name.startsWith("on") && whole(val) != null) { const f = lookup(whole(val), scopes); if (typeof f === "function") (el[HANDLER_KEY] || (el[HANDLER_KEY] = {}))[name.slice(2)] = f; continue; }
+      el.setAttribute(name, val.indexOf("{{") >= 0 ? fill(val, scopes) : val);
+    }
+    el.__dcAttrs = new Set(Array.from(el.attributes, (a) => a.name));
+    node.childNodes.forEach((c) => build(c, scopes, el));
+    out.appendChild(el);
+  }
+
+  function bindHandlers(live, fresh) {
+    const h = fresh[HANDLER_KEY] || {};
+    live[HANDLER_KEY] = h;
+    const bound = live.__dcBound || (live.__dcBound = {});
+    for (const ev in h) if (!bound[ev]) { bound[ev] = true; live.addEventListener(ev, (e) => { const f = live[HANDLER_KEY] && live[HANDLER_KEY][ev]; if (f) f(e); }); }
+    if (fresh[REF_KEY] && live.__dcRefDone !== fresh[REF_KEY]) { live.__dcRefDone = fresh[REF_KEY]; fresh[REF_KEY](live); }
+  }
+
+  /* make the live tree look like the fresh one, keeping existing elements so transitions run */
+  function morph(live, fresh) {
+    const lc = live.childNodes, fc = Array.from(fresh.childNodes);
+    fc.forEach((f, i) => {
+      const l = lc[i];
+      if (!l) { live.appendChild(f); if (f.nodeType === 1) walkBind(f); return; }
+      if (l.nodeType !== f.nodeType || l.nodeName !== f.nodeName) { live.replaceChild(f, l); if (f.nodeType === 1) walkBind(f); return; }
+      if (f.nodeType === 3) { if (l.nodeValue !== f.nodeValue) l.nodeValue = f.nodeValue; return; }
+      if (f.nodeType !== 1) return;
+      /* only touch attributes the template owns: libraries may set their own (three.js sets the canvas size) */
+      const prev = l.__dcAttrs || new Set(Array.from(l.attributes, (a) => a.name)), next = new Set();
+      for (const a of f.attributes) { next.add(a.name); if (l.getAttribute(a.name) !== a.value) l.setAttribute(a.name, a.value); }
+      prev.forEach((n) => { if (!next.has(n)) l.removeAttribute(n); });
+      l.__dcAttrs = next;
+      bindHandlers(l, f);
+      if (l.localName !== "canvas") morph(l, f);
+    });
+    while (lc.length > fc.length) live.removeChild(live.lastChild);
+  }
+  function walkBind(el) { bindHandlers(el, el); el.querySelectorAll("*").forEach((c) => bindHandlers(c, c)); }
+
+  function mount(Comp, tpl, host, props) {
+    const c = new Comp(props || {});
+    c.__render = () => {
+      const vals = c.renderVals();
+      const frag = document.createElement("div");
+      tpl.content.childNodes.forEach((n) => build(n, [vals], frag));
+      morph(host, frag);
+    };
+    c.__mounted = true;
+    c.__render();
+    if (c.componentDidMount) c.componentDidMount();
+    return () => { c.__mounted = false; if (c.componentWillUnmount) c.componentWillUnmount(); host.innerHTML = ""; };
+  }
+
+  window.DCMini = { DCLogic, mount };
+})();
+
+window.BOARDS = window.BOARDS || {};
+window.BOARDS['scale'] = (function (DCLogic) {
+const NW = () => (window.NN_W || 1440);
+
+const NUMS = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,17,18,21,24,40,42,67,99,101,108,365,666];
+/* example of what the camera counted in the room */
+const ROOM0 = { 1: ["mouth", "door"], 2: ["eyes", "windows"], 4: ["chair legs"], 5: ["fingers"], 8: ["window panes"] };
+/* what the camera counted: the site passes it in; this board shows an example */
+const roomNow = () => (typeof window !== "undefined" && window.nnRoomNow && window.nnRoomNow()) || ROOM0;
+/* meanings recorded for each number in the guide (kept in step with the number page) */
+const MEANINGS = { 0:5, 1:3, 2:3, 3:5, 4:3, 5:3, 6:2, 7:3, 8:4, 9:3, 10:3, 11:2, 12:3, 13:3, 17:2, 18:2, 21:2, 24:3, 40:3, 42:3, 67:3, 99:3, 101:3, 108:2, 365:2, 666:2, 14:3, 16:2, 28:2, 33:2, 69:2, 144:2, 404:2, 777:2 };
+const UNIT = 30;  /* px per meaning */
+const hover = (n, els, text) => { try { window.nnHover && window.nnHover(n, els, text); } catch (e) {} };
+/* both follow one rule: position and length are proportional to log10(n + 1) */
+const PAGE = "#number-";
+const pos = (n) => Math.log10(n + 1) / Math.log10(667) * (NW() - 172);
+const LMAX = 165, BOX = 172;
+const len = (n) => LMAX * Math.log10(n + 1) / Math.log10(667);
+
+/* floating readouts: where, when, how long — shared by the three displays */
+/* where the visitor is: the browser's position if allowed, else the main city of their time zone */
+const TZ_PLACES = { "Asia/Jerusalem": [31.78, 35.22], "Asia/Tel_Aviv": [32.08, 34.78], "Asia/Amman": [31.95, 35.93], "Asia/Beirut": [33.89, 35.5], "Asia/Dubai": [25.2, 55.27], "Asia/Riyadh": [24.71, 46.68], "Asia/Tehran": [35.69, 51.39], "Asia/Karachi": [24.86, 67.0], "Asia/Kolkata": [28.61, 77.21], "Asia/Calcutta": [28.61, 77.21], "Asia/Bangkok": [13.76, 100.5], "Asia/Ho_Chi_Minh": [10.82, 106.63], "Asia/Saigon": [10.82, 106.63], "Asia/Singapore": [1.35, 103.82], "Asia/Jakarta": [-6.2, 106.85], "Asia/Manila": [14.6, 120.98], "Asia/Shanghai": [31.23, 121.47], "Asia/Hong_Kong": [22.32, 114.17], "Asia/Taipei": [25.03, 121.57], "Asia/Seoul": [37.57, 126.98], "Asia/Tokyo": [35.68, 139.69], "Europe/London": [51.51, -0.13], "Europe/Dublin": [53.35, -6.26], "Europe/Lisbon": [38.72, -9.14], "Europe/Madrid": [40.42, -3.7], "Europe/Paris": [48.86, 2.35], "Europe/Brussels": [50.85, 4.35], "Europe/Amsterdam": [52.37, 4.9], "Europe/Berlin": [52.52, 13.4], "Europe/Zurich": [47.37, 8.54], "Europe/Rome": [41.9, 12.5], "Europe/Vienna": [48.21, 16.37], "Europe/Prague": [50.08, 14.44], "Europe/Warsaw": [52.23, 21.01], "Europe/Stockholm": [59.33, 18.07], "Europe/Oslo": [59.91, 10.75], "Europe/Copenhagen": [55.68, 12.57], "Europe/Helsinki": [60.17, 24.94], "Europe/Athens": [37.98, 23.73], "Europe/Istanbul": [41.01, 28.98], "Europe/Bucharest": [44.43, 26.1], "Europe/Kiev": [50.45, 30.52], "Europe/Kyiv": [50.45, 30.52], "Europe/Moscow": [55.76, 37.62], "Africa/Cairo": [30.04, 31.24], "Africa/Casablanca": [33.57, -7.59], "Africa/Lagos": [6.52, 3.38], "Africa/Nairobi": [-1.29, 36.82], "Africa/Johannesburg": [-26.2, 28.05], "America/New_York": [40.71, -74.01], "America/Toronto": [43.65, -79.38], "America/Chicago": [41.88, -87.63], "America/Denver": [39.74, -104.99], "America/Phoenix": [33.45, -112.07], "America/Los_Angeles": [34.05, -118.24], "America/Vancouver": [49.28, -123.12], "America/Mexico_City": [19.43, -99.13], "America/Bogota": [4.71, -74.07], "America/Lima": [-12.05, -77.04], "America/Santiago": [-33.45, -70.67], "America/Sao_Paulo": [-23.55, -46.63], "America/Argentina/Buenos_Aires": [-34.6, -58.38], "America/Buenos_Aires": [-34.6, -58.38], "Australia/Perth": [-31.95, 115.86], "Australia/Brisbane": [-27.47, 153.03], "Australia/Sydney": [-33.87, 151.21], "Australia/Melbourne": [-37.81, 144.96], "Pacific/Auckland": [-36.85, 174.76], "Pacific/Honolulu": [21.31, -157.86] };
+const fmtLoc = (lat, lon, d) => (lat == null ? "—" : (lat >= 0 ? "N " : "S ") + Math.abs(lat).toFixed(d) + "°") + " / " + (lon >= 0 ? "E " : "W ") + Math.abs(lon).toFixed(d) + "°";
+function tzLoc() {
+  let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+  const p = TZ_PLACES[tz];
+  if (p) return fmtLoc(p[0], p[1], 0);
+  return fmtLoc(null, -new Date().getTimezoneOffset() / 60 * 15, 0);  // unknown zone: longitude from the clock alone
+}
+let LOC = tzLoc();
+function locate(done) {
+  try {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition((p) => { LOC = fmtLoc(p.coords.latitude, p.coords.longitude, 1); done && done(); }, () => {}, { timeout: 6000, maximumAge: 600000 });
+  } catch (e) {}
+}
+const P2 = (v) => String(v).padStart(2, "0");
+const T0 = (() => { let t = Date.now(); try { const s = +localStorage.getItem("nn-t0"); if (s && Date.now() - s < 7200000) t = s; else localStorage.setItem("nn-t0", t); } catch (e) {} return t; })();
+const loadSeen = () => { try { return new Set(JSON.parse(localStorage.getItem("nn-seen") || "[]")); } catch (e) { return new Set(); } };
+const markSeen = (n) => { try { const s = loadSeen(); if (!s.has(n)) { s.add(n); localStorage.setItem("nn-seen", JSON.stringify([...s])); } } catch (e) {} };
+const crazy = (str, k, t0) => { const n = (str.match(/\d/g) || []).length; if (!n || Date.now() < t0) return str; const v = Math.floor(k * 1e6 + (Date.now() - t0) * (0.4 + k * 8.6)) % Math.pow(10, n), d = String(v).padStart(n, "0"); let i = 0; return str.replace(/\d/g, () => d[i++]); };
+function readouts(spots, C, rnd, cx, ct) {
+  const d = new Date(), el = Math.floor((Date.now() - T0) / 1000), EZ = "cubic-bezier(.65,0,.25,1)";
+  const vals = { loc: ["LOCATION", LOC], date: ["DATE", P2(d.getDate()) + "." + P2(d.getMonth() + 1) + "." + d.getFullYear()],
+    time: ["LOCAL TIME", P2(d.getHours()) + ":" + P2(d.getMinutes()) + ":" + P2(d.getSeconds())], seen: ["ITEMS EXPLORED", loadSeen().size + " / " + NUMS.length],
+    sess: ["SESSION TIME", P2(Math.floor(el / 3600)) + ":" + P2(Math.floor(el / 60) % 60) + ":" + P2(el % 60)] };
+  const anim = [[17, 0, "A"], [21, -4, "B"], [15, -7, "A"], [19, -2, "B"], [23, -9, "A"], [18, -5, "B"]];
+  return Object.keys(spots).map((k, i) => {
+    const j = 90 + i, d0 = cx ? (C ? 0.3 + rnd(j, 1) * 2 : rnd(j, 2) * 1.2) : 0, T = cx ? 2.8 : 0.4;
+    const wild = C && rnd(j, 6) < 0.5;  /* in the collapse some readouts vanish, the rest count wildly */
+    return { label: vals[k][0], value: wild ? crazy(vals[k][1], rnd(j, 7), (ct || 0) + d0 * 1000) : vals[k][1], x: spots[k][0], y: spots[k][1],
+      dx: C ? Math.round((rnd(j, 3) - 0.5) * 800) : 0, dy: C ? Math.round((rnd(j, 4) - 0.5) * 500) : 0, r: C ? ((rnd(j, 5) - 0.5) * 70).toFixed(1) : 0,
+      vb: C && !wild ? 9 : 0, vo: C && !wild ? 0.08 : 1, tr: "transform " + T + "s " + EZ + " " + d0.toFixed(2) + "s",
+      vtr: "filter " + T + "s ease " + d0.toFixed(2) + "s, opacity " + T + "s ease " + d0.toFixed(2) + "s",
+      dur: anim[i][0], del: anim[i][1], kf: "metaDrift" + anim[i][2] };
+  });
+}
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { filter: (window.NN_FILTER || "all"), sel: 8, chaos: false, cx: false, seed: 1 }; }
+  componentDidMount() { markSeen(this.state.sel); this.clock = setInterval(() => this.setState({ now: Date.now() }), 1000); }
+  componentWillUnmount() { clearTimeout(this.cxT); clearInterval(this.clock); clearInterval(this.fast); }
+  renderVals() {
+    const s = this.state;
+    const FOUND = roomNow();
+    const found = (n) => !!FOUND[n];
+    const inFocus = (n) => s.filter === "all" || (s.filter === "found" ? found(n) : !found(n));
+    const cnt = Object.keys(FOUND).length;
+    const selIn = inFocus(s.sel);
+    /* A world without order: every mark gets its own random fate and its own moment */
+    const C = s.chaos, rnd = (i, j) => { const v = Math.sin((s.seed + i * 13.37 + j * 71.9) * 12.9898) * 43758.5453; return v - Math.floor(v); };
+    const EZ = "cubic-bezier(.65,0,.25,1)";
+    const tr = (i) => { const T = s.cx ? 2.6 : 0.35, d = s.cx ? (C ? 0.2 + rnd(i, 1) * 2.2 : rnd(i, 2) * 1.4) : 0; return ["height", "background", "transform", "opacity", "filter"].map((p) => p + " " + T + "s " + EZ + " " + d.toFixed(2) + "s").join(", "); };
+    return {
+      grid: [1, 2, 3, 4, 5].map((v) => ({ v: String(v), y: v * UNIT })),
+      navOp: C ? 0.25 : 1, navBlur: C ? 2 : 0,
+      bigS: C ? 1.18 : 1,
+      bigTr: s.cx ? "filter 2.6s " + EZ + (C ? " 0.1s" : " 1.4s") + ", opacity 2.4s ease" + (C ? " 0.1s" : " 1.4s") + ", transform 3s " + EZ + (C ? " 0.1s" : " 1.4s") : "filter 0.5s ease, opacity 0.5s ease",
+      endOp: 0, endBlur: C ? 6 : 0, endDl: C ? 0.6 : 1.6,
+      trigOp: C ? 0 : 1, trigPe: C ? "none" : "auto",
+      qOp: C ? 1 : 0, qBlur: C ? 0 : 8, qPe: C ? "auto" : "none", qDl: C ? 3.4 : 0, qHidden: C ? "false" : "true", qTop: 0,
+      chaosOn: () => { clearTimeout(this.cxT); clearInterval(this.fast); this.fast = setInterval(() => this.setState({ now: Date.now() }), 60); this.setState({ chaos: true, cx: true, seed: Math.random() * 1000, ct: Date.now() }); },
+      chaosOff: () => { clearInterval(this.fast); this.setState({ chaos: false }); clearTimeout(this.cxT); this.cxT = setTimeout(() => this.setState({ cx: false }), 4300); },
+      sel: String(s.sel), selHref: PAGE + s.sel, selPe: C ? "none" : "auto",
+      bigBlur: C ? 40 : selIn ? 0 : 9, bigOp: C ? 0 : selIn ? 1 : 0.45,
+      capA: found(s.sel) ? "Counted in your room: " + FOUND[s.sel].join(", ") + "." : "Not explored yet.",
+      capB: s.filter === "all" ? NUMS.length + " numbers in the guide" : s.filter === "found" ? cnt + " of " + NUMS.length + " in your room" : (NUMS.length - cnt) + " of " + NUMS.length + " not explored yet",
+      tabs: [["all", "Numbers"], ["found", "In your room"]].map(([id, label]) => ({
+        label: label, on: s.filter === id ? "true" : "false",
+        line: s.filter === id ? "#2E2E2E" : "transparent", fg: s.filter === id ? "#2E2E2E" : "#777777", blur: s.filter === id ? 0 : 1.8,
+        pick: () => {
+          const f = id;
+          const focus = (n) => f === "all" || (f === "found" ? found(n) : !found(n));
+          this.setState({ filter: f, sel: focus(this.state.sel) ? this.state.sel : NUMS.find(focus) });
+        }
+      })),
+      /* every label above its line; where two would touch, the later one steps up a row */
+      ticks: ((placed) => {
+        /* on the log scale 99 and 101 (and 108) fall almost on the same spot: lines closer than GAP nudge apart, evenly, keeping their order */
+        const GAP = 34, XS = NUMS.map((n) => pos(n)), LO = pos(0), HI = pos(666);
+        for (let it = 0; it < 200; it++) { let moved = false;
+          for (let k = 1; k < XS.length; k++) { const d = XS[k] - XS[k - 1]; if (d < GAP) { const m = (GAP - d) / 2; XS[k - 1] -= m; XS[k] += m; moved = true; } }
+          XS[0] = Math.max(LO, XS[0]); XS[XS.length - 1] = Math.min(HI, XS[XS.length - 1]); if (!moved) break; }
+        return NUMS.map((n) => {
+        const on = inFocus(n), isSel = n === s.sel, c = MEANINGS[n] || 1, h = c * UNIT, isHov = n === s.hov;
+        const labelled = on && (s.filter === "all" || found(n) || isSel);
+        const i = NUMS.indexOf(n), x = Math.round(XS[i]);
+        if (C) {
+          const ch = 8 + Math.round(rnd(i, 4) * (LMAX - 8)), gone = rnd(i, 6) < 0.45, wild = rnd(i, 9) < 0.45;
+          return {
+            n: wild ? crazy(String(n), rnd(i, 10), s.ct + (0.2 + rnd(i, 1) * 2.2) * 1000) : String(n), href: PAGE + n, x: x, h: ch, c: "#2E2E2E", b: gone ? 3 : 0.4, o: gone ? 0 : (0.2 + rnd(i, 7) * 0.45).toFixed(2),
+            dx: Math.round(rnd(i, 3) * (NW() - 172) - x), r: Math.round((rnd(i, 5) - 0.5) * 56), tr: tr(i),
+            ly: BOX - h - 22, fw: 400, lo: wild ? 1 : 0, cnt: "", cy: 0, co: 0, leave: () => {}, lb: wild ? 0 : 8, ldy: Math.round((rnd(i, 8) - 0.5) * 120), pe: "none",
+            pick: () => {}
+          };
+        }
+        return {
+          n: String(n), href: PAGE + n, x: x, h: h, c: on ? "#2E2E2E" : "#BDBDBD", b: on ? 0 : 1.5, o: 1, dx: 0, r: 0, tr: tr(i), lb: 0, ldy: 0, pe: "auto",
+          ly: BOX - h - 22, ldy: (() => {
+            const w = String(n).length * 9 + 6, x0 = x - w / 2, x1 = x + w / 2;
+            for (let lv = 0; lv < 6; lv++) {
+              const t = BOX - h - 22 - lv * 18;
+              if (!placed.some((b) => x0 < b[1] && x1 > b[0] && t < b[3] && t + 16 > b[2])) { placed.push([x0, x1, t, t + 16]); return -lv * 18; }
+            }
+            return 0;
+          })(), fw: isSel ? 700 : 400, lo: labelled || isHov ? 1 : 0,
+          cnt: c + (c === 1 ? " meaning" : " meanings"), cy: BOX - h - 42, co: isHov ? 1 : 0,
+          pick: (e) => { const a = e && e.currentTarget, lab = a && a.previousElementSibling; hover(n, lab ? [lab, lab.previousElementSibling] : null, c + (c === 1 ? " meaning" : " meanings")); if (this.state.sel !== n) markSeen(n); this.setState({ sel: n, hov: n }); },
+          leave: () => { hover(null); this.setState({ hov: null }); }
+        };
+      }); })([])
+    };
+  }
+}
+
+return Component;
+})(DCMini.DCLogic);
+
+window.BOARDS = window.BOARDS || {};
+window.BOARDS['archive'] = (function (DCLogic) {
+const NW = () => (window.NN_W || 1440);
+
+const NUMS = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,17,18,21,24,40,42,67,99,101,108,365,666];
+const ROOM0 = { 1: [], 2: [], 4: [], 5: [], 8: [] };  // example: what the camera counted in the room
+const roomNow = () => (typeof window !== "undefined" && window.nnRoomNow && window.nnRoomNow()) || ROOM0;
+const hover = (n, els, text) => { try { window.nnHover && window.nnHover(n, els, text); } catch (e) {} };
+/* a short hint per number: enough to make you curious, not the whole page */
+const HINTS = {
+  0: "Some drew the beginning of everything as an empty circle.",
+  1: "For some, not a number at all, but the source of every number.",
+  2: "In Cantonese, it sounds like the word for easy.",
+  3: "Japan's emperors still inherit three sacred treasures.",
+  4: "Look for the missing floor in some lifts.",
+  5: "In one Chinese view, the world turns in five phases.",
+  6: "Type it twice in a Chinese chat to wish someone well.",
+  7: "The reason a week has a rhythm.",
+  8: "An Olympic Games opened at a time chosen for it.",
+  9: "A world tree holds this many worlds together.",
+  10: "Count the dots: 1 + 2 + 3 + 4.",
+  11: "A war ended on this hour, of this day, of this month.",
+  12: "Your birth year belongs to one of twelve animals.",
+  13: "Unlucky in one country, a jackpot in another.",
+  17: "A whole poem fits in this many sounds.",
+  18: "Add up the letters of the Hebrew word for life.",
+  21: "The last card of the tarot's major arcana.",
+  24: "Egyptian astronomers divided the night first.",
+  40: "The length of a flood, and of a wandering.",
+  42: "The answer. Nobody knows the question.",
+  67: "An element, a retirement age, and a joke only teenagers get.",
+  99: "A shepherd leaves this many sheep behind.",
+  101: "A first course, a feared room, a skyscraper.",
+  108: "On New Year's Eve, count the temple bells in Japan.",
+  365: "Twelve months of thirty days fell five days short.",
+  666: "Some scholars read it as an emperor's name in code.",
+  14: "Count the pieces of a god, scattered across Egypt.",
+  16: "Count the petals on the emperor's crest.",
+  28: "Add up its divisors and you get it back.",
+  33: "A sage counts the gods, and stops here.",
+  69: "Square it, cube it: every digit shows up once.",
+  144: "A dozen dozens.",
+  404: "What you see when a page is missing.",
+  777: "Three in a row on the reels."
+};
+
+const W = 1440, K = W / 1280, TOP = 290 * K, ROW = 86 * K, HEAD = 230, STACK = 23, GROUP = 26, ROWH = 170, LEFT = 110 * K, RIGHT = W - 150 * K;
+const PAGE = "#number-";
+const sx = (n) => LEFT + Math.log10(n + 1) / Math.log10(667) * (RIGHT + NW() - 1440 - LEFT - 120 * K);
+
+/* floating readouts: where, when, how long — shared by the three displays */
+/* where the visitor is: the browser's position if allowed, else the main city of their time zone */
+const TZ_PLACES = { "Asia/Jerusalem": [31.78, 35.22], "Asia/Tel_Aviv": [32.08, 34.78], "Asia/Amman": [31.95, 35.93], "Asia/Beirut": [33.89, 35.5], "Asia/Dubai": [25.2, 55.27], "Asia/Riyadh": [24.71, 46.68], "Asia/Tehran": [35.69, 51.39], "Asia/Karachi": [24.86, 67.0], "Asia/Kolkata": [28.61, 77.21], "Asia/Calcutta": [28.61, 77.21], "Asia/Bangkok": [13.76, 100.5], "Asia/Ho_Chi_Minh": [10.82, 106.63], "Asia/Saigon": [10.82, 106.63], "Asia/Singapore": [1.35, 103.82], "Asia/Jakarta": [-6.2, 106.85], "Asia/Manila": [14.6, 120.98], "Asia/Shanghai": [31.23, 121.47], "Asia/Hong_Kong": [22.32, 114.17], "Asia/Taipei": [25.03, 121.57], "Asia/Seoul": [37.57, 126.98], "Asia/Tokyo": [35.68, 139.69], "Europe/London": [51.51, -0.13], "Europe/Dublin": [53.35, -6.26], "Europe/Lisbon": [38.72, -9.14], "Europe/Madrid": [40.42, -3.7], "Europe/Paris": [48.86, 2.35], "Europe/Brussels": [50.85, 4.35], "Europe/Amsterdam": [52.37, 4.9], "Europe/Berlin": [52.52, 13.4], "Europe/Zurich": [47.37, 8.54], "Europe/Rome": [41.9, 12.5], "Europe/Vienna": [48.21, 16.37], "Europe/Prague": [50.08, 14.44], "Europe/Warsaw": [52.23, 21.01], "Europe/Stockholm": [59.33, 18.07], "Europe/Oslo": [59.91, 10.75], "Europe/Copenhagen": [55.68, 12.57], "Europe/Helsinki": [60.17, 24.94], "Europe/Athens": [37.98, 23.73], "Europe/Istanbul": [41.01, 28.98], "Europe/Bucharest": [44.43, 26.1], "Europe/Kiev": [50.45, 30.52], "Europe/Kyiv": [50.45, 30.52], "Europe/Moscow": [55.76, 37.62], "Africa/Cairo": [30.04, 31.24], "Africa/Casablanca": [33.57, -7.59], "Africa/Lagos": [6.52, 3.38], "Africa/Nairobi": [-1.29, 36.82], "Africa/Johannesburg": [-26.2, 28.05], "America/New_York": [40.71, -74.01], "America/Toronto": [43.65, -79.38], "America/Chicago": [41.88, -87.63], "America/Denver": [39.74, -104.99], "America/Phoenix": [33.45, -112.07], "America/Los_Angeles": [34.05, -118.24], "America/Vancouver": [49.28, -123.12], "America/Mexico_City": [19.43, -99.13], "America/Bogota": [4.71, -74.07], "America/Lima": [-12.05, -77.04], "America/Santiago": [-33.45, -70.67], "America/Sao_Paulo": [-23.55, -46.63], "America/Argentina/Buenos_Aires": [-34.6, -58.38], "America/Buenos_Aires": [-34.6, -58.38], "Australia/Perth": [-31.95, 115.86], "Australia/Brisbane": [-27.47, 153.03], "Australia/Sydney": [-33.87, 151.21], "Australia/Melbourne": [-37.81, 144.96], "Pacific/Auckland": [-36.85, 174.76], "Pacific/Honolulu": [21.31, -157.86] };
+const fmtLoc = (lat, lon, d) => (lat == null ? "—" : (lat >= 0 ? "N " : "S ") + Math.abs(lat).toFixed(d) + "°") + " / " + (lon >= 0 ? "E " : "W ") + Math.abs(lon).toFixed(d) + "°";
+function tzLoc() {
+  let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+  const p = TZ_PLACES[tz];
+  if (p) return fmtLoc(p[0], p[1], 0);
+  return fmtLoc(null, -new Date().getTimezoneOffset() / 60 * 15, 0);  // unknown zone: longitude from the clock alone
+}
+let LOC = tzLoc();
+function locate(done) {
+  try {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition((p) => { LOC = fmtLoc(p.coords.latitude, p.coords.longitude, 1); done && done(); }, () => {}, { timeout: 6000, maximumAge: 600000 });
+  } catch (e) {}
+}
+const P2 = (v) => String(v).padStart(2, "0");
+const T0 = (() => { let t = Date.now(); try { const s = +localStorage.getItem("nn-t0"); if (s && Date.now() - s < 7200000) t = s; else localStorage.setItem("nn-t0", t); } catch (e) {} return t; })();
+const loadSeen = () => { try { return new Set(JSON.parse(localStorage.getItem("nn-seen") || "[]")); } catch (e) { return new Set(); } };
+const markSeen = (n) => { try { const s = loadSeen(); if (!s.has(n)) { s.add(n); localStorage.setItem("nn-seen", JSON.stringify([...s])); } } catch (e) {} };
+const crazy = (str, k, t0) => { const n = (str.match(/\d/g) || []).length; if (!n || Date.now() < t0) return str; const v = Math.floor(k * 1e6 + (Date.now() - t0) * (0.4 + k * 8.6)) % Math.pow(10, n), d = String(v).padStart(n, "0"); let i = 0; return str.replace(/\d/g, () => d[i++]); };
+function readouts(spots, C, rnd, cx, ct) {
+  const d = new Date(), el = Math.floor((Date.now() - T0) / 1000), EZ = "cubic-bezier(.65,0,.25,1)";
+  const vals = { loc: ["LOCATION", LOC], date: ["DATE", P2(d.getDate()) + "." + P2(d.getMonth() + 1) + "." + d.getFullYear()],
+    time: ["LOCAL TIME", P2(d.getHours()) + ":" + P2(d.getMinutes()) + ":" + P2(d.getSeconds())], seen: ["ITEMS EXPLORED", loadSeen().size + " / " + NUMS.length],
+    sess: ["SESSION TIME", P2(Math.floor(el / 3600)) + ":" + P2(Math.floor(el / 60) % 60) + ":" + P2(el % 60)] };
+  const anim = [[17, 0, "A"], [21, -4, "B"], [15, -7, "A"], [19, -2, "B"], [23, -9, "A"], [18, -5, "B"]];
+  return Object.keys(spots).map((k, i) => {
+    const j = 90 + i, d0 = cx ? (C ? 0.3 + rnd(j, 1) * 2 : rnd(j, 2) * 1.2) : 0, T = cx ? 2.8 : 0.4;
+    const wild = C && rnd(j, 6) < 0.5;  /* in the collapse some readouts vanish, the rest count wildly */
+    return { label: vals[k][0], value: wild ? crazy(vals[k][1], rnd(j, 7), (ct || 0) + d0 * 1000) : vals[k][1], x: spots[k][0], y: spots[k][1],
+      dx: C ? Math.round((rnd(j, 3) - 0.5) * 800) : 0, dy: C ? Math.round((rnd(j, 4) - 0.5) * 500) : 0, r: C ? ((rnd(j, 5) - 0.5) * 70).toFixed(1) : 0,
+      vb: C && !wild ? 9 : 0, vo: C && !wild ? 0.08 : 1, tr: "transform " + T + "s " + EZ + " " + d0.toFixed(2) + "s",
+      vtr: "filter " + T + "s ease " + d0.toFixed(2) + "s, opacity " + T + "s ease " + d0.toFixed(2) + "s",
+      dur: anim[i][0], del: anim[i][1], kf: "metaDrift" + anim[i][2] };
+  });
+}
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { hov: null, filter: (window.NN_FILTER || "all"), chaos: false, cx: false, seed: 1 }; }
+  componentDidMount() { this.clock = setInterval(() => this.setState({ now: Date.now() }), 1000); }
+  componentWillUnmount() { clearTimeout(this.cxT); clearInterval(this.clock); clearInterval(this.fast); }
+  renderVals() {
+    const s = this.state;
+    const FOUND = Object.keys(roomNow()).map(Number);
+    const isFound = (n) => FOUND.indexOf(n) >= 0;
+    const inFocus = (n) => s.filter === "all" || (s.filter === "found" ? isFound(n) : !isFound(n));
+    /* A world without order: the sheet comes apart line by line */
+    const C = s.chaos, rnd = (i, j) => { const v = Math.sin((s.seed + i * 13.37 + j * 71.9) * 12.9898) * 43758.5453; return v - Math.floor(v); };
+    const EZ = "cubic-bezier(.65,0,.25,1)";
+    const dl = (i) => s.cx ? (C ? 0.2 + rnd(i, 1) * 2.4 : rnd(i, 2) * 1.4) : 0;
+    const tr = (i, T) => { T = s.cx ? T || 2.8 : 0.45; const d = dl(i).toFixed(2); return ["transform", "opacity", "filter"].map((p) => p + " " + T + "s " + EZ + " " + d + "s").join(", "); };
+    const H = Math.round(TOP + ROW * NUMS.length + 200 * K);
+    const TAIL = 120;
+    const V = {
+      HEAD: HEAD, ROWH: ROWH, ROWGAP: ROWH - 30, TAIL: TAIL, scrollY: C ? "hidden" : "auto", bandOp: C ? 0 : 1,
+      navOp: C ? 0.25 : 1, navBlur: C ? 2 : 0, endOp: C ? 0 : 1,
+      tbcY: Math.round(TOP + ROW * NUMS.length + (H - TOP - ROW * NUMS.length) / 2 - 10),
+      trigOp: C ? 0 : 1, trigPe: C ? "none" : "auto",
+      qOp: C ? 1 : 0, qBlur: C ? 0 : 8, qPe: C ? "auto" : "none", qDl: C ? 3.6 : 0, qHidden: C ? "false" : "true", qTop: 0,
+      chaosOn: () => { clearTimeout(this.cxT); clearInterval(this.fast); this.fast = setInterval(() => this.setState({ now: Date.now() }), 60); this.setState({ chaos: true, cx: true, seed: Math.random() * 1000, hov: null, ct: Date.now() }); },
+      chaosOff: () => { clearInterval(this.fast); this.setState({ chaos: false }); clearTimeout(this.cxT); this.cxT = setTimeout(() => this.setState({ cx: false }), 4300); },
+      H: Math.round(TOP + ROW * NUMS.length + 200 * K),
+      tabs: [["all", "Numbers"], ["found", "In your room"]].map(([id, label]) => ({
+        label: label, on: s.filter === id ? "true" : "false",
+        line: s.filter === id ? "#2E2E2E" : "transparent", fg: s.filter === id ? "#2E2E2E" : "#777777", blur: s.filter === id ? 0 : 1.8,
+        pick: () => this.setState({ filter: id })
+      })),
+      guides: [0, 1, 10, 100, 666].map((v, i) => ({
+        v: String(v), x: Math.round(sx(v)), h: ROWH * NUMS.length,
+        lx: Math.round(sx(v) + 5), ly: HEAD - 30,
+        dx: C ? Math.round((rnd(i + 40, 3) - 0.5) * 500) : 0, r: C ? ((rnd(i + 40, 4) - 0.5) * 14).toFixed(1) : 0,
+        o: C ? 0.35 : 1, lo: C ? 0 : 1, lb: C ? 6 : 0, tr: tr(i + 40, 3.2)
+      })),
+      rows: null,
+      _rows: NUMS.map((n, i) => {
+        const focus = inFocus(n), lit = focus || s.hov === n;
+        const base = Math.round(TOP + (i + 1) * ROW), size = focus ? 44 : 32;
+        const t = tr(i), ntr = s.cx ? tr(i, 2.2) : "filter 0.45s ease, opacity 0.45s ease";
+        const chaos = C ? {
+          lo: (0.12 + rnd(i, 6) * 0.5).toFixed(2), dx: Math.round((rnd(i, 3) - 0.5) * 900), dy: Math.round((rnd(i, 4) - 0.5) * 1400),
+          rot: ((rnd(i, 5) - 0.5) * 34).toFixed(1), sx: (0.15 + rnd(i, 7) * 0.75).toFixed(2), ox: Math.round(rnd(i, 9) * 100),
+          to: 0, blur: rnd(i, 12) < 0.45 ? 0 : 12, op: rnd(i, 12) < 0.45 ? 0.85 : 0, wildN: rnd(i, 12) < 0.45, ndx: Math.round((rnd(i, 10) - 0.5) * 300), ndy: Math.round((rnd(i, 11) - 0.5) * 300), pe: "none", iop: 0, ib: 6
+        } : { dx: 0, dy: 0, rot: 0, sx: 1, ox: 50, to: 0.5, ndx: 0, ndy: 0, pe: "auto", ib: 0 };
+        return Object.assign({
+          n: String(n), href: PAGE + n, idx: "(" + String(i + 1).padStart(2, "0") + ")", tr: t, ntr: ntr,
+          base: base, lw: focus ? 1.4 : 0.7, lo: focus ? 0.75 : 0.16,
+          th: i % 5 === 4 ? 20 : 10,
+          st: HEAD + i * STACK, z: i + 1, bg: C ? "transparent" : "#FFFFFF",
+          x: Math.round(sx(n)), y: 4, size: size,
+          blur: lit ? 0 : 4, op: lit ? 1 : 0.4,
+          iy: base - 20, iop: focus ? 1 : 0.35,
+          hint: HINTS[n] || "", hx: Math.round(sx(n)) + String(n).length * (size * 0.6) + 26, ho: s.hov === n ? 1 : 0, hdx: s.hov === n ? 0 : -8,
+          on: (e) => { if (!this.state.chaos) { hover(n, e && e.currentTarget, HINTS[n] || ""); this.setState({ hov: n }); } }, off: () => { hover(null); this.setState({ hov: null }); }
+        }, chaos, chaos.wildN ? { n: crazy(String(n), rnd(i, 13), s.ct + dl(i) * 1000) } : {});
+      })
+    };
+    V.rows = V._rows;
+    return V;
+  }
+}
+
+return Component;
+})(DCMini.DCLogic);
+
+window.BOARDS = window.BOARDS || {};
+window.BOARDS['collection'] = (function (DCLogic) {
+const NW = () => (window.NN_W || 1440);
+
+/* what the phone sends: the number, the line you wrote, the day you found it (DD.MM.YYYY) */
+/* until the phone sends its own, an example collection; anything stored as nn-collection ([[n, line, date], …]) takes its place */
+const EXAMPLE = [
+  [4, "The window in my grandmother\u2019s kitchen. Four panes, one view I knew by heart.", "06.12.2026"],
+  [7, "Seven steps up to our first apartment. I counted them every night.", "05.12.2026"],
+  [2, "Two cups left on the table after a long conversation.", "03.12.2026"],
+  [3, "Three lamps outside the studio. One of them always flickers.", "01.12.2026"]
+];
+const ENTRIES = (() => { try { const v = JSON.parse(localStorage.getItem("nn-collection") || "null"); if (Array.isArray(v) && v.length) return v; } catch (e) {} return EXAMPLE; })();
+const NUMS = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,17,18,21,24,40,42,67,99,101,108,365,666];
+/* 06.12.2026 -> 6/12/26 */
+const short = (s) => { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/.exec(String(s || "")); return m ? (+m[1]) + "/" + (+m[2]) + "/" + m[3].slice(-2) : String(s || ""); };
+class Component extends DCLogic {
+  renderVals() {
+    const cells = NUMS.map((n, i) => { const e = ENTRIES.find((x) => x[0] === n);
+      return { n: String(n), href: "#number-" + n, label: n + (e ? ", collected " + short(e[2]) : "") + ": open its page",
+        f: (i % 5) / 5, y: 170 + Math.floor(i / 5) * 220,
+        col: e ? "#1A1A1A" : "#D2D2D0", b: e ? 0 : 7, d: e ? short(e[2]) : "" }; });
+    const found = new Set(ENTRIES.map((e) => e[0])).size, py = 170 + Math.ceil(NUMS.length / 5) * 220 + 20;
+    return { count: found, total: NUMS.length, left: NUMS.length - found, cells, py, H: py + 120 };
+  }
+}
+
+return Component;
+})(DCMini.DCLogic);
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const boards = $("boards"), np = $("fit"), intro = $("introWrap"), ctx = $("ctx"), tab = $("ctxTab");
+  const LS = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+  /* ---------- context panel ---------- */
+  let ctxOpen = false;
+  const ctxW = () => Math.max(Math.round(Math.max(200, Math.min(280, innerWidth * 0.125))), ctx.offsetWidth || 0);
+  window.nnAvailW = () => innerWidth;
+  const applyCtx = (animate) => {
+    const on = ctx.style.display === "block";
+    if (animate) { document.body.classList.add("ctxAnim"); clearTimeout(applyCtx.t); applyCtx.t = setTimeout(() => document.body.classList.remove("ctxAnim"), 700); }
+    document.documentElement.style.setProperty("--ctxw", ctxW() + "px");
+    document.documentElement.style.setProperty("--ctx", "0px");
+    ctx.classList.toggle("open", ctxOpen); document.body.classList.toggle("ctxClosed", on && !ctxOpen); document.body.classList.toggle("ctxIsOpen", on && ctxOpen);
+    fitStage(); if (window.nnFitPage) window.nnFitPage();
+  };
+  const setCtx = (open) => { ctxOpen = open; ctx.style.transform = ""; applyCtx(false); };
+  /* drag the tab out (or just click it) to open; drag the panel back, or click anywhere outside it, to close */
+  let drag = null;
+  const startDrag = (e) => { drag = { x: e.clientX, from: ctxOpen, moved: 0 }; ctx.classList.add("drag"); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} };
+  const moveDrag = (e) => {
+    if (!drag) return; const dx = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(dx));
+    const w = ctxW(), off = Math.max(-w, Math.min(0, (drag.from ? 0 : -w) + dx));
+    if (drag.moved > 4) ctx.style.transform = "translateX(" + off + "px)";
+  };
+  const endDrag = (e) => {
+    if (!drag) return; const dx = e.clientX - drag.x, d = drag; drag = null; ctx.classList.remove("drag");
+    if (d.moved <= 4) { if (tab.contains(e.target) || e.currentTarget === tab) setCtx(!d.from); else setCtx(true); return; }
+    setCtx(d.from ? dx > -ctxW() / 3 : dx > ctxW() / 4);
+  };
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && ctxOpen) setCtx(false); });
+  [tab, ctx].forEach((el) => { el.addEventListener("pointerdown", startDrag); el.addEventListener("pointermove", moveDrag); el.addEventListener("pointerup", endDrag); el.addEventListener("pointercancel", endDrag); });
+  const TZ_PLACES = { "Asia/Jerusalem": [31.78, 35.22], "Asia/Tel_Aviv": [32.08, 34.78], "Asia/Amman": [31.95, 35.93], "Asia/Beirut": [33.89, 35.5], "Asia/Dubai": [25.2, 55.27], "Asia/Riyadh": [24.71, 46.68], "Asia/Tehran": [35.69, 51.39], "Asia/Karachi": [24.86, 67.0], "Asia/Kolkata": [28.61, 77.21], "Asia/Calcutta": [28.61, 77.21], "Asia/Bangkok": [13.76, 100.5], "Asia/Ho_Chi_Minh": [10.82, 106.63], "Asia/Saigon": [10.82, 106.63], "Asia/Singapore": [1.35, 103.82], "Asia/Jakarta": [-6.2, 106.85], "Asia/Manila": [14.6, 120.98], "Asia/Shanghai": [31.23, 121.47], "Asia/Hong_Kong": [22.32, 114.17], "Asia/Taipei": [25.03, 121.57], "Asia/Seoul": [37.57, 126.98], "Asia/Tokyo": [35.68, 139.69], "Europe/London": [51.51, -0.13], "Europe/Dublin": [53.35, -6.26], "Europe/Lisbon": [38.72, -9.14], "Europe/Madrid": [40.42, -3.7], "Europe/Paris": [48.86, 2.35], "Europe/Brussels": [50.85, 4.35], "Europe/Amsterdam": [52.37, 4.9], "Europe/Berlin": [52.52, 13.4], "Europe/Zurich": [47.37, 8.54], "Europe/Rome": [41.9, 12.5], "Europe/Vienna": [48.21, 16.37], "Europe/Prague": [50.08, 14.44], "Europe/Warsaw": [52.23, 21.01], "Europe/Stockholm": [59.33, 18.07], "Europe/Oslo": [59.91, 10.75], "Europe/Copenhagen": [55.68, 12.57], "Europe/Helsinki": [60.17, 24.94], "Europe/Athens": [37.98, 23.73], "Europe/Istanbul": [41.01, 28.98], "Europe/Bucharest": [44.43, 26.1], "Europe/Kiev": [50.45, 30.52], "Europe/Kyiv": [50.45, 30.52], "Europe/Moscow": [55.76, 37.62], "Africa/Cairo": [30.04, 31.24], "Africa/Casablanca": [33.57, -7.59], "Africa/Lagos": [6.52, 3.38], "Africa/Nairobi": [-1.29, 36.82], "Africa/Johannesburg": [-26.2, 28.05], "America/New_York": [40.71, -74.01], "America/Toronto": [43.65, -79.38], "America/Chicago": [41.88, -87.63], "America/Denver": [39.74, -104.99], "America/Phoenix": [33.45, -112.07], "America/Los_Angeles": [34.05, -118.24], "America/Vancouver": [49.28, -123.12], "America/Mexico_City": [19.43, -99.13], "America/Bogota": [4.71, -74.07], "America/Lima": [-12.05, -77.04], "America/Santiago": [-33.45, -70.67], "America/Sao_Paulo": [-23.55, -46.63], "America/Argentina/Buenos_Aires": [-34.6, -58.38], "America/Buenos_Aires": [-34.6, -58.38], "Australia/Perth": [-31.95, 115.86], "Australia/Brisbane": [-27.47, 153.03], "Australia/Sydney": [-33.87, 151.21], "Australia/Melbourne": [-37.81, 144.96], "Pacific/Auckland": [-36.85, 174.76], "Pacific/Honolulu": [21.31, -157.86] };
+  const fmtLoc = (lat, lon, d) => (lat == null ? "—" : (lat >= 0 ? "N " : "S ") + Math.abs(lat).toFixed(d) + "°") + " / " + (lon >= 0 ? "E " : "W ") + Math.abs(lon).toFixed(d) + "°";
+  let LOC = (() => { let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {} const p = TZ_PLACES[tz]; return p ? fmtLoc(p[0], p[1], 0) : fmtLoc(null, -new Date().getTimezoneOffset() / 4, 0); })();
+  /* where you are: from the browser if allowed, else the city of the time zone; the weather service gives the temperature and the ground's height there */
+  let HERE = (() => { let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {} return TZ_PLACES[tz] || null; })(), GPS_ALT = null;
+  const weather = () => {
+    if (!HERE) return;
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=" + (+HERE[0]).toFixed(3) + "&longitude=" + (+HERE[1]).toFixed(3) + "&current=temperature_2m")
+      .then((r) => r.json()).then((w) => {
+        if (w && w.current && Number.isFinite(w.current.temperature_2m)) $("cxTemp").textContent = Math.round(w.current.temperature_2m) + "\u00b0C";
+        if (GPS_ALT == null && w && Number.isFinite(w.elevation)) $("cxAlt").textContent = Math.round(w.elevation) + " m";
+      }).catch(() => {});
+  };
+  try { navigator.geolocation && navigator.geolocation.getCurrentPosition((p) => {
+    LOC = fmtLoc(p.coords.latitude, p.coords.longitude, 1); HERE = [p.coords.latitude, p.coords.longitude];
+    if (Number.isFinite(p.coords.altitude)) { GPS_ALT = p.coords.altitude; $("cxAlt").textContent = Math.round(GPS_ALT) + " m"; }
+    tick(); weather(); }, () => {}, { timeout: 6000, maximumAge: 600000 }); } catch (e) {}
+  weather(); setInterval(weather, 15 * 60 * 1000);
+  /* the cursor, live, in screen pixels */
+  let curRaf = 0, curXY = null;
+  addEventListener("pointermove", (e) => { curXY = [e.clientX, e.clientY]; if (!curRaf) curRaf = requestAnimationFrame(() => { curRaf = 0; $("cxCur").textContent = "X " + Math.round(curXY[0]) + " / Y " + Math.round(curXY[1]); }); }, { passive: true });
+
+  const P2 = (v) => String(v).padStart(2, "0");
+  const T0 = (() => { let t = Date.now(); const s = +LS.get("nn-t0"); if (s && Date.now() - s < 7200000) t = s; else LS.set("nn-t0", t); return t; })();
+
+  const tick = () => {
+    const d = new Date(), el = Math.floor((Date.now() - T0) / 1000);
+    let seen = 0; try { seen = JSON.parse(LS.get("nn-seen") || "[]").length; } catch (e) {}
+    $("cxLoc").textContent = LOC; $("cxDate").textContent = P2(d.getDate()) + "." + P2(d.getMonth() + 1) + "." + d.getFullYear();
+    $("cxTime").textContent = P2(d.getHours()) + ":" + P2(d.getMinutes()) + ":" + P2(d.getSeconds());
+    $("cxSeen").textContent = seen + " / 26";
+    const ny = new Date(d.getFullYear() + 1, 0, 1), today = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    $("cxDays").textContent = Math.round((ny - today) / 864e5) - 1;
+
+    $("cxSess").textContent = P2(Math.floor(el / 3600)) + ":" + P2(Math.floor(el / 60) % 60) + ":" + P2(el % 60);
+  };
+  setInterval(tick, 1000); tick();
+
+  /* ---------- the boards fit the screen ---------- */
+  let current = null, curStage = null, curUnmount = null, fitT = null;
+  const stages = () => boards.querySelectorAll(".bstage");
+  function fitStage() {
+    const W = Math.round(Math.max(1200, Math.min(2600, 900 * innerWidth / innerHeight))), s = Math.min(window.nnAvailW() / W, innerHeight / 900);
+    const changed = window.NN_W !== W; window.NN_W = W;
+    stages().forEach((st) => { st.style.width = W + "px"; st.style.setProperty("--W", W + "px"); st.style.transform = "translate(-50%,-50%) scale(" + s + ")"; });
+    /* the panel's values are set at the header's size: 15 px in the design, scaled with the page */
+    document.documentElement.style.setProperty("--hdr", (15 * s).toFixed(2) + "px");
+    if (changed && current) { clearTimeout(fitT); fitT = setTimeout(() => { const n = current; dropBoard(); showBoard(n, false); }, 150); }
+  }
+  addEventListener("resize", () => applyCtx(false));
+
+  /* ---------- what the camera found ---------- */
+  window.nnRoomNow = () => { try { const r = JSON.parse(LS.get("nn-room") || "null"); return r && Object.keys(r).length ? r : null; } catch (e) { return null; } };
+  /* where each number was counted in the opening, in % of the screen (the live camera fills the screen the same way) */
+  let MARKS = []; try { MARKS = JSON.parse(LS.get("nn-marks") || "[]"); } catch (e) {}
+  try { localStorage.removeItem("nn-photo"); } catch (e) {}  /* no photograph is kept */
+  const camBg = $("camBg"), vid = camBg.querySelector("video"), marks = $("marks");
+  const box = (r, text, delay, tag) => {
+    const e = document.createElement("div"); e.className = tag ? "mk tag" : "mk";
+    e.style.cssText = "left:" + r[0] + "px;top:" + r[1] + "px;width:" + r[2] + "px;height:" + r[3] + "px";
+    if (text) { const lab = document.createElement("b"); lab.textContent = text; e.appendChild(lab); }
+    marks.appendChild(e); setTimeout(() => e.classList.add("on"), 20 + (delay || 0)); return e;
+  };
+  /* hover: a box around the number with its note, and in your room, boxes where it was counted */
+  let follow = 0;
+  window.nnHover = (n, els, text) => {
+    cancelAnimationFrame(follow);
+    marks.querySelectorAll(".mk").forEach((m) => { m.classList.remove("on"); setTimeout(() => m.remove(), 350); });
+    liveEls.clear(); hovN = null;
+    if (n == null) return;
+    const list = !els ? [] : Array.isArray(els) ? els.filter(Boolean) : [els];
+    const around = () => {
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      list.forEach((el) => [el, ...el.querySelectorAll("*")].forEach((c) => { const r = c.getBoundingClientRect(); if (r.width && r.height) { x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); } }));
+      const p = 8; return x1 > x0 ? [x0 - p, y0 - p, x1 - x0 + 2 * p, y1 - y0 + 2 * p] : null;
+    };
+    const r0 = around();
+    if (r0) {
+      const b = box(r0, text, 0, true);  /* the number itself gets only its note, no outline */
+      const t0 = performance.now(), loop = () => { const r = around(); if (r) { b.style.left = r[0] + "px"; b.style.top = r[1] + "px"; b.style.width = r[2] + "px"; b.style.height = r[3] + "px"; } if (performance.now() - t0 < 900) follow = requestAnimationFrame(loop); };
+      follow = requestAnimationFrame(loop);
+    }
+    hovN = n; drawLive();
+  };
+  /* in your room: one box for each place the hovered number is counted right now; boxes glide as the camera re-finds them */
+  let hovN = null; const liveEls = new Map();
+  const dropEl = (e) => { e.classList.remove("on"); setTimeout(() => e.remove(), 350); };
+  const drawLive = () => {
+    if (hovN == null || !document.body.classList.contains("camInk")) { liveEls.forEach(dropEl); liveEls.clear(); return; }
+    const W = innerWidth, H = innerHeight, keys = new Set();
+    MARKS.filter((m) => m.n === hovN).forEach((m, i) => {
+      const k = m.k || (m.n + " " + m.w), r = [m.b[0] / 100 * W, m.b[1] / 100 * H, m.b[2] / 100 * W, m.b[3] / 100 * H]; keys.add(k);
+      let e = liveEls.get(k);
+      if (!e) { e = box(r, m.n + " " + m.w, 120 + i * 120); e.classList.add("live"); liveEls.set(k, e); }
+      else { e.style.left = r[0] + "px"; e.style.top = r[1] + "px"; e.style.width = r[2] + "px"; e.style.height = r[3] + "px"; }
+    });
+    liveEls.forEach((e, k) => { if (!keys.has(k)) { dropEl(e); liveEls.delete(k); } });
+  };
+
+  /* ---------- the camera opening ---------- */
+  const showIntro = (on) => {
+    if (on && intro.firstChild && intro.firstChild.dataset.kept) {
+      /* the opening was kept (its frame holds the camera): wake it from the start instead of building a new one */
+      delete intro.firstChild.dataset.kept; intro.firstChild.style.display = "";
+      try { intro.firstChild.contentWindow.postMessage({ nnWake: 1 }, "*"); } catch (e) {}
+    }
+    if (on && !intro.firstChild) {
+      const bytes = Uint8Array.from(atob(window.INTRO_B64), (c) => c.charCodeAt(0));
+      /* srcdoc keeps the opening on the page's own origin, so the camera permission given to the page also applies here */
+      const f = document.createElement("iframe"); f.allow = "camera *; fullscreen *"; f.title = "Camera opening";
+      f.srcdoc = new TextDecoder().decode(bytes); intro.appendChild(f);
+    }
+    if (!on && intro.firstChild && !intro.firstChild.dataset.kept) {
+      /* a camera that the opening's own frame asked for ends with that frame, and asking again means a second prompt:
+         so while the frame holds the camera it is hidden and put to sleep, not removed */
+      if (stream && streamFromFrame && live(stream)) { const f = intro.firstChild; f.dataset.kept = "1"; f.style.display = "none"; try { f.contentWindow.postMessage({ nnSleep: 1 }, "*"); } catch (e) {} }
+      else intro.innerHTML = "";
+    }
+    intro.style.display = on ? "block" : "none";
+    ctx.style.display = tab.style.display = on ? "none" : "block";
+    applyCtx(false);
+  };
+  let handingOver = false;
+  addEventListener("message", (e) => {
+    const d = e.data || {};
+    if (d.nnRoom && typeof d.nnRoom === "object") {
+      const r = {}; Object.keys(d.nnRoom).forEach((k) => { if (/^\d+$/.test(k) && Array.isArray(d.nnRoom[k])) r[k] = d.nnRoom[k].map(String).slice(0, 6); });
+      LS.set("nn-room", JSON.stringify(r));
+    }
+    if (d.nnPhoto && typeof d.nnPhoto === "object" && Array.isArray(d.nnPhoto.marks)) {
+      MARKS = d.nnPhoto.marks.filter((m) => m && Number.isFinite(+m.n) && Array.isArray(m.b)).slice(0, 40)
+        .map((m) => ({ n: +m.n, w: String(m.w).slice(0, 40), b: m.b.slice(0, 4).map(Number) }));
+      LS.set("nn-marks", JSON.stringify(MARKS));
+    }
+    const g = d.nnGo;
+    if (typeof g === "string" && /^#(scale|archive|collection|number-\d+)$/.test(g)) {
+      if (intro.style.display === "block") {
+        /* the guide is set up underneath first (In your room, over the photograph), then the opening dissolves into it */
+        window.NN_FILTER = "found"; handingOver = true; location.hash = g;
+        setTimeout(() => { intro.style.transition = "opacity 1.4s var(--ez)"; intro.style.opacity = 0; }, 350);
+        setTimeout(() => { handingOver = false; showIntro(false); intro.style.opacity = 1; intro.style.transition = ""; }, 1900);
+      } else location.hash = g;
+    }
+  });
+
+  /* ---------- routes: #intro · #scale (home) · #archive · #collection (#layers goes there too) · #number-N ---------- */
+  const viewOf = (h) => (h === "" || h === "#" || h === "#intro") ? "intro" : h === "#about" ? "about" : /^#number-\d+$/.test(h) ? "number" : (h === "#archive" ? "archive" : (h === "#collection" || h === "#layers") ? "collection" : "scale");
+  const fadeIn = (el) => { el.classList.remove("layerIn"); void el.offsetWidth; el.classList.add("layerIn"); };
+  function dropBoard() { if (curUnmount) curUnmount(); if (curStage) curStage.remove(); curUnmount = curStage = current = null; }
+  function showBoard(name, animate) {
+    const st = document.createElement("div"); st.className = "bstage"; st.dataset.board = name; boards.appendChild(st);
+    const prevStage = curStage, prevUnmount = curUnmount;
+    current = name; curStage = st;
+    fitStage();
+    curUnmount = DCMini.mount(window.BOARDS[name], document.getElementById("tpl-" + name), st, {});
+    if (animate && prevStage) {
+      fadeIn(st);
+      setTimeout(() => { if (prevUnmount) prevUnmount(); prevStage.remove(); }, 600);
+    } else if (prevStage) { if (prevUnmount) prevUnmount(); prevStage.remove(); }
+  }
+  /* ---------- About: loose lines on the site's two columns, each sharpening as you scroll down to it ---------- */
+  const about = $("about"), aboutIn = $("aboutIn"), aboutNav = $("aboutNav"), aboutHint = $("aboutHint");
+  const AB_H = 3850, REVEAL = 640;   /* the last line sits near the bottom of the window when scrolled to the end */
+  /* the days spent on the guide: fill this in (null shows a dash) */
+  const AB_DAYS = 60;
+  /* a strict grid: three columns of the site's grid (62, 461 = halfway, 860 = the right column), one line every 400 px */
+  const AB_COL = [62, 461, 860], AB_ROW = (i) => 150 + i * 400;
+  const AB_LINES = [
+    "4 is my lucky number.",
+    "400 kinds of pasta, and I love them all.",
+    "\u201c101\u201d is a field guide to what numbers mean across cultures, religions and traditions. The same number can promise luck in one place and bring fear in another. The guide gathers those readings, names where each one comes from, and keeps belief apart from fact.",
+    "26 Numbers \u2014 and still counting",
+    "75 Cultural meanings",
+    "41 traditions and fields",
+    (AB_DAYS == null ? "\u2014" : String(AB_DAYS)) + " days in the making",
+    "\u221e Interpretations",
+    "1 Designer / Yali Eldar"
+  ].map((t, i) => [AB_COL[(i + 1) % 3], AB_ROW(i + 1), t.length > 60 ? "518px" : t.length > 30 ? "399px" : "auto", t]);
+  let abEls = [], abScale = 1;
+  const buildAbout = () => {
+    if (abEls.length) return;
+    abEls = AB_LINES.map(([x, y, w, text, links]) => {
+      const e = document.createElement("div"); e.className = "al off"; e.style.width = w;
+      const p = document.createElement("p"); p.style.margin = "0";
+      if (/^4 /.test(text)) { const f = document.createElement("span"); f.className = "ab4"; f.textContent = "4"; const r = document.createElement("span"); r.className = "abRest"; r.textContent = text.slice(1); p.append(f, r); }
+      else if (/^\u221e/.test(text)) { const f = document.createElement("span"); f.className = "abInf"; f.textContent = "\u221e"; p.append(f, text.slice(1)); }
+      else p.textContent = text;
+      e.appendChild(p);
+      if (links) { const q = document.createElement("p"); q.style.cssText = "margin:14px 0 0;display:flex;gap:26px";
+        q.innerHTML = '<a href="https://www.linkedin.com/in/yali-eldar-460526393" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:yali.eldar@gmail.com">yali.eldar@gmail.com</a>'; e.appendChild(q); }
+      e.dataset.x = x; e.dataset.y = y; aboutIn.appendChild(e); return e;
+    });
+    const sp = document.createElement("div"); sp.id = "aboutSpace"; sp.style.cssText = "position:absolute;left:0;top:0;width:1px"; about.appendChild(sp);
+  };
+  /* the same frame as the boards: the board width (NN_W), scaled to the window's height; 62 = left margin, W - 580 = the right column */
+  const layoutAbout = () => {
+    const W = window.NN_W || 1440, s = Math.min(innerWidth / W, innerHeight / 900), left = (innerWidth - W * s) / 2;
+    abScale = s;
+    aboutIn.style.width = W + "px"; aboutIn.style.height = AB_H + "px";
+    aboutIn.style.transform = "translate(" + left + "px,0) scale(" + s + ")";
+    aboutNav.style.transform = "translate(" + (left + 62 * s) + "px," + (40 * s) + "px) scale(" + s + ")";
+    $("aboutSpace").style.height = AB_H * s + "px";
+    abEls.forEach((e) => { e.style.left = (+e.dataset.x + (W - 1440) * (+e.dataset.x / 1378)) + "px"; e.style.top = e.dataset.y + "px"; });
+    revealAbout();
+  };
+  const revealAbout = () => {
+    const t = about.scrollTop / abScale, atEnd = about.scrollTop + about.clientHeight >= about.scrollHeight - 4;
+    const edge = atEnd && t > 8 ? Infinity : t > 8 ? t + REVEAL : 650;   /* on arrival, the first line is already in focus */   /* at the very end, everything is in focus */
+    abEls.forEach((e) => e.classList.toggle("off", +e.dataset.y >= edge));
+    aboutHint.style.opacity = t > 40 ? 0 : 1;
+  };
+  about.addEventListener("scroll", revealAbout, { passive: true });
+  addEventListener("resize", () => { if (about.style.display === "block") layoutAbout(); });
+  const showAbout = () => { buildAbout(); about.style.display = "block"; about.scrollTop = 0; layoutAbout(); };
+
+  /* ---------- into About through the 4: the screen zooms in on wherever the 4 is, and the 4 becomes the first line ---------- */
+  const findFour = (anywhere) => {
+    if (!curStage) return null;
+    const w = document.createTreeWalker(curStage, NodeFilter.SHOW_TEXT); let best = null, n;
+    while ((n = w.nextNode())) {
+      if (n.nodeValue.trim() !== "4") continue;
+      const el = n.parentElement, cs = getComputedStyle(el);
+      if (cs.visibility === "hidden" || +cs.opacity < 0.2) continue;
+      const i = n.nodeValue.indexOf("4"), r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1);
+      const b = r.getBoundingClientRect();
+      if (b.width < 1 || (!anywhere && (b.bottom < 0 || b.top > innerHeight || b.right < 0 || b.left > innerWidth))) continue;
+      if (!best || b.height > best.b.height) best = { b, cs, el };
+    }
+    return best;
+  };
+  /* a 4 only counts as on screen if nothing lies over it (the Archive's rows stack over one another as you scroll) */
+  const uncovered = (f) => { const x = f.b.left + f.b.width / 2, y = f.b.top + f.b.height * 0.7, pt = document.elementFromPoint(x, y);
+    return pt && (pt === f.el || f.el.contains(pt)); };
+  const zoomToFour = () => {
+    const f = findFour(false);
+    if (f && uncovered(f)) { diveInto(f); return true; }
+    /* otherwise ease the 4 out into the open first: scroll until its row lies in its own place, then dive */
+    const g = f || findFour(true); if (!g) return false;
+    let sc = g.el.parentElement; while (sc && sc !== curStage && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+    if (!sc || sc === curStage) return false;
+    const k = sc.getBoundingClientRect().height / sc.clientHeight || 1;
+    let row = g.el; while (row && row !== sc && getComputedStyle(row).position !== "sticky") row = row.parentElement;
+    let top;
+    if (row && row !== sc && row.nextElementSibling) {
+      /* where the row sits in the flow (the spacer after it never sticks) */
+      const natural = row.nextElementSibling.offsetTop - row.offsetHeight + row.offsetParent.offsetTop;
+      top = Math.max(0, natural - sc.clientHeight * 0.5);
+    } else top = sc.scrollTop + (g.b.top + g.b.height / 2 - innerHeight / 2) / k;
+    sc.scrollTo({ top, behavior: "smooth" });
+    let last = -1, still = 0;
+    const wait = () => {
+      if (shown !== "about") return;
+      if (Math.abs(sc.scrollTop - last) < 0.5) still++; else still = 0;
+      last = sc.scrollTop;
+      if (still < 3) { requestAnimationFrame(wait); return; }
+      const h = findFour(false); if (h) diveInto(h); else { about.style.zIndex = 3; showAbout(); fadeIn(about); }
+    };
+    requestAnimationFrame(wait);
+    return true;
+  };
+  const diveInto = (f) => {
+    const { b, cs } = f, c = { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+    const cl = document.createElement("span"); cl.textContent = "4"; cl.setAttribute("aria-hidden", "true");
+    cl.style.cssText = "position:fixed;z-index:60;pointer-events:none;text-align:center;white-space:pre;transform-origin:50% 50%;color:#2E2E2E;" +
+      "left:" + b.left + "px;top:" + b.top + "px;width:" + b.width + "px;height:" + b.height + "px;line-height:" + b.height + "px;" +
+      "font-family:" + cs.fontFamily + ";font-size:" + cs.fontSize + ";font-weight:" + cs.fontWeight;
+    document.body.appendChild(cl);
+    if (f.el) f.el.setAttribute("data-diving", "");   /* the moving 4 replaces the one on the screen (kept hidden through redraws) */
+    /* the About page waits underneath, invisible, so the 4 knows where to land */
+    about.classList.add("abIntro"); about.style.opacity = "0"; about.style.zIndex = 3; showAbout();
+    const t = about.querySelector(".ab4").getBoundingClientRect();
+    const s2 = t.height / b.height, dx = t.left + t.width / 2 - c.x, dy = t.top + t.height / 2 - c.y;
+    const br = boards.getBoundingClientRect();
+    boards.style.transformOrigin = (c.x - br.left) + "px " + (c.y - br.top) + "px";
+    /* one unbroken motion, drawn frame by frame: the camera flies into the screen around the 4, while the 4 itself
+       goes straight to its place in the line */
+    const T = 1700, peak = Math.max(1, innerHeight * 0.26 / b.height);
+    const A = 0;   /* no detour: the 4 goes straight to its place */
+    const io = (u) => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    const sm = (a, z, u) => { const k = Math.min(1, Math.max(0, (u - a) / (z - a))); return k * k * (3 - 2 * k); };
+    const t0 = performance.now();
+    const step = (now) => {
+      const u = Math.min(1, (now - t0) / T), e = io(u);
+      if (shown !== "about") { cl.remove(); boards.style.transform = boards.style.opacity = boards.style.filter = boards.style.transformOrigin = ""; about.classList.remove("abIntro"); about.style.opacity = ""; return; }
+      const ls = e * Math.log(s2) + A * Math.sin(Math.PI * e);
+      cl.style.transform = "translate(" + dx * e + "px," + dy * e + "px) scale(" + Math.exp(ls) + ")";
+      boards.style.transform = "scale(" + Math.exp(Math.log(9) * Math.pow(u, 1.8)) + ")";
+      boards.style.opacity = 1 - sm(0.15, 0.7, u);
+      boards.style.filter = "blur(" + (7 * sm(0.1, 0.7, u)).toFixed(2) + "px)";
+      about.style.opacity = sm(0.5, 0.95, u);
+      if (u < 1) { requestAnimationFrame(step); return; }
+      boards.style.transform = boards.style.opacity = boards.style.filter = boards.style.transformOrigin = "";
+      dropBoard(); boards.style.display = "none"; np.style.display = "none";
+      about.style.opacity = ""; about.classList.remove("abIntro"); cl.remove();   /* the real 4 takes over, the rest of the line fades in */
+    };
+    requestAnimationFrame(step);
+    return true;
+  };
+
+  let shown = null;
+  function route() {
+    const v = viewOf(location.hash), was = shown; shown = v;
+    if (v === "intro") { dropBoard(); boards.style.display = "none"; np.style.display = "none"; showIntro(true); document.title = "Not Just a Number"; return; }
+    if (!handingOver) showIntro(false);
+    const ease = was && was !== "intro" && !handingOver;
+    if (v === "about") {
+      document.title = "Not Just a Number \u2014 About"; window.nnHover(null);
+      about.style.zIndex = 3; showAbout(); if (ease) fadeIn(about);
+      setTimeout(() => { if (shown === "about") { dropBoard(); boards.style.display = "none"; np.style.display = "none"; } }, ease ? 600 : 0);
+      return;
+    }
+    if (was === "about") { about.style.zIndex = 1; setTimeout(() => { if (shown !== "about") about.style.display = "none"; }, 600); }
+    if (v === "number") {
+      document.title = "Not Just a Number — " + location.hash.slice(8);
+      if (was === "number") return;
+      np.style.display = ""; np.style.zIndex = 2; boards.style.zIndex = 1;
+      if (ease || was === "about") fadeIn(np);
+      setTimeout(() => { if (shown === "number") { dropBoard(); boards.style.display = "none"; } }, ease ? 600 : 0);
+      window.nnHover(null);
+      return;
+    }
+    document.title = "Not Just a Number — " + (v === "collection" ? "My Collection" : v[0].toUpperCase() + v.slice(1));
+    const fromNumber = was === "number";
+    boards.style.display = "block"; boards.style.zIndex = 2; np.style.zIndex = 1;
+    if (current !== v) showBoard(v, ease && !fromNumber && was !== "about");
+    if ((fromNumber || was === "about") && ease) { fadeIn(boards); setTimeout(() => { if (shown !== "number") np.style.display = "none"; }, 600); }
+    else np.style.display = "none";
+    window.nnHover(null);
+  }
+  addEventListener("hashchange", route);
+  route();
+
+  /* ---------- In your room: the photograph behind the boards ---------- */
+  /* asked for once; while nothing shows it, its video is paused instead of closed, so the browser never asks again */
+  let streamP = null, stream = null;
+  const live = (st) => st && st.getVideoTracks().some((t) => t.readyState === "live");
+  window.nnGetStream = () => {
+    /* a stream handed over by the opening ends when the opening's frame is removed: ask again here (permission is already given, so no prompt) */
+    if (stream && !live(stream)) { stream = null; streamP = null; }
+    if (!streamP) streamP = navigator.mediaDevices.getUserMedia({ video: { width: 1920, height: 1080 }, audio: false })
+      .then((st) => { stream = st; return st; }).catch((e) => { streamP = null; throw e; });
+    return streamP.then((st) => { st.getVideoTracks().forEach((t) => (t.enabled = true)); return st; });
+  };
+  /* the opening asks for the camera itself (the click is there) and hands the stream over */
+  let streamFromFrame = false;
+  window.nnSetStream = (st) => { if (st && !stream) { stream = st; streamP = Promise.resolve(st); streamFromFrame = true; } };
+  window.nnPeekStream = () => (stream && stream.getVideoTracks().some((t) => t.readyState === "live") ? stream : null);
+  /* ---------- the room, counted live: the same detector as the opening, run on the camera while "In your room" is on ---------- */
+  const HV = "3.3.6", GUIDE = new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13,17,18,21,24,40,42,67,99,101,108,365,666]);
+  let human = null, humanP = null, liveRun = false;
+  const loadHuman = () => humanP || (humanP = (window.nnHumanForTest ? Promise.resolve(window.nnHumanForTest) :
+    import("https://cdn.jsdelivr.net/npm/@vladmandic/human@" + HV + "/dist/human.esm.js").then(async (mod) => {
+      const Human = mod.default || mod.Human;
+      const h = new Human({ modelBasePath: "https://cdn.jsdelivr.net/npm/@vladmandic/human@" + HV + "/models/", backend: "webgl", debug: false, cacheSensitivity: 0, filter: { enabled: false },
+        face: { enabled: true, detector: { maxDetected: 4, rotation: false }, mesh: { enabled: true }, iris: { enabled: false }, emotion: { enabled: false }, description: { enabled: false }, antispoof: { enabled: false }, liveness: { enabled: false } },
+        hand: { enabled: true, maxDetected: 2, landmarks: true },
+        object: { enabled: true, modelPath: "centernet.json", minConfidence: 0.35, maxDetected: 12 },
+        body: { enabled: false }, gesture: { enabled: false }, segmentation: { enabled: false } });
+      await h.load(); await h.warmup(); return h;
+    })).then((h) => (human = h)).catch((e) => { humanP = null; throw e; }));
+  /* video pixels to % of the screen: the video covers the window and is mirrored */
+  const vPct = (x, y, w, h) => {
+    const cw = innerWidth, ch = innerHeight, vw = vid.videoWidth, vh = vid.videoHeight, sc = Math.max(cw / vw, ch / vh), ox = (cw - vw * sc) / 2, oy = (ch - vh * sc) / 2;
+    return [(ox + (vw - x - w) * sc) / cw * 100, (oy + y * sc) / ch * 100, w * sc / cw * 100, h * sc / ch * 100];
+  };
+  const pBox = (pts, pad) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    pts.forEach((q) => { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); });
+    return [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad]; };
+  const plural = (w, n) => n === 1 ? w : /(s|x|ch|sh)$/.test(w) ? w + "es" : w + "s";
+  const SEEN = new Map();   /* key -> { k, n, w, b, t }: what was counted, and when it was last seen */
+  let roomStr = "";
+  const liveLoop = async () => {
+    if (!document.body.classList.contains("cam")) { liveRun = false; return; }
+    try {
+      if (vid.readyState >= 2 && vid.videoWidth) {
+        const r = await human.detect(vid), now = performance.now();
+        const put = (k, n, w, b) => { if (!GUIDE.has(n)) return; const o = SEEN.get(k);
+          /* boxes ease towards where the thing is now, so they follow without shaking */
+          const nb = o && o.n === n ? o.b.map((v, i) => v + (b[i] - v) * 0.6) : b;
+          SEEN.set(k, { k, n, w, b: nb, t: now }); };
+        const faces = (r.face || []).filter((f) => f.mesh && f.mesh.length > 300);
+        if (faces.length) {
+          const eyes = [], mouths = [];
+          faces.forEach((f) => { const m = f.mesh; eyes.push(m[33], m[133], m[362], m[263], m[159], m[386]); mouths.push(m[61], m[291], m[13], m[14]); });
+          put("eyes", faces.length * 2, "eyes", vPct(...pBox(eyes, 8)));
+          put("mouth", faces.length, faces.length === 1 ? "mouth" : "mouths", vPct(...pBox(mouths, 8)));
+          if (faces.length > 1) put("faces", faces.length, "faces", vPct(...pBox(faces.flatMap((f) => [[f.box[0], f.box[1]], [f.box[0] + f.box[2], f.box[1] + f.box[3]]]), 4)));
+        }
+        const hands = (r.hand || []).filter((h) => h.keypoints && h.keypoints.length >= 21);
+        if (hands.length) put("fingers", hands.length * 5, "fingers", vPct(...pBox(hands.flatMap((h) => h.keypoints.map((q) => [q[0], q[1]])), 10)));
+        const groups = {};
+        (r.object || []).forEach((o) => { if (o.label === "person") return; (groups[o.label] = groups[o.label] || []).push(o.box); });
+        Object.entries(groups).forEach(([label, bs]) => put("obj:" + label, bs.length, plural(label, bs.length), vPct(...pBox(bs.flatMap((q) => [[q[0], q[1]], [q[0] + q[2], q[1] + q[3]]]), 0))));
+        /* forget what has not been seen for a moment */
+        SEEN.forEach((o, k) => { if (now - o.t > 1500) SEEN.delete(k); });
+        MARKS = [...SEEN.values()].map(({ k, n, w, b }) => ({ k, n, w, b }));
+        LS.set("nn-marks", JSON.stringify(MARKS));
+        const room = {}; MARKS.forEach((m) => (room[m.n] = room[m.n] || []).push(m.w));
+        const rs = JSON.stringify(room); if (rs !== roomStr) { roomStr = rs; LS.set("nn-room", rs); }
+        drawLive();
+      }
+    } catch (e) { /* skip a frame */ }
+    setTimeout(liveLoop, 140);
+  };
+  const startLive = () => { if (liveRun) return; liveRun = true; loadHuman().then(() => liveLoop()).catch(() => { liveRun = false; }); };
+  const camOn = () => {
+    camBg.style.display = "block"; document.body.classList.add("cam");
+    window.nnGetStream().then((st) => { if (vid.srcObject !== st) vid.srcObject = st; vid.play().catch(() => {}); }).catch(() => {});
+    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("camInk")));
+    startLive();
+  };
+  const camOff = () => {
+    document.body.classList.remove("camInk"); window.nnHover(null);
+    setTimeout(() => { if (camState) return; document.body.classList.remove("cam"); camBg.style.display = "none";
+      if (stream && intro.style.display !== "block") stream.getVideoTracks().forEach((t) => (t.enabled = false)); }, 700);
+  };
+  const KEYS = { "Numbers": "all", "In your room": "found" };
+  let camState = false;
+  setInterval(() => {
+    const onBoards = boards.style.display === "block" && shown !== "number" && shown !== "about";
+    const b = onBoards && curStage && curStage.querySelector('[role="radiogroup"] [aria-checked="true"]');
+    if (b && KEYS[b.textContent.trim()]) window.NN_FILTER = KEYS[b.textContent.trim()];
+    const want = onBoards && window.NN_FILTER === "found";
+    if (want !== camState) { camState = want; if (want) camOn(); else camOff(); }
+  }, 150);
+})();
+</script>
+</body>
+</html>
