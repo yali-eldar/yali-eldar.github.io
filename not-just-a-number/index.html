@@ -39,7 +39,6 @@ body.ctxAnim .bstage,body.ctxAnim #page{transition:transform .6s var(--ez),filte
 #aboutIn .al a{color:#2E2E2E}
 #aboutIn .abDots{position:absolute;left:0;bottom:calc(100% + 26px)}   /* the line's number, counted out in dots, sitting on the line like the ticks on the Scale */
 #aboutIn .abDots i{position:absolute;width:5px;height:5px;border-radius:50%;background:#2E2E2E}
-#aboutIn .abDots b{position:absolute;width:53px;height:5px;background:#2E2E2E}   /* a bar: five dots' worth, as long as five dots side by side */
 #aboutIn .abDots.inf{width:calc(var(--W, 1440px) - 100%);min-width:600px;height:5px;background:radial-gradient(circle at 2.5px 2.5px,#2E2E2E 2.5px,transparent 2.9px) 0 0/12px 5px repeat-x;
   -webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
 [data-diving]{visibility:hidden!important}
@@ -1594,17 +1593,10 @@ return Component;
       /* above each line, its number as dots: 400 dots over the pasta, 26 over the numbers; infinity runs on to the edge */
       { const m = /^\D?(\d+)/.exec(text), d = document.createElement("div"); d.className = "abDots"; d.setAttribute("aria-hidden", "true");
         if (/^\u221e/.test(text)) d.classList.add("inf");
-        else if (m) {
-          /* counted the old way, as the Maya wrote numbers: a bar is five, a dot is one. Full rows of bars sit on the line, the leftover dots on top */
-          const n = +m[1], bars = Math.floor(n / 5), dots = n % 5, C = Math.min(bars, 4) || 0, br = C ? Math.ceil(bars / C) : 0;
-          const rows = br + (dots ? 1 : 0), BW = 53, GX = 60;
-          d.style.width = Math.max(C * GX - 7, dots * 12 - 7) + "px"; d.style.height = (rows * 12 - 7) + "px";
-          let top = 0;
-          if (dots) { for (let k = 0; k < dots; k++) { const o = document.createElement("i"); o.style.left = k * 12 + "px"; o.style.top = "0px"; d.appendChild(o); } top = 12; }
-          const partial = bars % (C || 1), fullRows = C ? Math.floor(bars / C) : 0;
-          const rowsOfBars = []; if (partial) rowsOfBars.push(partial); for (let r = 0; r < fullRows; r++) rowsOfBars.push(C);
-          rowsOfBars.forEach((cnt, r) => { for (let k = 0; k < cnt; k++) { const b = document.createElement("b"); b.style.left = k * GX + "px"; b.style.top = (top + r * 12) + "px"; d.appendChild(b); } });
-        }
+        else if (m) { const n = +m[1], C = Math.min(n, 20), full = Math.floor(n / C), rest = n - full * C, R = full + (rest ? 1 : 0);
+          d.style.width = (C * 12) + "px"; d.style.height = (R * 12) + "px";
+          for (let i = 0; i < n; i++) { const k = i < rest ? i : i - rest, row = i < rest ? 0 : (rest ? 1 : 0) + Math.floor(k / C), col = i < rest ? i : k % C;
+            const o = document.createElement("i"); o.style.left = col * 12 + "px"; o.style.top = row * 12 + "px"; d.appendChild(o); } }
         if (m || d.classList.contains("inf")) e.appendChild(d); }
       if (links) { const q = document.createElement("p"); q.style.cssText = "margin:14px 0 0;display:flex;gap:26px";
         q.innerHTML = '<a href="https://www.linkedin.com/in/yali-eldar-460526393" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:yali.eldar@gmail.com">yali.eldar@gmail.com</a>'; e.appendChild(q); }
