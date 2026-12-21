@@ -856,15 +856,15 @@ try { document.fonts.ready.then(() => { for (const k in INK) delete INK[k]; last
     <a href="{{selHref}}" aria-label="Open the page for {{sel}}" style="color: inherit; text-decoration: none; pointer-events: {{selPe}}"><span style="display: block; text-align: center; font-family: 'Roboto Mono', monospace; font-size: 360px; line-height: 0.8; filter: blur({{bigBlur}}px); opacity: {{bigOp}}; transform: scale({{bigS}}); transition: {{bigTr}}">{{sel}}</span></a>
   </div>
 
-  <div aria-label="All numbers measured from 0 to 666; the height of each line is the number of meanings recorded for it" style="position: absolute; left: 86px; width: calc(var(--W, 1440px) - 172px); top: 728px; height: 172px">
+  <div aria-label="All numbers measured from 0 to 666; the height of each line is the number of meanings recorded for it" style="position: absolute; left: 64px; width: calc(var(--W, 1440px) - 128px); top: 728px; height: 172px">
     <sc-for list="{{ticks}}" as="k" hint-placeholder-count="26">
       <div aria-hidden="true" style="position: absolute; left: {{k.x}}px; bottom: 0; width: {{k.w}}px; margin-left: {{k.ml}}px; height: {{k.h}}px; background: {{k.c}}; filter: blur({{k.b}}px); opacity: {{k.o}}; transform: translateX({{k.dx}}px) rotate({{k.r}}deg); transform-origin: 50% 100%; transition: {{k.tr}}"></div>
       <div aria-hidden="true" style="position: absolute; left: {{k.x}}px; top: {{k.ly}}px; transform: translate(-50%, {{k.ldy}}px); font-size: 14px; font-weight: {{k.fw}}; opacity: {{k.lo}}; filter: blur({{k.lb}}px); transition: {{k.tr}}">{{k.n}}</div>
       <a href="{{k.href}}" onMouseEnter="{{k.pick}}" onMouseLeave="{{k.leave}}" onFocus="{{k.pick}}" onBlur="{{k.leave}}" aria-label="Open the page for {{k.n}}" style="position: absolute; display: block; left: {{k.x}}px; bottom: 0; width: 16px; margin-left: -8px; height: 190px; cursor: pointer; pointer-events: {{k.pe}}"></a>
     </sc-for>
   </div>
-  <span style="position: absolute; left: 86px; top: 846px; transform: translateX(-50%); font-size: 15px; color: #8C8C8C; opacity: {{endOp}}; filter: blur({{endBlur}}px); transition: opacity 0.45s ease, filter 0.45s ease">0</span>
-  <span style="position: absolute; left: calc(var(--W, 1440px) - 86px); top: 846px; transform: translateX(-50%); font-size: 15px; color: #8C8C8C; opacity: {{endOp}}; filter: blur({{endBlur}}px); transition: opacity 0.45s ease, filter 0.45s ease">666</span>
+  <span style="position: absolute; left: 64px; top: 846px; transform: translateX(-50%); font-size: 15px; color: #8C8C8C; opacity: {{endOp}}; filter: blur({{endBlur}}px); transition: opacity 0.45s ease, filter 0.45s ease">0</span>
+  <span style="position: absolute; left: calc(var(--W, 1440px) - 64px); top: 846px; transform: translateX(-50%); font-size: 15px; color: #8C8C8C; opacity: {{endOp}}; filter: blur({{endBlur}}px); transition: opacity 0.45s ease, filter 0.45s ease">666</span>
 
 
 </div>
@@ -1061,7 +1061,7 @@ const UNIT = 30;  /* px per meaning */
 const hover = (n, els, text) => { try { window.nnHover && window.nnHover(n, els, text); } catch (e) {} };
 /* both follow one rule: position and length are proportional to log10(n + 1) */
 const PAGE = "#number-";
-const pos = (n) => Math.log10(n + 1) / Math.log10(667) * (NW() - 172);
+const pos = (n) => Math.log10(n + 1) / Math.log10(667) * (NW() - 128);
 const LMAX = 165, BOX = 172;
 const len = (n) => LMAX * Math.log10(n + 1) / Math.log10(667);
 
@@ -1157,7 +1157,7 @@ class Component extends DCLogic {
           const ch = 8 + Math.round(rnd(i, 4) * (LMAX - 8)), gone = rnd(i, 6) < 0.45, wild = rnd(i, 9) < 0.45;
           return {
             n: wild ? crazy(String(n), rnd(i, 10), s.ct + (0.2 + rnd(i, 1) * 2.2) * 1000) : String(n), href: PAGE + n, x: x, h: ch, c: "#2E2E2E", b: gone ? 3 : 0.4, w: 4, ml: -2, o: gone ? 0 : (0.2 + rnd(i, 7) * 0.45).toFixed(2),
-            dx: Math.round(rnd(i, 3) * (NW() - 172) - x), r: Math.round((rnd(i, 5) - 0.5) * 56), tr: tr(i),
+            dx: Math.round(rnd(i, 3) * (NW() - 128) - x), r: Math.round((rnd(i, 5) - 0.5) * 56), tr: tr(i),
             ly: BOX - h - 22, fw: 400, lo: wild ? 1 : 0, cnt: "", cy: 0, co: 0, leave: () => {}, lb: wild ? 0 : 8, ldy: Math.round((rnd(i, 8) - 0.5) * 120), pe: "none",
             pick: () => {}
           };
