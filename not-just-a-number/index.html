@@ -1352,7 +1352,7 @@ const short = (s) => { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/.exec(String
 class Component extends DCLogic {
   renderVals() {
     const cells = NUMS.map((n, i) => { const e = ENTRIES.find((x) => x[0] === n);
-      return { n: String(n), href: e ? "#number-" + n : "#collection", pe: e ? "auto" : "none", cur: e ? "pointer" : "default", tab: e ? "0" : "-1", dis: e ? "false" : "true",   /* only what you collected opens */ label: e ? n + ", collected " + short(e[2]) + ": open its page" : n + ", not collected yet",
+      return { n: String(n), href: "#collection", pe: "none", cur: "default", tab: "-1", dis: "true",   /* the collection is to look at: none of its numbers opens a page */ label: e ? n + ", collected " + short(e[2]) : n + ", not collected yet",
         f: (i % 5) / 5, y: 170 + Math.floor(i / 5) * 220,
         col: e ? "#1A1A1A" : "#B4B4B2", b: 0, w: e ? 400 : 100, d: e ? short(e[2]) : "" }; });
     const found = new Set(ENTRIES.map((e) => e[0])).size, py = 170 + Math.ceil(NUMS.length / 5) * 220 + 20;
