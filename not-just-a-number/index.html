@@ -209,14 +209,14 @@ a{color:#2E2E2E}.bstage[data-board=collection] a:hover{color:#000}
 <style>
 /* the first number stays exactly where it is in "The number"; the second one joins it on the right, where the meanings were */
 #v2 .col{position:absolute;top:0;height:1080px}
-#v2 .picks{position:absolute;top:46px;left:0;right:0;flex-wrap:nowrap;gap:28px;font-size:18px}
-#colA .picks{left:max(0px, 250px - (270px + var(--ex) / 2))}
-#v2 .cTitle{margin-top:132px;text-wrap:balance}
+#v2 .picks{margin-top:46px}
+#colA .picks{margin-left:max(0px, 250px - (270px + var(--ex) / 2))}
+#v2 .cTitle{margin-top:40px;text-wrap:balance}
 #v2 .cMeta,#v2 .cDesc{text-wrap:pretty}
 #v2 .picks{justify-content:center}
 #colA{left:calc(270px + var(--ex) / 2);width:600px}#colB{left:calc(1146px + var(--ex));width:700px}
 .picks{display:flex;flex-wrap:wrap;gap:10px 30px;min-height:40px}
-.picks button{font-size:inherit;padding:4px 0;white-space:nowrap;transition:filter .5s,opacity .5s}
+.picks button{font-size:20px;padding:4px 0;white-space:nowrap;transition:filter .5s,opacity .5s}
 .picks button:not(.on){filter:blur(1.8px);opacity:.45}
 .picks button:not(.on):hover{filter:none;opacity:1}
 .picks button.on{text-decoration:none}
@@ -575,8 +575,6 @@ function render2(instant) {
     [...el.children].forEach((b, i) => { b.textContent = L[i][0]; b.onclick = () => { if (i === other) return; if (side === "A") A = i; else B = i; render2(); }; });
   };
   picks($("pickA"), A, B, "A"); picks($("pickB"), B, A, "B");
-  { const els = [$("pickA"), $("pickB")]; let f = 18; const over = () => els.some((el) => el.scrollWidth > el.clientWidth + 1);   // both rows share one size, small enough for the longer one
-    els.forEach((el) => (el.style.fontSize = f + "px")); while (over() && f > 12) { f -= 1; els.forEach((el) => (el.style.fontSize = f + "px")); } }
   const fill = (s, m) => { $("t" + s).textContent = m[1]; $("m" + s).textContent = metaOf(m); $("d" + s).textContent = m[5]; };
   fill("A", L[A]); fill("B", L[B]);
   const kA = kindOf(L[A]), kB = kindOf(L[B]), fs = fsFor(n, 440, 500);
