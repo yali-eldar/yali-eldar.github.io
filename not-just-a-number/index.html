@@ -143,6 +143,9 @@ a{color:#2E2E2E}.bstage[data-board=collection] a:hover{color:#000}
 #nav a,#modes button[aria-selected="false"],#cult button:not(.c),.m:not(.on),.picks button:not(.on){opacity:1!important;color:#8C8C8C!important}
 .picks button.taken{opacity:1!important;color:#8C8C8C!important}
 #nav a:hover,#nav a:focus-visible,#modes button:hover,#cult button:hover,.m:not(.on):hover,.picks button:not(.taken):hover{color:#2E2E2E!important}
+/* Collection: the day a number was found shows only while the pointer is on it */
+.bstage[data-board=collection] .cd{opacity:0;transform:translateY(4px);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
+.bstage[data-board=collection] .cn:hover .cd{opacity:1;transform:none}
 #aboutIn .al.off{opacity:1!important;color:#8C8C8C}
 #aboutIn .al.off .abDots i{background:#8C8C8C}
 #aboutIn .al.off .abDots.inf{background-image:radial-gradient(circle at 2.5px 2.5px,#8C8C8C 2.5px,transparent 2.9px)}
@@ -927,9 +930,9 @@ try { document.fonts.ready.then(() => { for (const k in INK) delete INK[k]; last
       <sc-for list="{{cells}}" as="c" hint-placeholder-count="26">
         <!-- five equal columns between the margins, however wide the screen -->
         <div style="position: absolute; left: calc(62px + (var(--W, 1440px) - 124px) * {{c.f}}); top: {{c.y}}px; width: calc((var(--W, 1440px) - 124px) / 5); height: 220px">
-          <div style="position: absolute; left: 50%; top: 0; transform: translateX(-50%)">
+          <div class="cn" style="position: absolute; left: 50%; top: 0; transform: translateX(-50%)">
             <a href="{{c.href}}" aria-label="{{c.label}}" tabindex="{{c.tab}}" aria-disabled="{{c.dis}}" style="display: block; pointer-events: {{c.pe}}; cursor: {{c.cur}}; font-family: 'Roboto Mono', monospace; font-weight: {{c.w}}; font-size: 96px; line-height: 0.8; color: {{c.col}}; filter: blur({{c.b}}px); text-decoration: none">{{c.n}}</a>
-            <span style="position: absolute; left: calc(100% + 8px); top: 104px; font-size: 11px; letter-spacing: 0.04em; color: #1A1A1A; white-space: nowrap">{{c.d}}</span>
+            <span class="cd" style="position: absolute; left: calc(100% + 8px); top: 104px; font-size: 11px; letter-spacing: 0.04em; color: #1A1A1A; white-space: nowrap">{{c.d}}</span>
           </div>
         </div>
       </sc-for>
