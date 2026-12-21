@@ -43,6 +43,7 @@
   /* the number rolls like a counter: one reel per digit, the digits next to it peek in above and below */
   #shakeNum { display:flex; height:1.5em; transform:translate(-50%,-50%);
               -webkit-mask-image:linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image:linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+  #shakeNum.landed { -webkit-mask-image:none; mask-image:none; }   /* once it stops, the whole number is sharp: no fade at its top and bottom */
   #shakeNum .reel { position:relative; height:100%; overflow:hidden; }
   #shakeNum .reel span { position:absolute; left:0; top:50%; height:1.1em; line-height:1.1em; margin-top:-.55em; will-change:transform; }
   #caption { position:absolute; left:0; right:0; top:calc(47.4% + 62px); text-align:center; font-size:13px; opacity:0;
@@ -240,7 +241,7 @@ const setN = (n) => { N = n; document.querySelectorAll('.tn').forEach((e) => (e.
   function impulse(s) {
     if (state !== 'idle' && state !== 'shaking') return;
     energy = Math.min(1, energy + s); lastShake = performance.now();
-    if (state === 'idle') { state = 'shaking'; hint.classList.add('hide'); }
+    if (state === 'idle') { state = 'shaking'; hint.classList.add('hide'); num.classList.remove('landed'); reels.forEach((r) => r.spans.forEach((sp) => { sp.style.transition = ''; sp.style.opacity = 1; })); }
   }
   let prev = null, motionOn = false;
   const onMotion = (e) => {
@@ -304,6 +305,7 @@ const setN = (n) => { N = n; document.querySelectorAll('.tn').forEach((e) => (e.
     });
   }
   function landed() {
+    reels.forEach((r) => r.spans.forEach((sp, i) => { sp.style.transition = 'opacity .5s ease'; sp.style.opacity = i === 2 ? 1 : 0; })); num.classList.add('landed');   // once it stops, only the number stays: the digits that peeked in above and below go
     state = 'done'; if (navigator.vibrate) navigator.vibrate(15);
     cap.style.cssText = 'opacity:1;transform:none'; setTimeout(() => res.classList.add('on'), 350);
   }
