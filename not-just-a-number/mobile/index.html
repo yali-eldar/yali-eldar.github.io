@@ -115,6 +115,8 @@
            font:14px/1.6 'Roboto Mono', monospace; color:var(--ink); resize:none; outline:none; background:transparent; user-select:text; -webkit-user-select:text; }
   #nText::placeholder { color:#bbb; }
   #nDate { position:absolute; left:24px; top:calc(408px + var(--sat, env(safe-area-inset-top))); font-size:11px; color:var(--grey); }
+  #nCount { position:absolute; right:24px; top:calc(408px + var(--sat, env(safe-area-inset-top))); font-size:11px; color:var(--grey); font-variant-numeric:tabular-nums; }
+  #nCount.full { color:var(--ink); }
   #nSave { position:absolute; left:0; right:0; bottom:calc(52px + var(--sab, env(safe-area-inset-bottom))); text-align:center; font-size:14px; }
 
   /* ── M05 My Collection ── the desktop page, on the phone: every number in the guide, what you collected set dark with its day */
@@ -191,6 +193,7 @@
     <div id="nQ">What does it mean to you?</div>
     <textarea id="nText" maxlength="160"></textarea>
     <div id="nDate" class="today"></div>
+    <div id="nCount" aria-live="polite"></div>
     <a id="nSave">Save to my collection</a>
   </section>
 
@@ -517,9 +520,12 @@ $('retake').addEventListener('click', () => { if (viewing) { viewing = null; if 
 $('mAdd').addEventListener('click', () => {
   $('nNum').textContent = N; $('nText').value = '';
   $('nText').placeholder = 'Write your own meaning…';
-  go('note'); alignNums(); setTimeout(() => $('nText').focus(), 500);
+  go('note'); alignNums(); nCount(); setTimeout(() => $('nText').focus(), 500);
 });
 
+/* how much of the meaning is left to write: counts up to the field's limit, on the right under the line */
+const nCount = () => { const t = $('nText'), max = +t.maxLength; $('nCount').textContent = `${t.value.length} / ${max}`; $('nCount').classList.toggle('full', t.value.length >= max); };
+$('nText').addEventListener('input', nCount);
 /* ══════════ Note → archive ══════════ */
 const KEY = 'nn-mobile-archive';
 const SEED = [
