@@ -484,12 +484,21 @@ async function showBoxes(list, canvas) {
 
 /* ══════════ M04 · Number meaning ══════════ */
 let viewing = null, keptN = null;   // a number opened from My Collection: its meanings, your line, and a way back
+/* a digit carries empty space on its left (a "1" more than most); shift it so the ink itself sits on the text's edge */
+const inkCtx = document.createElement('canvas').getContext('2d');
+function inkAlign(el) {
+  if (!el || !el.textContent) return;
+  const cs = getComputedStyle(el); inkCtx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  el.style.marginLeft = inkCtx.measureText(el.textContent).actualBoundingBoxLeft + 'px';
+}
+const alignNums = () => { inkAlign($('mNum')); inkAlign($('nNum')); };
+document.fonts && document.fonts.ready.then(alignNums);
 function openMeaning() {
   $('retake').textContent = viewing ? 'Back' : 'Retake'; $('mAdd').style.display = viewing ? 'none' : '';
   meaningIdx = 0; $('mNum').textContent = N;
   $('mList').innerHTML = M[N].map((m, i) => `<div class="row" data-i="${i}"><span>${pad(i + 1)}</span><em>${m[0]}</em></div>`).join('');
   const saved = viewing && viewing.meaning ? M[N].findIndex((m) => m[0] === viewing.meaning) : -1;   // open on the meaning you chose when you saved it
-  showMeaning(saved > 0 ? saved : 0, true); go('meaning');
+  showMeaning(saved > 0 ? saved : 0, true); go('meaning'); alignNums();
 }
 function showMeaning(i, now) {
   meaningIdx = i; const [title, ctx, desc] = M[N][i], body = $('mBody');
@@ -507,7 +516,7 @@ $('retake').addEventListener('click', () => { if (viewing) { viewing = null; if 
 $('mAdd').addEventListener('click', () => {
   $('nNum').textContent = N; $('nText').value = '';
   $('nQ').querySelector('.tn').textContent = N; $('nText').placeholder = 'Write your own meaning…';
-  go('note'); setTimeout(() => $('nText').focus(), 500);
+  go('note'); alignNums(); setTimeout(() => $('nText').focus(), 500);
 });
 
 /* ══════════ Note → archive ══════════ */
