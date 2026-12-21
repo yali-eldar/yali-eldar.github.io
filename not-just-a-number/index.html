@@ -133,8 +133,9 @@ a{color:#2E2E2E}.bstage[data-board=collection] a:hover{color:#000}
 #modes button:hover,#nav a:hover,#nav a:focus-visible,#cult button:hover,.picks button:not(.taken):hover{font-weight:400}
 .m:not(.on):hover h3{font-weight:700}.m:not(.on):hover .meta,.m:not(.on):hover p{font-weight:400}
 #modes button,#nav a,#cult button,.picks button,.m h3,.m .meta,.m p{transition:font-weight .35s,opacity .45s,color .35s}
-.tk{filter:none!important;width:1.5px;margin-left:1.25px}
-.tk.on{width:4px;margin-left:0}
+.tk{filter:none!important;width:1px!important;margin-left:1.5px!important}
+.tk:not(.on){background:#A9A9A7!important}   /* a hair line needs a little more grey to stay visible */
+.tk.on{width:4px!important;margin-left:0!important}
 </style>
 </head>
 <body>
@@ -1149,7 +1150,7 @@ class Component extends DCLogic {
           };
         }
         return {
-          n: String(n), href: PAGE + n, x: x, h: h, c: on ? "#2E2E2E" : "#BDBDBD", b: 0, w: on ? 4 : 1.5, ml: on ? -2 : -0.75, o: 1, dx: 0, r: 0, tr: tr(i), lb: 0, ldy: 0, pe: "auto",
+          n: String(n), href: PAGE + n, x: x, h: h, c: on ? "#2E2E2E" : "#BDBDBD", b: 0, w: on ? 4 : 1, ml: on ? -2 : -0.5, o: 1, dx: 0, r: 0, tr: tr(i), lb: 0, ldy: 0, pe: "auto",
           ly: BOX - h - 22, ldy: (() => {
             const w = String(n).length * 9 + 6, x0 = x - w / 2, x1 = x + w / 2;
             for (let lv = 0; lv < 6; lv++) {
