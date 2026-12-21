@@ -221,9 +221,9 @@ a{color:#2E2E2E}.bstage[data-board=collection] a:hover{color:#000}
 .picks button.on{text-decoration:none}
 .picks button.taken{opacity:.18;filter:blur(2.5px);cursor:default}
 .stage{position:absolute;left:0;right:0;top:540px;height:0}
-.cTitle{font-size:28px;font-weight:700;margin-top:26px}
-.cMeta{font-size:20px;font-style:italic;margin-top:8px}
-.cDesc{font-size:20px;line-height:1.35;margin-top:18px;max-width:34em;min-height:110px}
+.cTitle{font-size:18px;font-weight:700;margin-top:26px}
+.cMeta{font-size:18px;font-style:italic;margin-top:6px;line-height:1.35}
+.cDesc{font-size:18px;line-height:1.4;margin-top:14px;max-width:34em;min-height:110px}
 #verdict{display:none}
 </style>
 <div id="v2" class="hide" aria-hidden="true">
@@ -574,7 +574,8 @@ function render2(instant) {
     [...el.children].forEach((b, i) => { b.textContent = L[i][0]; b.onclick = () => { if (i === other) return; if (side === "A") A = i; else B = i; render2(); }; });
   };
   picks($("pickA"), A, B, "A"); picks($("pickB"), B, A, "B");
-  [$("pickA"), $("pickB")].forEach((el) => { let f = 18; el.style.fontSize = f + "px"; while (el.scrollWidth > el.clientWidth + 1 && f > 12) { f -= 1; el.style.fontSize = f + "px"; } });
+  { const els = [$("pickA"), $("pickB")]; let f = 18; const over = () => els.some((el) => el.scrollWidth > el.clientWidth + 1);   // both rows share one size, small enough for the longer one
+    els.forEach((el) => (el.style.fontSize = f + "px")); while (over() && f > 12) { f -= 1; els.forEach((el) => (el.style.fontSize = f + "px")); } }
   const fill = (s, m) => { $("t" + s).textContent = m[1]; $("m" + s).textContent = metaOf(m); $("d" + s).textContent = m[5]; };
   fill("A", L[A]); fill("B", L[B]);
   const kA = kindOf(L[A]), kB = kindOf(L[B]), fs = fsFor(n, 440, 500);
