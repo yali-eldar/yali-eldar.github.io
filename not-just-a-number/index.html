@@ -96,7 +96,8 @@ body.ctxIsOpen #ctxTab::before{opacity:0}
 body.cam #ctx{background:transparent;border-color:rgba(255,255,255,.14);color:#fff}
 body.cam .cx span{color:rgba(255,255,255,.6)}
 body.cam #ctxTab::before{background:#fff}
-body.cam #ctx.open{background:rgba(12,12,12,.72)}
+body.cam #ctx.open{background:transparent}
+body.cam #ctx .cx{text-shadow:0 1px 3px rgba(0,0,0,.55)}   /* no box over the camera: a soft shadow keeps the readings legible on light parts of the picture */
 
 body{margin:0}
 @keyframes metaDriftA{0%{transform:translate(0,0)}50%{transform:translate(12px,-9px)}100%{transform:translate(-7px,10px)}}
