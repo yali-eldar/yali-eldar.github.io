@@ -759,7 +759,7 @@ function setMode(m) {
 }
 $("m1").onclick = () => setMode(1); $("m2").onclick = () => setMode(2);
 let wheelLock = 0;
-const onWheel = (e) => { if (chaos) { e.preventDefault(); return; } if (e.target.closest("#mean")) return; e.preventDefault(); const t = performance.now(); if (t - wheelLock < 380) return; wheelLock = t; go(ni + (e.deltaY > 0 ? 1 : -1)); };
+const onWheel = (e) => { if (chaos) { e.preventDefault(); return; } /* scrolling no longer changes the number: only a click on the next or previous one does */ };
 ["rail", "big", "v2"].forEach((id) => $(id).addEventListener("wheel", onWheel, { passive: false }));
 addEventListener("keydown", (e) => {
   if (!onNumber()) return;
