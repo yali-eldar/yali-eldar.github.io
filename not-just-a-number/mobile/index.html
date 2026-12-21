@@ -188,7 +188,7 @@
   <section class="screen" id="note">
     <a class="top" id="noteBack">Back</a>
     <div id="nNum" class="bignum"></div>
-    <div id="nQ">What does <span class="tn"></span> mean to you?</div>
+    <div id="nQ">What does it mean to you?</div>
     <textarea id="nText" maxlength="160"></textarea>
     <div id="nDate" class="today"></div>
     <a id="nSave">Save to my collection</a>
@@ -515,7 +515,7 @@ $('mList').addEventListener('click', (e) => { const r = e.target.closest('.row')
 $('retake').addEventListener('click', () => { if (viewing) { viewing = null; if (keptN != null) setN(keptN); go('archive'); } else go('capture'); });
 $('mAdd').addEventListener('click', () => {
   $('nNum').textContent = N; $('nText').value = '';
-  $('nQ').querySelector('.tn').textContent = N; $('nText').placeholder = 'Write your own meaning…';
+  $('nText').placeholder = 'Write your own meaning…';
   go('note'); alignNums(); setTimeout(() => $('nText').focus(), 500);
 });
 
