@@ -123,21 +123,21 @@ a{color:#2E2E2E}.bstage[data-board=collection] a:hover{color:#000}
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,700;1,200;1,400&display=swap" rel="stylesheet">
 <style>
 /* THIN: what isn't chosen is lighter and finer instead of blurred; the chosen or hovered one is regular */
-#aboutNav a{filter:none!important;font-weight:200;transition:font-weight .35s,color .35s}
+#aboutNav a{filter:none!important;font-weight:300;transition:font-weight .35s,color .35s}
 #aboutNav a:hover{font-weight:400}
-#aboutIn .al.off{filter:none!important;font-weight:200}
-#modes button[aria-selected="false"]{filter:none!important;font-weight:200}
-#nav a{filter:none!important;font-weight:200}
-#cult button:not(.c){filter:none!important;font-weight:200}
+#aboutIn .al.off{filter:none!important;font-weight:300}
+#modes button[aria-selected="false"]{filter:none!important;font-weight:300}
+#nav a{filter:none!important;font-weight:300}
+#cult button:not(.c){filter:none!important;font-weight:300}
 .m:not(.on){filter:none!important}
-.m:not(.on) h3,.m:not(.on) .meta,.m:not(.on) p{font-weight:200}
-.picks button:not(.on){filter:none!important;font-weight:200}
-.picks button.taken{filter:none!important;font-weight:200}
+.m:not(.on) h3,.m:not(.on) .meta,.m:not(.on) p{font-weight:300}
+.picks button:not(.on){filter:none!important;font-weight:300}
+.picks button.taken{filter:none!important;font-weight:300}
 #modes button:hover,#nav a:hover,#nav a:focus-visible,#cult button:hover,.picks button:not(.taken):hover{font-weight:400}
 .m:not(.on):hover h3{font-weight:700}.m:not(.on):hover .meta,.m:not(.on):hover p{font-weight:400}
 #modes button,#nav a,#cult button,.picks button{transition:font-weight .35s,opacity .45s,color .35s}
 .m,.m h3,.m .meta,.m p{transition:none!important}   /* a meaning turns black the moment the pointer is on it */
-#home{color:#8C8C8C!important;font-weight:200;transition:font-weight .35s,color .35s,opacity 1s ease}   /* Home is a way out, not the page you're on: light, like the other links */
+#home{color:#8C8C8C!important;font-weight:300;transition:font-weight .35s,color .35s,opacity 1s ease}   /* Home is a way out, not the page you're on: light, like the other links */
 #home:hover,#home:focus-visible{color:#2E2E2E!important;font-weight:400}
 /* one grey: what isn't chosen is the grey itself, never ink made faint */
 #nav a,#modes button[aria-selected="false"],#cult button:not(.c),.m:not(.on),.picks button:not(.on){opacity:1!important;color:#8C8C8C!important}
@@ -844,9 +844,9 @@ try { document.fonts.ready.then(() => { for (const k in INK) delete INK[k]; last
 
   <nav aria-label="Display" style="position: absolute; left: 62px; top: 40px; z-index: 1; display: flex; gap: 22px; align-items: center; font-family: 'Roboto Mono', monospace; font-size: 15px; opacity: {{navOp}}; filter: blur({{navBlur}}px); transition: opacity 2.4s ease, filter 2.4s ease">
     <span aria-current="page" style="padding: 10px 0 6px; border-bottom: 2px solid transparent; color: #2E2E2E">Scale</span>
-    <a href="#archive" style="padding: 10px 0 6px; color: #8C8C8C; text-decoration: none; font-weight: 200; transition: font-weight .35s, color .35s">Archive</a>
-    <a href="#collection" style="padding: 10px 0 6px; color: #8C8C8C; text-decoration: none; font-weight: 200; transition: font-weight .35s, color .35s">Collection</a>
-    <a href="#about" style="padding: 10px 0 6px; color: #8C8C8C; text-decoration: none; font-weight: 200; transition: font-weight .35s, color .35s">About</a>
+    <a href="#archive" style="padding: 10px 0 6px; color: #8C8C8C; text-decoration: none; font-weight: 300; transition: font-weight .35s, color .35s">Archive</a>
+    <a href="#collection" style="padding: 10px 0 6px; color: #8C8C8C; text-decoration: none; font-weight: 300; transition: font-weight .35s, color .35s">Collection</a>
+    <a href="#about" style="padding: 10px 0 6px; color: #8C8C8C; text-decoration: none; font-weight: 300; transition: font-weight .35s, color .35s">About</a>
   </nav>
 
   <div role="radiogroup" aria-label="Show" style="position: absolute; right: 62px; top: 40px; display: flex; gap: 40px; z-index: 1; opacity: {{navOp}}; filter: blur({{navBlur}}px); transition: opacity 2.4s ease 0.4s, filter 2.4s ease 0.4s">
@@ -876,10 +876,10 @@ try { document.fonts.ready.then(() => { for (const k in INK) delete INK[k]; last
 <div style="width: var(--W, 1440px); height: 900px; position: relative; overflow: hidden; font-family: 'Roboto Mono', monospace; color: #2E2E2E; background: #FFFFFF">
 
   <nav aria-label="Display" style="position: absolute; left: 62px; top: 40px; z-index: 2; display: flex; gap: 22px; align-items: center; font-family: 'Roboto Mono', monospace; font-size: 15px; opacity: {{navOp}}; filter: blur({{navBlur}}px); transition: opacity 2.4s ease, filter 2.4s ease">
-    <a href="#scale" style="padding: 10px 0 6px; color: #8C8C8C; text-decoration: none; font-weight: 200; transition: font-weight .35s, color .35s">Scale</a>
+    <a href="#scale" style="padding: 10px 0 6px; color: #8C8C8C; text-decoration: none; font-weight: 300; transition: font-weight .35s, color .35s">Scale</a>
     <span aria-current="page" style="padding: 10px 0 6px; border-bottom: 2px solid transparent; color: #2E2E2E">Archive</span>
-    <a href="#collection" style="padding: 10px 0 6px; color: #8C8C8C; text-decoration: none; font-weight: 200; transition: font-weight .35s, color .35s">Collection</a>
-    <a href="#about" style="padding: 10px 0 6px; color: #8C8C8C; text-decoration: none; font-weight: 200; transition: font-weight .35s, color .35s">About</a>
+    <a href="#collection" style="padding: 10px 0 6px; color: #8C8C8C; text-decoration: none; font-weight: 300; transition: font-weight .35s, color .35s">Collection</a>
+    <a href="#about" style="padding: 10px 0 6px; color: #8C8C8C; text-decoration: none; font-weight: 300; transition: font-weight .35s, color .35s">About</a>
   </nav>
 
   <div role="radiogroup" aria-label="Show" style="position: absolute; right: 62px; top: 40px; display: flex; gap: 40px; z-index: 2; opacity: {{navOp}}; filter: blur({{navBlur}}px); transition: opacity 2.4s ease 0.4s, filter 2.4s ease 0.4s">
@@ -916,10 +916,10 @@ try { document.fonts.ready.then(() => { for (const k in INK) delete INK[k]; last
 <div style="width: var(--W, 1440px); height: 900px; position: relative; overflow: hidden; background: #FFFFFF; color: #2E2E2E; font-family: 'Roboto Mono', monospace">
 
   <nav aria-label="Display" style="position: absolute; left: 62px; top: 40px; z-index: 3; display: flex; gap: 22px; align-items: center; font-family: 'Roboto Mono', monospace; font-size: 15px">
-    <a href="#scale" style="padding: 10px 0 6px; color: #8C8C8C; text-decoration: none; font-weight: 200; transition: font-weight .35s, color .35s">Scale</a>
-    <a href="#archive" style="padding: 10px 0 6px; color: #8C8C8C; text-decoration: none; font-weight: 200; transition: font-weight .35s, color .35s">Archive</a>
+    <a href="#scale" style="padding: 10px 0 6px; color: #8C8C8C; text-decoration: none; font-weight: 300; transition: font-weight .35s, color .35s">Scale</a>
+    <a href="#archive" style="padding: 10px 0 6px; color: #8C8C8C; text-decoration: none; font-weight: 300; transition: font-weight .35s, color .35s">Archive</a>
     <span aria-current="page" style="padding: 10px 0 6px; border-bottom: 2px solid transparent; color: #2E2E2E">Collection</span>
-    <a href="#about" style="padding: 10px 0 6px; color: #8C8C8C; text-decoration: none; font-weight: 200; transition: font-weight .35s, color .35s">About</a>
+    <a href="#about" style="padding: 10px 0 6px; color: #8C8C8C; text-decoration: none; font-weight: 300; transition: font-weight .35s, color .35s">About</a>
   </nav>
   <p style="position: absolute; right: 62px; top: 50px; z-index: 3; margin: 0; font-size: 15px">Collected on your phone <span style="color: #8C8C8C">/ {{count}} of {{total}}</span></p>
   <h1 style="position: absolute; left: 1px; top: 1px; width: 1px; height: 1px; overflow: hidden; margin: 0">Collection</h1>
@@ -1138,7 +1138,7 @@ class Component extends DCLogic {
       capB: s.filter === "all" ? NUMS.length + " numbers in the guide" : s.filter === "found" ? cnt + " of " + NUMS.length + " in your room" : (NUMS.length - cnt) + " of " + NUMS.length + " not explored yet",
       tabs: [["all", "Numbers"], ["found", "Scan"]].map(([id, label]) => ({
         label: label, on: s.filter === id ? "true" : "false",
-        line: s.filter === id ? "#2E2E2E" : "transparent", fg: s.filter === id ? "#2E2E2E" : "#8C8C8C", blur: 0, fw: s.filter === id ? 400 : 200,
+        line: s.filter === id ? "#2E2E2E" : "transparent", fg: s.filter === id ? "#2E2E2E" : "#8C8C8C", blur: 0, fw: s.filter === id ? 400 : 300,
         pick: () => {
           const f = id;
           const focus = (n) => f === "all" || (f === "found" ? found(n) : !found(n));
@@ -1303,7 +1303,7 @@ class Component extends DCLogic {
       H: Math.round(TOP + ROW * NUMS.length + 200 * K),
       tabs: [["all", "Numbers"], ["found", "Scan"]].map(([id, label]) => ({
         label: label, on: s.filter === id ? "true" : "false",
-        line: s.filter === id ? "#2E2E2E" : "transparent", fg: s.filter === id ? "#2E2E2E" : "#8C8C8C", blur: 0, fw: s.filter === id ? 400 : 200,
+        line: s.filter === id ? "#2E2E2E" : "transparent", fg: s.filter === id ? "#2E2E2E" : "#8C8C8C", blur: 0, fw: s.filter === id ? 400 : 300,
         pick: () => this.setState({ filter: id })
       })),
       guides: [0, 1, 10, 100, 666].map((v, i) => ({
@@ -1328,7 +1328,7 @@ class Component extends DCLogic {
           th: i % 5 === 4 ? 20 : 10,
           st: HEAD + i * STACK, z: i + 1, bg: C ? "transparent" : "#FFFFFF",
           x: Math.round(sx(n)), y: 4, size: size,
-          blur: 0, fw: lit ? 400 : 200, op: 1, col: lit ? "#2E2E2E" : "#8C8C8C",
+          blur: 0, fw: lit ? 400 : 300, op: 1, col: lit ? "#2E2E2E" : "#8C8C8C",
           iy: base - 20, iop: 1, ic: focus ? "#2E2E2E" : "#8C8C8C",
           hint: HINTS[n] || "", hx: Math.round(sx(n)) + String(n).length * (size * 0.6) + 26, ho: s.hov === n ? 1 : 0, hdx: s.hov === n ? 0 : -8,
           on: (e) => { if (!this.state.chaos) { hover(n, e && e.currentTarget, HINTS[n] || ""); this.setState({ hov: n }); } }, off: () => { hover(null); this.setState({ hov: null }); }
