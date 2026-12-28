@@ -9,7 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@100;200;300;400;500&display=swap" rel="stylesheet">
 <style>
-  :root { --fs-s:13px; --fs-m:17px; --fs-l:28px;   /* the only three text sizes; the big numbers are the display size */ --ink:#1a1a1a; --grey:#8C8C8C; --mid:#8C8C8C; --line:#8C8C8C; --cam:#2b2b29; --ease:cubic-bezier(.65,0,.35,1); }
+  :root { --g1:8px; --g2:16px; --g3:24px; --g4:40px; --edge:24px; --top:calc(36px + var(--sat, env(safe-area-inset-top))); --bot:calc(48px + var(--sab, env(safe-area-inset-bottom)));   /* one spacing scale for every screen */
+  --fs-s:13px; --fs-m:17px; --fs-l:28px;   /* the only three text sizes; the big numbers are the display size */ --ink:#1a1a1a; --grey:#8C8C8C; --mid:#8C8C8C; --line:#8C8C8C; --cam:#2b2b29; --ease:cubic-bezier(.65,0,.35,1); }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
   html, body { height:100%; background:#fff; color:var(--ink); overflow:hidden; overscroll-behavior:none; }
   body { font-family:'Roboto Mono', ui-monospace, monospace; display:flex; justify-content:center; user-select:none; -webkit-user-select:none; }
@@ -51,16 +52,16 @@
   #shakeNum .reel span { position:absolute; left:0; top:50%; height:1.1em; line-height:1.1em; margin-top:-.55em; will-change:transform; }
   #caption { position:absolute; left:0; right:0; top:calc(47.4% + min(78vw, 42vh) * .58); text-align:center; font-size:var(--fs-s); opacity:0;
              transform:translateY(6px); transition:opacity .6s var(--ease), transform .6s var(--ease); }
-  #hint { position:absolute; left:0; right:0; bottom:calc(84px + var(--sab, env(safe-area-inset-bottom))); text-align:center; font-size:var(--fs-m); transition:opacity .45s var(--ease); }
+  #hint { position:absolute; left:var(--edge); right:var(--edge); bottom:var(--bot); text-align:center; font-size:var(--fs-m); transition:opacity .45s var(--ease); }
   #hint.wiggle { animation:wiggle .9s var(--ease); }
   @keyframes wiggle { 0%,100%{transform:none} 15%{transform:translateX(-5px) rotate(-1.2deg)} 30%{transform:translateX(5px) rotate(1.2deg)}
     45%{transform:translateX(-4px) rotate(-.8deg)} 60%{transform:translateX(3px) rotate(.5deg)} 75%{transform:translateX(-1px)} }
-  #sub { display:block; margin-top:10px; font-size:var(--fs-s); color:var(--grey); }
-  #result { position:absolute; left:0; right:0; bottom:calc(72px + var(--sab, env(safe-area-inset-bottom))); text-align:center; opacity:0; pointer-events:none;
+  #sub { display:block; margin-top:var(--g1); font-size:var(--fs-s); color:var(--grey); }
+  #result { position:absolute; left:var(--edge); right:var(--edge); bottom:var(--bot); text-align:center; opacity:0; pointer-events:none;
             transform:translateY(8px); transition:opacity .6s var(--ease), transform .6s var(--ease); }
   #result.on { opacity:1; pointer-events:auto; transform:none; }
-  #find { font-size:var(--fs-m); margin-bottom:34px; }
-  .links { display:flex; justify-content:center; gap:30px; font-size:var(--fs-m); }
+  #find { font-size:var(--fs-m); margin-bottom:var(--g3); }
+  .links { display:flex; justify-content:center; gap:var(--g4); font-size:var(--fs-m); }
   .hide { opacity:0 !important; }
 
   /* ── M03 Capture ── */
@@ -69,9 +70,9 @@
   #video, #still { filter:grayscale(1) contrast(1.2); }
   #still { display:none; }
   #camShade { position:absolute; inset:0; background:rgba(43,43,41,.25); pointer-events:none; }
-  #camFlip { position:absolute; right:48px; top:calc(44px + var(--sat, env(safe-area-inset-top))); font-size:var(--fs-m); z-index:3; }
+  #camFlip { position:absolute; right:12%; top:var(--top); font-size:var(--fs-m); z-index:3; }
   #video.mirror { transform:scaleX(-1); }
-  #camBack { position:absolute; left:48px; top:calc(44px + var(--sat, env(safe-area-inset-top))); font-size:var(--fs-m); z-index:3; }
+  #camBack { position:absolute; left:12%; top:var(--top); font-size:var(--fs-m); z-index:3; }
   #frame { position:absolute; left:12%; right:12%; top:18.7%; bottom:26.4%; pointer-events:none; }
   #frame i { position:absolute; width:26px; height:26px; border:0 solid #fff; }
   #frame i:nth-child(1){left:0;top:0;border-width:1px 0 0 1px} #frame i:nth-child(2){right:0;top:0;border-width:1px 1px 0 0}
@@ -83,65 +84,70 @@
   .bx { position:absolute; border:1px solid #fff; opacity:0; transform:scale(1.04); transition:opacity .4s var(--ease), transform .4s var(--ease); }
   .bx.on { opacity:1; transform:none; }
   .bx b { position:absolute; left:-1px; top:-19px; font-weight:400; font-size:var(--fs-s); background:#fff; color:var(--ink); padding:2px 5px; }
-  #camText { position:absolute; left:20px; right:20px; bottom:calc(158px + var(--sab, env(safe-area-inset-bottom))); text-align:center; font-size:var(--fs-m); line-height:1.4; }
-  #camSub { display:block; font-size:var(--fs-s); opacity:.7; margin-top:6px; min-height:1em; }
-  #shutter { position:absolute; left:50%; bottom:calc(34px + var(--sab, env(safe-area-inset-bottom))); width:68px; height:68px; margin-left:-34px; border-radius:50%;
+  #camText { position:absolute; left:var(--edge); right:var(--edge); bottom:calc(var(--bot) + 68px + var(--g4)); text-align:center; font-size:var(--fs-m); line-height:1.4; }
+  #camSub { display:block; font-size:var(--fs-s); opacity:.7; margin-top:var(--g1); min-height:1em; }
+  #shutter { position:absolute; left:50%; bottom:var(--bot); width:68px; height:68px; margin-left:-34px; border-radius:50%;
              border:2px solid #fff; background:transparent; cursor:pointer; transition:opacity .3s, transform .15s; }
   #shutter:after { content:""; position:absolute; inset:4px; border-radius:50%; background:#8C8C8C; }
   #shutter:active { transform:scale(.94); }
-  #camLinks { position:absolute; left:0; right:0; bottom:calc(56px + var(--sab, env(safe-area-inset-bottom))); display:none; justify-content:center; gap:30px; font-size:var(--fs-m); }
+  #camLinks { position:absolute; left:0; right:0; bottom:calc(var(--bot) + 24px); display:none; justify-content:center; gap:var(--g4); font-size:var(--fs-m); }
   #camLinks .quiet { color:rgba(255,255,255,.6); }
   #flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
 
-  /* ── M04 Number meaning ── */
-  #meaning .top { position:absolute; left:24px; top:calc(36px + var(--sat, env(safe-area-inset-top))); font-size:var(--fs-m); }
-  #mNum { position:absolute; left:24px; top:calc(122px + var(--sat, env(safe-area-inset-top))); font-size:84px; }
-  #mBody { position:absolute; left:24px; right:30px; top:calc(222px + var(--sat, env(safe-area-inset-top))); transition:opacity .35s var(--ease); }
-  #mTitle { font-size:var(--fs-l); line-height:1.15; }
-  #mCtx { font-size:var(--fs-s); color:var(--grey); margin-top:10px; }
-  #mDesc { font-size:var(--fs-m); line-height:1.6; color:var(--mid); margin-top:22px; text-wrap:pretty; }
-  #mFound { font-size:var(--fs-s); color:var(--grey); margin-top:22px; }
-  #mList { position:absolute; left:24px; right:24px; bottom:calc(120px + var(--sab, env(safe-area-inset-bottom))); border-top:1px solid var(--line); }
-  .row { display:flex; align-items:baseline; gap:24px; height:57px; padding-top:20px; border-bottom:1px solid var(--line); cursor:pointer; }
+  /* ── M04 Number meaning ── one column that flows: text can grow without running into the list */
+  #meaning { display:flex; flex-direction:column; padding:var(--top) var(--edge) var(--bot); overflow-y:auto; }
+  #meaning .top { align-self:flex-start; font-size:var(--fs-m); }
+  #mNum { font-size:84px; line-height:.86; margin-top:var(--g4); flex:none; }
+  #mBody { margin-top:var(--g3); transition:opacity .35s var(--ease); flex:none; }
+  #mTitle { font-size:var(--fs-l); line-height:1.15; text-wrap:balance; }
+  #mCtx { font-size:var(--fs-s); color:var(--grey); margin-top:var(--g1); }
+  #mDesc { font-size:var(--fs-m); line-height:1.6; color:var(--mid); margin-top:var(--g3); text-wrap:pretty; }
+  #mFound { font-size:var(--fs-s); color:var(--grey); margin-top:var(--g3); }
+  #mList { margin-top:auto; padding-top:var(--g4); flex:none; }
+  #mList .row:first-child { border-top:1px solid var(--line); }
+  .row { display:flex; align-items:baseline; gap:var(--g3); padding:var(--g2) 0; border-bottom:1px solid var(--line); cursor:pointer; }
   .row:last-child { border-bottom:0; }
-  .row span { font-size:var(--fs-s); color:var(--grey); width:12px; flex:none; }   /* the titles in the list start at 60px, the same edge as the number and its meaning above */
+  .row span { font-size:var(--fs-s); color:var(--grey); width:12px; flex:none; }
   .row em { font-style:normal; font-size:var(--fs-m); font-weight:300; color:#8C8C8C; transition:font-weight .4s var(--ease), color .4s var(--ease); }   /* not chosen: thinner, not blurred */
   .row.sel em, .row:hover em { font-weight:400; color:var(--ink); }
-  #mAdd { position:absolute; left:0; right:0; bottom:calc(52px + var(--sab, env(safe-area-inset-bottom))); text-align:center; font-size:var(--fs-m); }
+  #mAdd { align-self:center; margin-top:var(--g4); font-size:var(--fs-m); flex:none; }
 
-  /* ── Note ── */
-  #note .top { position:absolute; left:24px; top:calc(36px + var(--sat, env(safe-area-inset-top))); font-size:var(--fs-m); }
-  #nNum { position:absolute; left:24px; top:calc(122px + var(--sat, env(safe-area-inset-top))); font-size:64px; }
-  #nQ { position:absolute; left:24px; right:24px; top:calc(222px + var(--sat, env(safe-area-inset-top))); font-size:var(--fs-m); }
-  #nText { position:absolute; left:24px; right:24px; top:calc(262px + var(--sat, env(safe-area-inset-top))); height:130px; border:0; border-bottom:1px solid var(--line);
+  /* ── Note ── the same column and steps as the meaning */
+  #note { display:flex; flex-direction:column; padding:var(--top) var(--edge) var(--bot); overflow-y:auto; }
+  #note .top { align-self:flex-start; font-size:var(--fs-m); }
+  #nNum { font-size:64px; line-height:.86; margin-top:var(--g4); flex:none; }
+  #nQ { font-size:var(--fs-m); margin-top:var(--g3); }
+  #nText { margin-top:var(--g2); min-height:calc(4 * 1.6 * var(--fs-m)); border:0; border-bottom:1px solid var(--line); padding:0 0 var(--g2);
            font:var(--fs-m)/1.6 'Roboto Mono', monospace; color:var(--ink); resize:none; outline:none; background:transparent; user-select:text; -webkit-user-select:text; }
   #nText::placeholder { color:#8C8C8C; }
-  #nDate { position:absolute; left:24px; top:calc(408px + var(--sat, env(safe-area-inset-top))); font-size:var(--fs-s); color:var(--grey); }
-  #nCount { position:absolute; right:24px; top:calc(408px + var(--sat, env(safe-area-inset-top))); font-size:var(--fs-s); color:var(--grey); font-variant-numeric:tabular-nums; }
+  .nMeta { display:flex; justify-content:space-between; margin-top:var(--g2); }
+  #nDate { font-size:var(--fs-s); color:var(--grey); }
+  #nCount { font-size:var(--fs-s); color:var(--grey); font-variant-numeric:tabular-nums; }
   #nCount.full { color:var(--ink); }
-  #nSave { position:absolute; left:0; right:0; bottom:calc(52px + var(--sab, env(safe-area-inset-bottom))); text-align:center; font-size:var(--fs-m); }
+  #nSave { align-self:center; margin-top:auto; padding-top:var(--g4); font-size:var(--fs-m); }
 
   /* ── M05 My Collection ── the desktop page, on the phone: every number in the guide, what you collected set dark with its day */
   #archive { overflow-y:auto; -webkit-overflow-scrolling:touch; scroll-snap-type:y mandatory; scroll-padding-top:var(--aHead, 96px); }
   #aHead { position:sticky; top:0; z-index:2; display:flex; justify-content:space-between; align-items:baseline;
-           padding:calc(34px + var(--sat, env(safe-area-inset-top))) 22px 26px; background:linear-gradient(#fff 75%, rgba(255,255,255,0)); }
+           padding:var(--top) var(--edge) var(--g3); background:linear-gradient(#fff 75%, rgba(255,255,255,0)); }
   #aHead h1 { font-weight:400; font-size:var(--fs-m); }
   #aCount { font-size:var(--fs-s); } #aCount span { color:var(--grey); }
   /* one number at a time, as big as the shaken one; the top of the next peeks in at the bottom so you know to scroll */
-  #aList { margin:0 16px; }
+  #aList { margin:0 var(--edge); }
   .cell { display:flex; flex-direction:column; align-items:center; justify-content:center; height:min(56vh, 500px); scroll-snap-align:start; }
   .cell .w { position:relative; }
   .cell .bignum { display:block; font-size:min(78vw, 42vh, calc(88vw / (var(--d, 1) * .6))); line-height:.8; font-weight:100; color:#8C8C8C; }   /* not collected yet: thin and light, like the website */
   .cell.got .bignum { color:var(--ink); font-weight:400; cursor:pointer; }
-  .cell small { position:absolute; left:50%; top:calc(100% + 22px); transform:translateX(-50%); font-size:var(--fs-s); letter-spacing:.04em; white-space:nowrap; }
+  .cell.got .bignum { font-size:min(78vw, 42vh, calc((100vw - 2 * var(--edge) - 90px) / (var(--d, 1) * .6))); }   /* leaves room for the date beside it */
+  .cell small { position:absolute; left:calc(100% + var(--g1)); top:0;   /* the day sits at the number's top right */ font-size:var(--fs-s); letter-spacing:.04em; white-space:nowrap; }
   .cell.new .bignum { animation:arrive 1s var(--ease); }
   #aLeft { margin:56px 22px 0; font-size:var(--fs-m); line-height:1.5; color:#8C8C8C; }
-  #aNote { position:fixed; left:0; right:0; bottom:0; z-index:3; padding:22px 22px calc(26px + var(--sab, env(safe-area-inset-bottom))); background:#fff;
+  #aNote { position:fixed; left:0; right:0; bottom:0; z-index:3; padding:var(--g3) var(--edge) var(--bot); background:#fff;
            border-top:1px solid var(--line); transform:translateY(100%); transition:transform .45s var(--ease); }
   #aNote.on { transform:none; }
-  #aNote p { font-size:var(--fs-m); line-height:1.5; } #aNote small { display:block; margin-top:14px; font-size:var(--fs-s); color:var(--grey); }
+  #aNote p { font-size:var(--fs-m); line-height:1.5; } #aNote small { display:block; margin-top:var(--g2); font-size:var(--fs-s); color:var(--grey); }
   @keyframes arrive { from { opacity:0; transform:translateY(-10px); } }
-  #aAgain { display:block; text-align:center; font-size:var(--fs-m); padding:80px 0 calc(54px + var(--sab, env(safe-area-inset-bottom))); }
+  #aAgain { display:block; text-align:center; font-size:var(--fs-m); padding:var(--g4) 0 var(--bot); }
 </style>
 </head>
 <body>
@@ -195,8 +201,7 @@
     <div id="nNum" class="bignum"></div>
     <div id="nQ">What does it mean to you?</div>
     <textarea id="nText" maxlength="160"></textarea>
-    <div id="nDate" class="today"></div>
-    <div id="nCount" aria-live="polite"></div>
+    <div class="nMeta"><div id="nDate" class="today"></div><div id="nCount" aria-live="polite"></div></div>
     <a id="nSave">Save to collection</a>
   </section>
 
