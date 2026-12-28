@@ -49,7 +49,8 @@
   #shakeNum.landed { -webkit-mask-image:none; mask-image:none; }
   #shakeNum.landed .reel { clip-path:inset(.2em -50%); }   /* once it stops only its own cell shows: nothing of the digits above or below */   /* once it stops, the whole number is sharp: no fade at its top and bottom */
   #shakeNum .reel { position:relative; height:100%; clip-path:inset(0 -50%); }   /* cut only above and below: a digit wider than its slot is never clipped at the sides */
-  #shakeNum .reel span { position:absolute; left:0; top:50%; height:1.1em; line-height:1.1em; margin-top:-.55em; will-change:transform; }
+  #shakeNum .reel { width:.6em; }   /* one Roboto Mono digit wide, in em, so it stays right at any size */
+  #shakeNum .reel span { position:absolute; left:0; right:0; text-align:center; letter-spacing:0; top:50%; height:1.1em; line-height:1.1em; margin-top:-.55em; will-change:transform; }
   #caption { position:absolute; left:0; right:0; top:calc(47.4% + min(78vw, 42vh) * .58); text-align:center; font-size:var(--fs-s); opacity:0;
              transform:translateY(6px); transition:opacity .6s var(--ease), transform .6s var(--ease); }
   #hint { position:absolute; left:var(--edge); right:var(--edge); bottom:var(--bot); text-align:center; font-size:var(--fs-m); transition:opacity .45s var(--ease); }
@@ -252,7 +253,7 @@ const setN = (n) => { N = n; document.querySelectorAll('.tn').forEach((e) => (e.
   function impulse(s) {
     if (state !== 'idle' && state !== 'shaking') return;
     energy = Math.min(1, energy + s); lastShake = performance.now();
-    if (state === 'idle') { state = 'shaking'; hint.classList.add('hide'); num.classList.remove('landed'); reels.forEach((r) => r.spans.forEach((sp) => { sp.style.transition = ''; sp.style.opacity = 1; })); }
+    if (state === 'idle') { state = 'shaking'; hint.classList.add('hide'); num.classList.remove('landed'); num.style.transform = ''; reels.forEach((r) => r.spans.forEach((sp) => { sp.style.transition = ''; sp.style.opacity = 1; })); }
   }
   let prev = null, motionOn = false;
   const onMotion = (e) => {
@@ -283,7 +284,6 @@ const setN = (n) => { N = n; document.querySelectorAll('.tn').forEach((e) => (e.
       el.style.filter = `url(#mb${c})`;
       const spans = []; for (let k = 0; k < 5; k++) { const sp = document.createElement('span'); sp.textContent = '0'; el.appendChild(sp); spans.push(sp); }
       num.appendChild(el);
-      el.style.width = spans[0].getBoundingClientRect().width + 'px';
       reels.push({ el, spans, blur: document.querySelector(`#mb${c} feGaussianBlur`), p: Math.random() * 10, v: 0, from: 0, to: 0, D: 0 });
     }
   }
@@ -306,6 +306,12 @@ const setN = (n) => { N = n; document.querySelectorAll('.tn').forEach((e) => (e.
     let n; do n = 1 + Math.floor(Math.random() * 9); while (n === N && Math.random() < .7);
     setN(n); target = n;
     const digits = String(n).split('').map(Number);
+    { // centre the digit's ink, not its box: a 1 or a 2 sits off-centre inside its slot
+      const cs = getComputedStyle(num), cx = document.createElement('canvas').getContext('2d');
+      cx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cx.measureText(String(n));
+      const shift = m.width / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+      num.style.transition = 'transform .9s cubic-bezier(.2,.8,.2,1)'; num.style.transform = `translate(calc(-50% + ${shift.toFixed(1)}px), -50%)`;
+    }
     if (reels.length !== digits.length) build(digits.length);
     reels.forEach((r, c) => {
       r.D = 1.5 + .55 * c;                                       // the reels stop one after another, left to right
@@ -565,6 +571,10 @@ function renderArchive() {
   const left = GUIDE.length - found;
   $('aNote').classList.remove('on');
   if (fresh) showNote(list[0]);
+  requestAnimationFrame(() => document.querySelectorAll('#aList .bignum').forEach((el) => {   // centre each number's ink, as on the shake screen
+    const cs = getComputedStyle(el), cx = inkCtx; cx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = cx.measureText(el.textContent), ls = parseFloat(cs.letterSpacing) || 0, w = m.width + ls * el.textContent.length;
+    el.style.transform = `translateX(${(w / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2).toFixed(1)}px)`; }));
   fresh = false; $('archive').scrollTop = 0;
   try { localStorage.setItem('nn-collection', JSON.stringify(list.map((e) => [e.n, e.text, e.date]))); } catch (e) {}   // what the website reads
 }
