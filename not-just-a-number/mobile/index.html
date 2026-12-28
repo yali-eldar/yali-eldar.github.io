@@ -41,14 +41,15 @@
   #blob { position:absolute; left:50%; top:47.4%; width:240px; height:240px; margin:-120px 0 0 -120px; border-radius:50%;
           background:radial-gradient(circle at 50% 50%, rgba(26,26,26,.16), rgba(26,26,26,.06) 45%, rgba(26,26,26,0) 70%);
           filter:blur(10px); opacity:0; pointer-events:none; will-change:transform, opacity; }
-  #shakeNum { position:absolute; left:50%; top:47.4%; font-size:104px; opacity:0; pointer-events:none; will-change:transform, filter, opacity; }
+  #shakeNum { position:absolute; left:50%; top:47.4%; font-size:min(78vw, 42vh);   /* the number fills most of the screen */ opacity:0; pointer-events:none; will-change:transform, filter, opacity; }
   /* the number rolls like a counter: one reel per digit, the digits next to it peek in above and below */
   #shakeNum { display:flex; height:1.5em; transform:translate(-50%,-50%);
               -webkit-mask-image:linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image:linear-gradient(transparent, #000 30%, #000 70%, transparent); }
-  #shakeNum.landed { -webkit-mask-image:none; mask-image:none; }   /* once it stops, the whole number is sharp: no fade at its top and bottom */
+  #shakeNum.landed { -webkit-mask-image:none; mask-image:none; }
+  #shakeNum.landed .reel { clip-path:inset(.2em 0); }   /* once it stops only its own cell shows: nothing of the digits above or below */   /* once it stops, the whole number is sharp: no fade at its top and bottom */
   #shakeNum .reel { position:relative; height:100%; overflow:hidden; }
   #shakeNum .reel span { position:absolute; left:0; top:50%; height:1.1em; line-height:1.1em; margin-top:-.55em; will-change:transform; }
-  #caption { position:absolute; left:0; right:0; top:calc(47.4% + 62px); text-align:center; font-size:13px; opacity:0;
+  #caption { position:absolute; left:0; right:0; top:calc(47.4% + min(78vw, 42vh) * .58); text-align:center; font-size:13px; opacity:0;
              transform:translateY(6px); transition:opacity .6s var(--ease), transform .6s var(--ease); }
   #hint { position:absolute; left:0; right:0; bottom:calc(84px + var(--sab, env(safe-area-inset-bottom))); text-align:center; font-size:18px; transition:opacity .45s var(--ease); }
   #hint.wiggle { animation:wiggle .9s var(--ease); }
@@ -309,7 +310,7 @@ const setN = (n) => { N = n; document.querySelectorAll('.tn').forEach((e) => (e.
     });
   }
   function landed() {
-    reels.forEach((r) => r.spans.forEach((sp, i) => { sp.style.transition = 'opacity .5s ease'; sp.style.opacity = i === 2 ? 1 : 0; })); num.classList.add('landed');   // once it stops, only the number stays: the digits that peeked in above and below go
+    reels.forEach((r) => r.spans.forEach((sp, i) => { sp.style.transition = 'none'; sp.style.opacity = i === 2 ? 1 : 0; })); num.classList.add('landed');   // once it stops, only the number stays: the digits that peeked in above and below go
     state = 'done'; if (navigator.vibrate) navigator.vibrate(15);
     cap.style.cssText = 'opacity:1;transform:none'; setTimeout(() => res.classList.add('on'), 350);
   }
