@@ -46,8 +46,8 @@
   #shakeNum { display:flex; height:1.5em; transform:translate(-50%,-50%);
               -webkit-mask-image:linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image:linear-gradient(transparent, #000 30%, #000 70%, transparent); }
   #shakeNum.landed { -webkit-mask-image:none; mask-image:none; }
-  #shakeNum.landed .reel { clip-path:inset(.2em 0); }   /* once it stops only its own cell shows: nothing of the digits above or below */   /* once it stops, the whole number is sharp: no fade at its top and bottom */
-  #shakeNum .reel { position:relative; height:100%; overflow:hidden; }
+  #shakeNum.landed .reel { clip-path:inset(.2em -50%); }   /* once it stops only its own cell shows: nothing of the digits above or below */   /* once it stops, the whole number is sharp: no fade at its top and bottom */
+  #shakeNum .reel { position:relative; height:100%; clip-path:inset(0 -50%); }   /* cut only above and below: a digit wider than its slot is never clipped at the sides */
   #shakeNum .reel span { position:absolute; left:0; top:50%; height:1.1em; line-height:1.1em; margin-top:-.55em; will-change:transform; }
   #caption { position:absolute; left:0; right:0; top:calc(47.4% + min(78vw, 42vh) * .58); text-align:center; font-size:var(--fs-s); opacity:0;
              transform:translateY(6px); transition:opacity .6s var(--ease), transform .6s var(--ease); }
@@ -122,17 +122,18 @@
   #nSave { position:absolute; left:0; right:0; bottom:calc(52px + var(--sab, env(safe-area-inset-bottom))); text-align:center; font-size:var(--fs-m); }
 
   /* ── M05 My Collection ── the desktop page, on the phone: every number in the guide, what you collected set dark with its day */
-  #archive { overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  #archive { overflow-y:auto; -webkit-overflow-scrolling:touch; scroll-snap-type:y mandatory; scroll-padding-top:var(--aHead, 96px); }
   #aHead { position:sticky; top:0; z-index:2; display:flex; justify-content:space-between; align-items:baseline;
            padding:calc(34px + var(--sat, env(safe-area-inset-top))) 22px 26px; background:linear-gradient(#fff 75%, rgba(255,255,255,0)); }
   #aHead h1 { font-weight:400; font-size:var(--fs-m); }
   #aCount { font-size:var(--fs-s); } #aCount span { color:var(--grey); }
-  #aList { display:grid; grid-template-columns:repeat(3, 1fr); row-gap:52px; margin:34px 16px 0; }
-  .cell { display:flex; justify-content:center; }
+  /* one number at a time, as big as the shaken one; the top of the next peeks in at the bottom so you know to scroll */
+  #aList { margin:0 16px; }
+  .cell { display:flex; flex-direction:column; align-items:center; justify-content:center; height:min(56vh, 500px); scroll-snap-align:start; }
   .cell .w { position:relative; }
-  .cell .bignum { display:block; font-size:52px; line-height:.8; font-weight:100; color:#8C8C8C; }   /* not collected yet: thin and light, like the website */
+  .cell .bignum { display:block; font-size:min(78vw, 42vh, calc(88vw / (var(--d, 1) * .6))); line-height:.8; font-weight:100; color:#8C8C8C; }   /* not collected yet: thin and light, like the website */
   .cell.got .bignum { color:var(--ink); font-weight:400; cursor:pointer; }
-  .cell small { position:absolute; left:50%; top:calc(100% + 9px); transform:translateX(-50%); font-size:var(--fs-s); letter-spacing:.04em; white-space:nowrap; }
+  .cell small { position:absolute; left:50%; top:calc(100% + 22px); transform:translateX(-50%); font-size:var(--fs-s); letter-spacing:.04em; white-space:nowrap; }
   .cell.new .bignum { animation:arrive 1s var(--ease); }
   #aLeft { margin:56px 22px 0; font-size:var(--fs-m); line-height:1.5; color:#8C8C8C; }
   #aNote { position:fixed; left:0; right:0; bottom:0; z-index:3; padding:22px 22px calc(26px + var(--sab, env(safe-area-inset-bottom))); background:#fff;
@@ -555,7 +556,7 @@ function renderArchive() {
   const got = new Map(); list.slice().reverse().forEach((e) => got.set(e.n, e));      // the latest line for each number
   const found = GUIDE.filter((n) => got.has(n)).length;
   $('aList').innerHTML = GUIDE.map((n) => { const e = got.get(n);
-    return `<div class="cell${e ? ' got' : ''}${e && fresh && list[0].n === n ? ' new' : ''}" data-n="${n}"><div class="w"><span class="bignum">${n}</span>${e ? `<small>${shortDate(e.date)}</small>` : ''}</div></div>`; }).join('');
+    return `<div class="cell${e ? ' got' : ''}${e && fresh && list[0].n === n ? ' new' : ''}" data-n="${n}" style="--d:${String(n).length}"><div class="w"><span class="bignum">${n}</span>${e ? `<small>${shortDate(e.date)}</small>` : ''}</div></div>`; }).join('');
   const left = GUIDE.length - found;
   $('aNote').classList.remove('on');
   if (fresh) showNote(list[0]);
