@@ -143,10 +143,7 @@
   .cell small { position:absolute; left:calc(100% + var(--g1)); top:0;   /* the day sits at the number's top right */ font-size:var(--fs-s); letter-spacing:.04em; white-space:nowrap; }
   .cell.new .bignum { animation:arrive 1s var(--ease); }
   #aLeft { margin:56px 22px 0; font-size:var(--fs-m); line-height:1.5; color:#8C8C8C; }
-  #aNote { position:fixed; left:0; right:0; bottom:0; z-index:3; padding:var(--g3) var(--edge) var(--bot); background:#fff;
-           border-top:1px solid var(--line); transform:translateY(100%); transition:transform .45s var(--ease); }
-  #aNote.on { transform:none; }
-  #aNote p { font-size:var(--fs-m); line-height:1.5; } #aNote small { display:block; margin-top:var(--g2); font-size:var(--fs-s); color:var(--grey); }
+  #aRetake { font-size:var(--fs-m); }   /* the number you just saved: take its photo again */
   @keyframes arrive { from { opacity:0; transform:translateY(-10px); } }
   #aAgain { display:block; text-align:center; font-size:var(--fs-m); padding:var(--g4) 0 var(--bot); }
 </style>
@@ -208,10 +205,9 @@
 
   <!-- M05 My archive -->
   <section class="screen" id="archive">
-    <div id="aHead"><h1>Collection</h1></div>
+    <div id="aHead"><h1>Collection</h1><a id="aRetake">Retake</a></div>
     <div id="aList"></div>
     <a id="aAgain">Shake again</a>
-    <div id="aNote"><p></p><small></small></div>
   </section>
 </div>
 
@@ -569,8 +565,7 @@ function renderArchive() {
   $('aList').innerHTML = GUIDE.map((n) => { const e = got.get(n);
     return `<div class="cell${e ? ' got' : ''}${e && fresh && list[0].n === n ? ' new' : ''}" data-n="${n}" style="--d:${String(n).length}"><div class="w"><span class="bignum">${n}</span>${e ? `<small>${shortDate(e.date)}</small>` : ''}</div></div>`; }).join('');
   const left = GUIDE.length - found;
-  $('aNote').classList.remove('on');
-  if (fresh) showNote(list[0]);
+  $('aRetake').style.display = got.has(N) ? '' : 'none';   // only once today's number is in the collection
   requestAnimationFrame(() => document.querySelectorAll('#aList .bignum').forEach((el) => {   // centre each number's ink, as on the shake screen
     const cs = getComputedStyle(el), cx = inkCtx; cx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const m = cx.measureText(el.textContent), ls = parseFloat(cs.letterSpacing) || 0, w = m.width + ls * el.textContent.length;
@@ -578,12 +573,11 @@ function renderArchive() {
   fresh = false; $('archive').scrollTop = 0;
   try { localStorage.setItem('nn-collection', JSON.stringify(list.map((e) => [e.n, e.text, e.date]))); } catch (e) {}   // what the website reads
 }
-function showNote(e) { if (!e) return; const box = $('aNote'); box.querySelector('p').textContent = e.text; box.querySelector('small').textContent = `No. ${e.n} / ${e.date}`; box.classList.add('on'); }
 $('aList').addEventListener('click', (ev) => { const c = ev.target.closest('.cell.got'); if (!c) return;
   const n = +c.dataset.n, e = load().find((x) => x.n === n); if (!e) return; ev.stopPropagation();
-  if (!M[n]) { showNote(e); return; }                     // only 1–9 have their meanings in the prototype
+  if (!M[n]) return;                                     // only 1–9 have their meanings in the prototype
   keptN = N; viewing = e; found = null; setN(n); openMeaning(); });
-$('archive').addEventListener('click', (ev) => { if (!ev.target.closest('#aNote, .cell.got')) $('aNote').classList.remove('on'); });
+$('aRetake').addEventListener('click', () => { viewing = null; go('capture'); });
 $('aAgain').addEventListener('click', () => { go('shake'); $('again').click(); });
 /* the phone frame on a computer: fit it to the window, and keep the status-bar clock */
 (() => {
