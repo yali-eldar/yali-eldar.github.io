@@ -140,7 +140,7 @@
   .cell .bignum { display:block; font-size:min(78vw, 42vh, calc(88vw / (var(--d, 1) * .6))); line-height:.8; font-weight:100; color:#8C8C8C; }   /* not collected yet: thin and light, like the website */
   .cell.got .bignum { color:var(--ink); font-weight:400; cursor:pointer; }
   .cell.got .bignum { font-size:min(78vw, 42vh, calc((100vw - 2 * var(--edge) - 90px) / (var(--d, 1) * .6))); }   /* leaves room for the date beside it */
-  .cell small { position:absolute; left:calc(100% + var(--g1)); top:0;   /* the day sits at the number's top right */ font-size:var(--fs-s); letter-spacing:.04em; white-space:nowrap; }
+  .cell small { position:absolute; left:50%; top:calc(100% + 50px); transform:translateX(-50%);   /* the day sits centred under the number */ font-size:var(--fs-s); letter-spacing:.04em; white-space:nowrap; }
   .cell.new .bignum { animation:arrive 1s var(--ease); }
   #aLeft { margin:56px 22px 0; font-size:var(--fs-m); line-height:1.5; color:#8C8C8C; }
   #aRetake { font-size:var(--fs-m); }   /* the number you just saved: take its photo again */
